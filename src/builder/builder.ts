@@ -18,10 +18,11 @@ import type { Breakage } from "../keeper/keeper.ts";
 import type { RunLog } from "../runlog.ts";
 import type { StepRunner } from "../shift/steps.ts";
 import type { Target } from "../targets.ts";
-import { handToHuman, mergePr, openPr, outsideScope, prFiles, waitForChecks, type GitHub } from "./github.ts";
+import type { GitHub } from "./github.ts";
 import { buildPrompt } from "./prompt.ts";
+import { shipBranch, type ShipOutcome, type ShipStatus } from "./ship.ts";
 import type { TirionBuilds } from "./tirion-build.ts";
-import { commitAll, crewBranch, fastForwardMain, prepareWorktree, pushBranch, removeWorktree, writeFiles } from "./worktree.ts";
+import { crewBranch, prepareWorktree, writeFiles } from "./worktree.ts";
 
 export const EXTRACTOR_SCOPE = ["src/extractors/", "test/"] as const;
 
@@ -46,15 +47,8 @@ export interface BuildRequest {
   evidence: Breakage | null;
 }
 
-export type BuildStatus = "merged" | "needs_human" | "failed" | "budget_reached";
-
-export interface BuildOutcome {
-  status: BuildStatus;
-  reason: string;
-  branch: string | null;
-  pr: number | null;
-  [key: string]: string | number | boolean | null;
-}
+export type BuildStatus = ShipStatus;
+export type BuildOutcome = ShipOutcome;
 
 type Plan = { branch: string; sessionId: string };
 type TirionStep = { kind: "budget_reached" } | { kind: "ran"; exitCode: number; sessionId: string; classification: string | null; error: string | null; route: string };
@@ -95,8 +89,20 @@ class Build {
     const worktree = await this.step<string>("worktree", () => this.prepare(plan));
     await this.tirion(plan, worktree);
     await this.test(plan, worktree);
-    const pr = await this.publish(plan, worktree);
-    return this.land(plan, worktree, pr);
+    const { target, kind, evidence } = this.request;
+    const verb = kind === "new" ? "Add" : "Repair";
+    const body = `${kind === "new" ? "New" : "Repaired"} extractor for \`${target.id}\`, written by Tirion for the night crew.\n\n${evidence === null ? "" : `Breakage: ${evidence.kind}: ${evidence.message}\n`}`;
+    return shipBranch(this.deps, {
+      keyPrefix: this.prefix,
+      agent: "builder",
+      target: target.id,
+      branch: plan.branch,
+      worktree,
+      message: `${verb} ${target.id} extractor (night crew)`,
+      title: `${verb} ${target.id} extractor`,
+      body,
+      scope: EXTRACTOR_SCOPE,
+    });
   }
 
   private async prepare(plan: Plan): Promise<string> {
@@ -147,49 +153,6 @@ class Build {
     if (!tested.passed) stop("failed", `the tests failed in the worktree: ${tail(tested.output, 6)}`, plan);
   }
 
-  private async publish(plan: Plan, worktree: string): Promise<number> {
-    const git = { exec: this.deps.exec, repoDir: this.deps.repoDir };
-    const { target, kind } = this.request;
-    const sha = await this.step<string | null>("commit", () => commitAll(git, worktree, `${kind === "new" ? "Add" : "Repair"} ${target.id} extractor (night crew)`));
-    if (sha === null) stop("failed", "Tirion changed nothing", plan);
-    await this.step<boolean>("push", async () => {
-      await pushBranch(git, worktree, plan.branch);
-      return true;
-    });
-    const pr = await this.step<{ number: number; url: string }>("pr", async () => {
-      const body = `${kind === "new" ? "New" : "Repaired"} extractor for \`${target.id}\`, written by Tirion for the night crew.\n\n${this.request.evidence === null ? "" : `Breakage: ${this.request.evidence.kind}: ${this.request.evidence.message}\n`}`;
-      const opened = await openPr(this.deps.github, plan.branch, `${kind === "new" ? "Add" : "Repair"} ${target.id} extractor`, body);
-      await this.note("pr", "opened", { branch: plan.branch, pr: opened.number, url: opened.url });
-      return { number: opened.number, url: opened.url };
-    });
-    return pr.number;
-  }
-
-  private async land(plan: Plan, worktree: string, pr: number): Promise<BuildOutcome> {
-    const checks = await this.step<{ kind: string; reason: string }>("checks", async () => {
-      const verdict = await waitForChecks(this.deps.github, pr);
-      const reason = verdict.kind === "passed" ? "all required checks passed" : verdict.reason;
-      await this.note("checks", verdict.kind, { pr, reason });
-      return { kind: verdict.kind, reason };
-    });
-    const outside = await this.step<string[]>("scope", async () => outsideScope(await prFiles(this.deps.github, pr), EXTRACTOR_SCOPE));
-    if (checks.kind !== "passed" || outside.length > 0) {
-      const reason = checks.kind === "passed" ? `it changes files outside src/extractors/ and test/: ${outside.join(", ")}` : checks.reason;
-      await this.step<boolean>("needs-human", async () => {
-        await handToHuman(this.deps.github, pr, reason);
-        return true;
-      });
-      return { status: "needs_human", reason, branch: plan.branch, pr };
-    }
-    await this.step<boolean>("merge", async () => {
-      await mergePr(this.deps.github, pr);
-      return true;
-    });
-    const main = await this.step<{ ok: boolean; detail: string }>("main", () => fastForwardMain({ exec: this.deps.exec, repoDir: this.deps.repoDir }));
-    await removeWorktree({ exec: this.deps.exec, repoDir: this.deps.repoDir }, worktree);
-    const reason = main.ok ? "merged; local main is up to date" : `merged, but local main could not fast-forward: ${main.detail}`;
-    return { status: "merged", reason, branch: plan.branch, pr, main_updated: main.ok };
-  }
 }
 
 /** Writes or repairs one extractor and carries it as far as it may go tonight. Never throws. */
