@@ -2,35 +2,56 @@
 
 A night crew of [Omega](https://github.com/future-agi/omega) agents that collects structured data from the web, but only from sources whose terms allow it. The demo job keeps LLM token prices current. The design is in [docs/PLAN.md](docs/PLAN.md).
 
-This repository so far holds the project skeleton and the code half of the **Gatekeeper**, which decides whether a target may be fetched at all:
+This repository so far holds the project skeleton and the **Gatekeeper**, which decides whether a target may be fetched at all:
 
 - `targets.yaml`: the targets, checked against a zod schema (`src/targets.ts`).
 - `src/fetch/polite.ts`: the only code that touches the network. It sends one request at a time per domain with the target's minimum delay, uses an honest user agent, sends no cookies or auth headers, and never retries a 401, 403 or 429.
 - `src/gatekeeper/robots.ts`: robots.txt check per URL. A missing robots.txt counts as allowed; any other failure counts as not allowed.
 - `src/gatekeeper/terms.ts`: fetches the terms page, stores its text under `state/terms/<target>/<sha256>.txt`, and pauses the target when the hash differs from the one approved in `approvals/<target>.json`.
-- `src/gatekeeper/decide.ts`: the pure decision: `blocked`, `needs_approval`, `paused` or `cleared`.
-- `src/night.ts`: an Omega durable workflow that runs those checks for each target, checkpoints every step under `state/`, and resumes where it stopped if the process is killed.
+- `src/gatekeeper/verdict.ts`: asks Tirion, read-only, whether the stored terms allow automated retrieval. Tirion runs headless as an Omega command-line subagent with the crew's own settings and key. Verdicts are cached by terms hash, so the same terms are never sent to the model twice.
+- `src/gatekeeper/decide.ts`: the pure decision: `blocked`, `needs_approval`, `paused` or `cleared`. The model's verdict can block or escalate, never clear a target on its own.
+- `src/night.ts`, `src/night/`: the night as an Omega durable run (see [Durability](#durability)).
+- `src/inbox.ts`, `src/approve.ts`: the approval inbox.
 - `src/runlog.ts`: one JSON line per step in `runs/<YYYY-MM-DD>.jsonl`.
 
-No extractors, Builder or Keeper yet, and no model verdict on the terms yet, so every target currently ends at `needs_approval` (or `blocked`/`paused`).
+No extractors, Builder or Keeper yet.
 
 ## Run it
 
-Needs Node.js 22.18 or later, which runs the TypeScript sources directly.
+Needs Node.js 22.18 or later, which runs the TypeScript sources directly, and `tirion` on the `PATH` for the terms verdict.
 
 ```sh
 npm install
-npm test          # unit tests, including a kill-and-resume test of the night run
-npm run night     # one Gatekeeper pass over targets.yaml; this makes real requests
+cp .env.example .env    # set DEEPSEEK_API_KEY
+npm test                # unit tests, including kill-and-resume tests of the night run
+npm run night           # one Gatekeeper pass over targets.yaml; real requests, logs to runs/
+npm run night:dev       # the same, logging to runs-dev/ (git-ignored)
+npm run inbox           # targets waiting for a human approval
+npm run approve -- azure-retail-prices --by "your name"
 ```
 
-`npm run night` writes its log to `runs/` and its state to `state/` (git-ignored). Running it again the same night does nothing; if it was killed, it resumes from the last saved step.
+In PowerShell, quote the separator: `npm run approve '--' azure-retail-prices --by "your name"`. PowerShell drops a bare `--`, and npm then reads `--by` as its own flag.
 
-An approval is a file `approvals/<target id>.json`:
+`runs/` is for real night shifts only. The log directory comes from `RUN_LOG_DIR` (default `runs/`). `npm run night:dev` sets it to `runs-dev/` through `config/dev.env`, and the tests use a temporary directory. State goes to `state/` (git-ignored).
 
-```json
-{ "target_id": "azure-retail-prices", "terms_sha256": "<hash from the run log>", "approved_by": "your name", "approved_at": "2026-12-21T09:00:00+05:30" }
-```
+`npm run approve` writes `approvals/<target id>.json` for the terms hash of the target's last decision. It refuses a target whose last decision was `blocked`. A changed terms page pauses the target until it is approved again.
+
+## Durability
+
+- **The night is a durable run.** Each night is one durable run in a `FileDurableRunStore` (`state/night/runs.json`), submitted once with `DurableRunController.submitIfAbsent`. A `DurableRunWorker` claims it.
+- **Recovery after a kill.** If the process is killed, the run stays `running`. The next `npm run night` waits until its heartbeat is a minute old, and the worker recovers it (`recoverStaleAfterMs`).
+- **Resuming mid-graph.** A durable run restarts its agent from the top, so the agent's one tool runs the Gatekeeper graph with `AgentWorkflowRunner`. Every workflow checkpoint is saved on the durable run record before the next step starts, and a recovered run resumes from the newest one. The run log records a `recover` line and a `resume` line, saying which steps were done and which come next.
+- **Tool journal.** Every step of the graph is journaled in a `FileOmegaDurableTaskJournalStore` (`state/night/journal.jsonl`). A step that finished before a kill is replayed from the journal instead of running again, even if the kill came before its checkpoint was saved. A step killed mid-call runs again; every step is safe to repeat (terms are fetched once per night, verdicts are cached).
+- **No model in the durable run itself.** The durable run's agent is driven by a few lines of code, not a language model. The only model call is Tirion's verdict.
+- **Store encryption.** Omega's file stores are encrypted with the key in `~/.omega/store.key`, created on first use, or with `OMEGA_STORE_KEY` if you set it.
+
+## The crew's Tirion
+
+The verdict runs `tirion --prompt @<file> --mode ask --format result-json --prompt-permission-mode fail-on-ask --timeout 300` through Omega's `SubagentSupervisor`, which keeps its sessions in `state/subagents/`.
+
+- **No developer environment.** The subagent does not inherit your environment. It gets `TIRION_SETTINGS_PATH`, which points to `config/tirion-crew.toml` if you made one and otherwise to the committed `config/tirion-crew.example.toml`. It also gets `TIRION_HOME=state/tirion-home` and `DEEPSEEK_API_KEY`. It never sees your own sign-in.
+- **Retry.** Exit code 75 (the provider dropped) is retried once after 30 seconds.
+- **Failures.** Any other failure, or an answer that is not exactly one verdict object, means no verdict, and the target waits for a human.
 
 ## Tools used
 
