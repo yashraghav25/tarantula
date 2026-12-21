@@ -3,7 +3,9 @@ import { existsSync } from "node:fs";
 import { mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { FileDurableRunStore, FileOmegaDurableTaskJournalStore } from "@future-agi/omega-core";
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
 import { nodeIds, runNight, type NightOptions } from "../src/night.ts";
 import { createRunLog, type RunLogLine } from "../src/runlog.ts";
 import { localDate } from "../src/time.ts";
@@ -11,10 +13,19 @@ import { TARGETS, fakeWeb } from "./fixtures/fake-web.ts";
 
 const AT = new Date(2026, 11, 21, 2, 0, 0);
 const CHILD = join(import.meta.dirname, "fixtures", "night-child.ts");
+const STALE_AFTER_MS = 300;
 
 function options(dir: string, get: NightOptions["get"]): NightOptions {
   const now = () => AT;
-  return { targets: TARGETS, stateDir: join(dir, "state"), approvalsDir: join(dir, "approvals"), log: createRunLog({ dir: join(dir, "runs"), now }), get, now };
+  return {
+    targets: TARGETS,
+    stateDir: join(dir, "state"),
+    approvalsDir: join(dir, "approvals"),
+    log: createRunLog({ dir: join(dir, "runs"), now }),
+    get,
+    now,
+    staleAfterMs: STALE_AFTER_MS,
+  };
 }
 
 async function logLines(dir: string): Promise<RunLogLine[]> {
@@ -23,6 +34,53 @@ async function logLines(dir: string): Promise<RunLogLine[]> {
 }
 
 const steps = (lines: RunLogLine[]) => lines.map((l) => `${l.step}:${l.target ?? "-"}`);
+const toolSteps = (lines: RunLogLine[]) => steps(lines).filter((s) => /^(robots|terms|decide):/.test(s));
+const allNodes = TARGETS.flatMap((t) => Object.values(nodeIds(t.id)));
+
+const ToolNodeJournalInput = z.object({ protocol: z.literal("omega-workflow-tool-node-journal-step/v1"), nodeId: z.string() });
+
+/** Journal records of the workflow's tool nodes: node id and status. */
+async function journalOf(dir: string): Promise<{ nodeId: string; status: string }[]> {
+  const records = await new FileOmegaDurableTaskJournalStore(join(dir, "state", "night", "journal.jsonl")).list();
+  return records.flatMap((record) => {
+    const input = ToolNodeJournalInput.safeParse(record.input);
+    return input.success ? [{ nodeId: input.data.nodeId, status: record.status }] : [];
+  });
+}
+
+async function killChildAt(dir: string, hangPoint: "in-terms" | "after-terms"): Promise<void> {
+  const child = spawn(process.execPath, [CHILD, dir, AT.toISOString(), hangPoint], { stdio: ["ignore", "ignore", "pipe"] });
+  let stderr = "";
+  child.stderr.on("data", (chunk: Buffer) => {
+    stderr += chunk.toString();
+  });
+  const exited = new Promise<void>((resolve) => child.once("exit", () => resolve()));
+  for (const started = Date.now(); !existsSync(join(dir, "hung")); ) {
+    if (child.exitCode !== null || Date.now() - started > 20_000) throw new Error(`child never reached ${hangPoint}: ${stderr}`);
+    await new Promise((resolve) => setTimeout(resolve, 25));
+  }
+  child.kill("SIGKILL");
+  await exited;
+}
+
+/**
+ * Every finished tool call ran exactly once: one journal record per node, and one log line per step.
+ * A node killed mid-call (`interrupted`) keeps its `started` record: Omega runs an idempotent tool
+ * again in that case and writes nothing more. Every other node's record is `succeeded`.
+ */
+async function expectNoToolCallRanTwice(dir: string, interrupted?: string): Promise<void> {
+  const journal = await journalOf(dir);
+  expect(journal.map((r) => r.nodeId).sort()).toEqual([...allNodes].sort());
+  for (const record of journal) expect(record.status).toBe(record.nodeId === interrupted ? "started" : "succeeded");
+  const ran = toolSteps(await logLines(dir));
+  expect(ran).toHaveLength(new Set(ran).size);
+  expect(ran).toHaveLength(allNodes.length);
+}
+
+async function expectOneDurableRun(dir: string): Promise<void> {
+  const runs = await new FileDurableRunStore(join(dir, "state", "night", "runs.json")).list();
+  expect(runs.map((r) => [r.metadata?.night, r.status])).toEqual([[localDate(AT), "succeeded"]]);
+}
 
 describe("night run", () => {
   it("checks robots, fetches terms and decides for every target, logging each step", async () => {
@@ -39,11 +97,14 @@ describe("night run", () => {
     });
     const lines = await logLines(dir);
     expect(steps(lines)).toEqual([
+      "queue:-",
       "start:-",
       ...TARGETS.flatMap((t) => [`robots:${t.id}`, `terms:${t.id}`, `decide:${t.id}`]),
       "finish:-",
     ]);
     for (const line of lines) expect(line).toMatchObject({ cost_usd: 0, timestamp: expect.stringMatching(/[+-]\d{2}:\d{2}$/) });
+    await expectOneDurableRun(dir);
+    await expectNoToolCallRanTwice(dir);
   });
 
   it("does nothing the second time the same night", async () => {
@@ -58,20 +119,9 @@ describe("night run", () => {
     expect(steps(await logLines(dir)).at(-1)).toBe("skip:-");
   });
 
-  it("resumes after the process is killed, without repeating finished steps", async () => {
+  it("recovers a run killed inside a step and resumes it, without repeating finished steps", async () => {
     const dir = await mkdtemp(join(tmpdir(), "tarantula-night-"));
-    const child = spawn(process.execPath, [CHILD, dir, AT.toISOString()], { stdio: ["ignore", "ignore", "pipe"] });
-    let stderr = "";
-    child.stderr.on("data", (chunk: Buffer) => {
-      stderr += chunk.toString();
-    });
-    const exited = new Promise<void>((resolve) => child.once("exit", () => resolve()));
-    for (const started = Date.now(); !existsSync(join(dir, "hung")); ) {
-      if (child.exitCode !== null || Date.now() - started > 20_000) throw new Error(`child never reached beta's terms: ${stderr}`);
-      await new Promise((resolve) => setTimeout(resolve, 25));
-    }
-    child.kill("SIGKILL");
-    await exited;
+    await killChildAt(dir, "in-terms");
 
     const resumedWeb = fakeWeb();
     const result = await runNight(options(dir, resumedWeb.get));
@@ -83,19 +133,43 @@ describe("night run", () => {
       "https://gamma.example/robots.txt",
       "https://gamma.example/terms",
     ]);
-
     const lines = await logLines(dir);
     expect(steps(lines)).toEqual([
-      "start:-",
+      "queue:-", "start:-",
       "robots:alpha", "terms:alpha", "decide:alpha", "robots:beta",
-      "resume:-",
+      "recover:-", "resume:-",
       "terms:beta", "decide:beta", "robots:gamma", "terms:gamma", "decide:gamma",
       "finish:-",
     ]);
-    const resume = lines.find((l) => l.step === "resume");
-    expect(resume?.detail).toMatchObject({
+    expect(lines.find((l) => l.step === "resume")?.detail).toMatchObject({
       completed: expect.arrayContaining([nodeIds("alpha").decide, nodeIds("beta").robots]),
       next: [nodeIds("beta").terms],
     });
+    await expectOneDurableRun(dir);
+    await expectNoToolCallRanTwice(dir, nodeIds("beta").terms);
+  }, 30_000);
+
+  it("replays a step that finished just before the kill from the journal instead of running it again", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "tarantula-night-"));
+    await killChildAt(dir, "after-terms");
+    expect(await journalOf(dir)).toContainEqual({ nodeId: nodeIds("beta").terms, status: "succeeded" });
+
+    const resumedWeb = fakeWeb();
+    const result = await runNight(options(dir, resumedWeb.get));
+
+    expect(result).toMatchObject({ status: "succeeded", resumed: true });
+    expect(resumedWeb.requests.map((r) => r.url)).toEqual(["https://gamma.example/robots.txt", "https://gamma.example/terms"]);
+    const lines = await logLines(dir);
+    expect(steps(lines)).toEqual([
+      "queue:-", "start:-",
+      "robots:alpha", "terms:alpha", "decide:alpha", "robots:beta", "terms:beta",
+      "recover:-", "resume:-",
+      "decide:beta", "robots:gamma", "terms:gamma", "decide:gamma",
+      "finish:-",
+    ]);
+    // The checkpoint still said beta's terms were next: only the journal kept them from running again.
+    expect(lines.find((l) => l.step === "resume")?.detail).toMatchObject({ next: [nodeIds("beta").terms] });
+    await expectOneDurableRun(dir);
+    await expectNoToolCallRanTwice(dir);
   }, 30_000);
 });

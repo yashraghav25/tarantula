@@ -1,40 +1,33 @@
 /**
- * The night run: an Omega durable workflow that, for each target, checks robots.txt, fetches the
- * terms, and decides (with no model verdict yet). Every step is logged to runs/<date>.jsonl.
- *
- * Durability follows Omega cookbook 39: the runner hands each checkpoint to a file-backed store
- * under state/night/<date>/ before the next step starts. On restart the same night resumes from the
- * saved checkpoint, so finished steps are not run again, and the log records where it resumed.
- * The step that was running when the process died runs again; its side effects are idempotent
- * (terms are fetched once per night, see terms.ts).
+ * The night run: one Omega durable run per night that checks every target's robots.txt and terms and
+ * decides whether it may be fetched (no model verdict yet). Every step is logged to the run log.
+ * See src/night/durable.ts for how a killed run is recovered and resumed.
  */
+import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
-import {
-  AgentWorkflowRunner,
-  OmegaRuntime,
-  ToolRegistry,
-  defineWorkflow,
-  inputStep,
-  outputStep,
-  tool,
-  toolStep,
-  type AgentWorkflow,
-  type AgentWorkflowRunOutput,
-  type JsonObject,
-} from "@future-agi/omega-core";
-import { z } from "zod";
-import { FileCheckpointStore, type SavedCheckpoint } from "./checkpoint-store.ts";
+import { DurableRunWorker, type DurableRunController, type DurableRunRecord } from "@future-agi/omega-core";
 import { politeGet, type PoliteGet } from "./fetch/polite.ts";
-import { decide, type Decision } from "./gatekeeper/decide.ts";
-import { createRobotsChecker } from "./gatekeeper/robots.ts";
-import { fetchTerms, readApproval, readTermsText, termsState } from "./gatekeeper/terms.ts";
-import { ApprovalRecordSchema, RobotsAnswerSchema, TermsStateSchema } from "./gatekeeper/types.ts";
 import { createRunLog, type RunLog } from "./runlog.ts";
 import { loadTargets, type Target } from "./targets.ts";
 import { localDate } from "./time.ts";
+import {
+  NightSummarySchema,
+  createNightController,
+  nightAgent,
+  nightRunInput,
+  openNightStores,
+  recordsFor,
+  type NightContext,
+  type NightSummary,
+} from "./night/durable.ts";
+import type { DecisionSummary } from "./night/workflow.ts";
 
-const AGENT = "gatekeeper";
+export { nodeIds } from "./night/workflow.ts";
+
+/** How long a `running` night must go without a heartbeat before a new process takes it over. */
+export const DEFAULT_STALE_AFTER_MS = 60_000;
 
 export interface NightOptions {
   targets: readonly Target[];
@@ -43,157 +36,79 @@ export interface NightOptions {
   log: RunLog;
   get: PoliteGet;
   now: () => Date;
+  staleAfterMs?: number;
+  /** Test hook: awaited after each workflow step finishes, before its checkpoint is saved. */
+  onStepFinished?: (nodeId: string) => Promise<void>;
 }
 
 export type NightResult = {
   night: string;
-  status: AgentWorkflowRunOutput["status"] | "already_finished";
+  status: "succeeded" | "failed" | "already_finished";
   resumed: boolean;
-  decisions: Record<string, Pick<Decision, "outcome" | "reason">>;
+  decisions: Record<string, DecisionSummary>;
 };
 
-const TermsStepSchema = z.object({ terms: TermsStateSchema, approval: ApprovalRecordSchema.nullable() });
-const DecideArgsSchema = z.object({ target_id: z.string(), robots: RobotsAnswerSchema, terms: TermsStepSchema });
-/** A tool step's output, as kept in the step record and the checkpoint: the tool result. */
-const ToolOutputSchema = z.object({ content: z.unknown() });
-const DecisionSummarySchema = z.object({ outcome: z.enum(["blocked", "needs_approval", "paused", "cleared"]), reason: z.string() });
+const INACTIVE = new Set(["failed", "cancelled"]);
 
-const nodeKey = (targetId: string): string => targetId.replaceAll(/[^a-zA-Z0-9]/g, "_");
-export const nodeIds = (targetId: string) => ({
-  robots: `robots_${nodeKey(targetId)}`,
-  terms: `terms_${nodeKey(targetId)}`,
-  decide: `decide_${nodeKey(targetId)}`,
-});
-
-const targetIdSchema = {
-  type: "object",
-  properties: { target_id: { type: "string" } },
-  required: ["target_id"],
-  additionalProperties: false,
-};
-
-function findTarget(targets: readonly Target[], id: unknown): Target {
-  const target = targets.find((t) => t.id === id);
-  if (target === undefined) throw new Error(`unknown target ${String(id)}`);
-  return target;
+/** Waits until a run left `running` by a dead process counts as stale, so the worker recovers it. */
+async function waitUntilStale(record: DurableRunRecord, staleAfterMs: number): Promise<void> {
+  const wait = Date.parse(record.updatedAt) + staleAfterMs + 100 - Date.now();
+  if (wait > 0) await sleep(wait);
 }
 
-function createTools(options: NightOptions, night: string) {
-  const { targets, stateDir, approvalsDir, log } = options;
-  const mayFetch = createRobotsChecker(options.get);
-
-  const robots = tool({
-    name: "gatekeeper_robots",
-    description: "Check robots.txt for one target's URL.",
-    inputSchema: targetIdSchema,
-    execute: async (input: JsonObject) => {
-      const target = findTarget(targets, input.target_id);
-      const answer = await mayFetch(target.url, target.min_delay_seconds);
-      await log({ agent: AGENT, step: "robots", target: target.id, outcome: answer.allowed ? "allowed" : "disallowed", detail: answer, cost_usd: 0 });
-      return answer;
-    },
-  });
-
-  const terms = tool({
-    name: "gatekeeper_terms",
-    description: "Fetch one target's terms page once per night and compare its hash with the approved one.",
-    inputSchema: targetIdSchema,
-    execute: async (input: JsonObject) => {
-      const target = findTarget(targets, input.target_id);
-      const fetched = await fetchTerms(target, stateDir, night, options.get);
-      const approval = await readApproval(approvalsDir, target.id);
-      const state = termsState(target.terms_url, fetched, approval.record);
-      const detail = { ...state, reused_snapshot: fetched.kind === "ok" && fetched.reused, approval_problem: approval.problem };
-      await log({ agent: AGENT, step: "terms", target: target.id, outcome: state.status, detail, cost_usd: 0 });
-      return { terms: state, approval: approval.record };
-    },
-  });
-
-  const decideTool = tool({
-    name: "gatekeeper_decide",
-    description: "Decide whether one target may be fetched.",
-    inputSchema: { type: "object", properties: { target_id: { type: "string" }, robots: { type: "object" }, terms: { type: "object" } }, required: ["target_id", "robots", "terms"] },
-    execute: async (input: JsonObject) => {
-      const args = DecideArgsSchema.parse(input);
-      const { terms: state, approval } = args.terms;
-      const termsText = "sha256" in state ? await readTermsText(stateDir, args.target_id, state.sha256) : null;
-      const result = decide({ robots: args.robots, terms: state, termsText, approval });
-      await log({ agent: AGENT, step: "decide", target: args.target_id, outcome: result.outcome, detail: result, cost_usd: 0 });
-      return result;
-    },
-  });
-
-  return [robots, terms, decideTool];
-}
-
-export function nightWorkflow(targets: readonly Target[]): AgentWorkflow {
-  const steps = targets.flatMap((target) => {
-    const ids = nodeIds(target.id);
-    return [
-      toolStep(ids.robots, "gatekeeper_robots", { arguments: { target_id: target.id } }),
-      toolStep(ids.terms, "gatekeeper_terms", { arguments: { target_id: target.id } }),
-      toolStep(ids.decide, "gatekeeper_decide", {
-        arguments: { target_id: target.id, robots: `{{nodes.${ids.robots}.content}}`, terms: `{{nodes.${ids.terms}.content}}` },
-      }),
-    ];
-  });
-  return defineWorkflow({ id: "tarantula-night", name: "Tarantula night run", steps: [inputStep(), ...steps, outputStep("final")] }).workflow;
-}
-
-function createRunner(options: NightOptions, night: string, store: FileCheckpointStore): AgentWorkflowRunner {
-  const tools = new ToolRegistry();
-  for (const definition of createTools(options, night)) tools.register(definition);
-  return new AgentWorkflowRunner({
-    runtime: new OmegaRuntime({ tools }),
-    // Side effects are made idempotent by the tools themselves, so no tool journal is used.
-    journal: false,
-    durability: "sync",
-    onCheckpoint: (checkpoint, context) => store.save(context.workflowRunId, checkpoint),
-  });
-}
-
-function decisionsOf(run: AgentWorkflowRunOutput, targets: readonly Target[]): NightResult["decisions"] {
-  const decisions: NightResult["decisions"] = {};
-  for (const target of targets) {
-    const step = run.steps.findLast((s) => s.nodeId === nodeIds(target.id).decide && s.status === "succeeded");
-    const fromOutput = ToolOutputSchema.safeParse(step?.output);
-    const parsed = DecisionSummarySchema.safeParse(fromOutput.success ? fromOutput.data.content : step?.toolResult?.content);
-    if (parsed.success) decisions[target.id] = parsed.data;
+async function enqueueOrRecover(controller: DurableRunController, records: DurableRunRecord[], night: string, options: NightOptions, staleAfterMs: number) {
+  const orphan = records.find((record) => record.status === "running");
+  if (orphan !== undefined) {
+    const detail = { run: orphan.id, last_heartbeat: orphan.updatedAt, stale_after_ms: staleAfterMs };
+    await options.log({ agent: "night", step: "recover", target: null, outcome: "stale_run", detail, cost_usd: 0 });
+    await waitUntilStale(orphan, staleAfterMs);
+    return;
   }
-  return decisions;
-}
-
-async function resumeOrStart(runner: AgentWorkflowRunner, workflow: AgentWorkflow, saved: SavedCheckpoint | null, night: string, log: RunLog) {
-  if (saved !== null) {
-    const { checkpoint } = saved;
-    await log({
-      agent: "night",
-      step: "resume",
-      target: null,
-      outcome: checkpoint.phase,
-      detail: { from_run: saved.workflowRunId, superstep: checkpoint.superstep, completed: [...checkpoint.completedNodeIds], next: [...checkpoint.nextNodeIds] },
-      cost_usd: 0,
-    });
-    return { resumed: true, run: await runner.resume(workflow, { input: checkpoint.state.input ?? { night } }, { checkpoint, runId: saved.workflowRunId }) };
+  const isDuplicate = (all: readonly DurableRunRecord[]) => all.some((r) => r.metadata?.night === night && !INACTIVE.has(r.status));
+  const queued = await controller.submitIfAbsent(nightAgent, nightRunInput(night), isDuplicate, { metadata: { night }, reason: `night ${night}` });
+  if (queued !== undefined) {
+    await options.log({ agent: "night", step: "queue", target: null, outcome: "queued", detail: { night, run: queued.id }, cost_usd: 0 });
   }
-  await log({ agent: "night", step: "start", target: null, outcome: "started", detail: { night }, cost_usd: 0 });
-  return { resumed: false, run: await runner.run(workflow, { input: { night } }) };
 }
 
-/** Runs (or resumes) tonight's Gatekeeper pass over every target. */
+function summaryOf(record: DurableRunRecord | undefined): NightSummary | null {
+  const content = record?.output?.content;
+  if (record?.status !== "succeeded" || typeof content !== "string") return null;
+  try {
+    const parsed = NightSummarySchema.safeParse(JSON.parse(content));
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
+}
+
+async function finish(context: NightContext, night: string, log: RunLog): Promise<NightResult> {
+  const record = (await recordsFor(context.stores.runs, night)).at(-1);
+  const summary = summaryOf(record);
+  const status = summary === null ? "failed" : "succeeded";
+  const detail = { night, run: record?.id ?? null, durable_status: record?.status ?? null, error: record?.error ?? null, decisions: summary?.decisions ?? {} };
+  await log({ agent: "night", step: "finish", target: null, outcome: status, detail, cost_usd: 0 });
+  return { night, status, resumed: summary?.resumed ?? false, decisions: summary?.decisions ?? {} };
+}
+
+/** Runs tonight's Gatekeeper pass, or picks up the one a killed process left behind. */
 export async function runNight(options: NightOptions): Promise<NightResult> {
   const night = localDate(options.now());
-  const store = new FileCheckpointStore(join(options.stateDir, "night", night));
-  const saved = await store.load();
-  if (saved?.checkpoint.phase === "finished") {
-    await options.log({ agent: "night", step: "skip", target: null, outcome: "already_finished", detail: { night, run: saved.workflowRunId }, cost_usd: 0 });
+  const staleAfterMs = options.staleAfterMs ?? DEFAULT_STALE_AFTER_MS;
+  await mkdir(join(options.stateDir, "night"), { recursive: true });
+  const { now: _now, staleAfterMs: _stale, onStepFinished, ...base } = options;
+  const context: NightContext = { base, stores: openNightStores(options.stateDir), ...(onStepFinished ? { onStepFinished } : {}) };
+  const records = await recordsFor(context.stores.runs, night);
+  const done = records.find((record) => record.status === "succeeded");
+  if (done !== undefined) {
+    await options.log({ agent: "night", step: "skip", target: null, outcome: "already_finished", detail: { night, run: done.id }, cost_usd: 0 });
     return { night, status: "already_finished", resumed: false, decisions: {} };
   }
-  const workflow = nightWorkflow(options.targets);
-  const { resumed, run } = await resumeOrStart(createRunner(options, night, store), workflow, saved, night, options.log);
-  const decisions = decisionsOf(run, options.targets);
-  await options.log({ agent: "night", step: "finish", target: null, outcome: run.status, detail: { night, run: run.id, decisions }, cost_usd: 0 });
-  return { night, status: run.status, resumed, decisions };
+  const controller = createNightController(context);
+  await enqueueOrRecover(controller, records, night, options, staleAfterMs);
+  const worker = new DurableRunWorker({ controller, workerId: `night-${process.pid}`, idleTimeoutMs: 0, pollIntervalMs: 50, recoverStaleAfterMs: staleAfterMs });
+  await worker.run();
+  return finish(context, night, options.log);
 }
 
 async function main(): Promise<void> {
