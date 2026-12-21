@@ -11,7 +11,8 @@ targets:
   - id: aws-bedrock-price-list
     kind: api
     url: "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/region_index.json"
-    terms_url: "https://aws.amazon.com/terms/"
+    # The page AWS publishes for downloading Price List files programmatically (see README, "Which terms we read").
+    terms_url: "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/using-the-aws-price-list-bulk-api.html"
     fields: [provider, model, region, input_usd_per_1m, output_usd_per_1m, source_url, seen_date]
     min_delay_seconds: 10
 

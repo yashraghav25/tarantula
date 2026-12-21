@@ -16,6 +16,16 @@ This repository so far holds the project skeleton and the **Gatekeeper**, which 
 
 No extractors, Builder or Keeper yet.
 
+## Which terms we read
+
+The Gatekeeper judges each target against one document, its `terms_url` in `targets.yaml`. A changed document is judged again on the next pass; earlier verdicts stay in the run log and in `state/verdicts/`.
+
+| Target | Document the gate reads | Why |
+| --- | --- | --- |
+| `azure-retail-prices` | [Microsoft Terms of Use](https://www.microsoft.com/en-us/legal/terms-of-use) | Microsoft publishes no separate terms for the Retail Prices API, which needs no sign-in; these are the terms for its websites and their content. The page prints a per-request trace id, which is left out of the hash. |
+| `aws-bedrock-price-list` | [Using the AWS Price List bulk API](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/using-the-aws-price-list-bulk-api.html) | AWS's own page on downloading Price List files programmatically. It used to be [aws.amazon.com/terms](https://aws.amazon.com/terms/), the terms for people browsing the AWS website, which the model read as forbidding robots; those terms are not about the Price List files. The page says the Price List API operations need IAM permission (`ListPriceLists` lists "price list references that you have permission to view"), while the offer files themselves, such as `region_index.json`, answer without credentials, which is how the crew fetches them. |
+| `openai-pricing-page` | [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) | The terms for OpenAI's website and services, which forbid automatically or programmatically extracting data. |
+
 ## Run it
 
 Needs Node.js 22.18 or later, which runs the TypeScript sources directly, and `tirion` on the `PATH` for the terms verdict.
