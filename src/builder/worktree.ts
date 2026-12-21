@@ -1,0 +1,92 @@
+/**
+ * Git work for the Builder: one worktree per crew branch, under <state>/worktrees/, never main itself.
+ */
+import { existsSync } from "node:fs";
+import { mkdir, symlink, writeFile } from "node:fs/promises";
+import { dirname, join, resolve } from "node:path";
+import { tail, type Exec } from "../crew/exec.ts";
+
+export interface GitContext {
+  exec: Exec;
+  repoDir: string;
+}
+
+const BRANCH_PATTERN = /^crew\/[a-z0-9][a-z0-9-]{0,80}$/;
+
+async function git(ctx: GitContext, cwd: string, args: readonly string[], timeoutMs = 120_000) {
+  return ctx.exec({ command: "git", args, cwd, timeoutMs });
+}
+
+async function gitOk(ctx: GitContext, cwd: string, args: readonly string[], timeoutMs?: number): Promise<string> {
+  const result = await git(ctx, cwd, args, timeoutMs);
+  if (result.code !== 0) throw new Error(`git ${args[0] ?? ""} exited ${result.code}: ${tail(result.stderr || result.stdout, 8)}`);
+  return result.stdout.trim();
+}
+
+/** `crew/<target id>-<YYYYMMDD-HHmm>` in local time. */
+export function crewBranch(name: string, at: Date): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const stamp = `${at.getFullYear()}${pad(at.getMonth() + 1)}${pad(at.getDate())}-${pad(at.getHours())}${pad(at.getMinutes())}`;
+  return `crew/${name}-${stamp}`;
+}
+
+export function worktreePath(stateDir: string, branch: string): string {
+  if (!BRANCH_PATTERN.test(branch)) throw new Error(`refusing branch name ${JSON.stringify(branch)}`);
+  return resolve(stateDir, "worktrees", branch.slice("crew/".length));
+}
+
+/** A worktree for the branch, made from local main; an existing one (after a restart) is reused. */
+export async function prepareWorktree(ctx: GitContext, stateDir: string, branch: string): Promise<string> {
+  const path = worktreePath(stateDir, branch);
+  if (existsSync(join(path, ".git"))) return path;
+  await mkdir(dirname(path), { recursive: true });
+  const branchExists = (await git(ctx, ctx.repoDir, ["rev-parse", "--verify", "--quiet", `refs/heads/${branch}`])).code === 0;
+  const args = branchExists ? ["worktree", "add", path, branch] : ["worktree", "add", "-b", branch, path, "main"];
+  await gitOk(ctx, ctx.repoDir, args);
+  await linkNodeModules(ctx.repoDir, path);
+  return path;
+}
+
+/** The worktree shares the checkout's node_modules through a junction, so its tests run without an install. */
+async function linkNodeModules(repoDir: string, worktree: string): Promise<void> {
+  const source = join(repoDir, "node_modules");
+  const target = join(worktree, "node_modules");
+  if (existsSync(source) && !existsSync(target)) await symlink(source, target, "junction");
+}
+
+export async function writeFiles(root: string, files: Readonly<Record<string, string>>): Promise<void> {
+  for (const [relative, contents] of Object.entries(files)) {
+    const path = resolve(root, relative);
+    if (!path.startsWith(resolve(root))) throw new Error(`refusing to write outside the worktree: ${relative}`);
+    await mkdir(dirname(path), { recursive: true });
+    await writeFile(path, contents, "utf8");
+  }
+}
+
+/** Commits everything changed in the worktree. Returns the commit, or null when nothing changed. */
+export async function commitAll(ctx: GitContext, worktree: string, message: string): Promise<string | null> {
+  await gitOk(ctx, worktree, ["add", "-A"]);
+  const staged = await git(ctx, worktree, ["diff", "--cached", "--quiet"]);
+  if (staged.code === 0) {
+    const ahead = await gitOk(ctx, worktree, ["rev-list", "--count", "main..HEAD"]);
+    return ahead === "0" ? null : gitOk(ctx, worktree, ["rev-parse", "HEAD"]);
+  }
+  await gitOk(ctx, worktree, ["-c", "user.name=tarantula night crew", "-c", "user.email=night-crew@users.noreply.github.com", "commit", "-q", "-m", message]);
+  return gitOk(ctx, worktree, ["rev-parse", "HEAD"]);
+}
+
+export async function pushBranch(ctx: GitContext, worktree: string, branch: string): Promise<void> {
+  await gitOk(ctx, worktree, ["push", "origin", `${branch}:${branch}`], 300_000);
+}
+
+/** Brings local main up to origin/main after a merge, so the Keeper runs the merged extractor. Fast-forward only. */
+export async function fastForwardMain(ctx: GitContext): Promise<{ ok: boolean; detail: string }> {
+  const fetched = await git(ctx, ctx.repoDir, ["fetch", "origin", "main"], 300_000);
+  if (fetched.code !== 0) return { ok: false, detail: tail(fetched.stderr, 6) };
+  const merged = await git(ctx, ctx.repoDir, ["merge", "--ff-only", "FETCH_HEAD"]);
+  return { ok: merged.code === 0, detail: tail(merged.stderr || merged.stdout, 6) };
+}
+
+export async function removeWorktree(ctx: GitContext, worktree: string): Promise<void> {
+  await git(ctx, ctx.repoDir, ["worktree", "remove", "--force", worktree]);
+}
