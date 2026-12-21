@@ -109,7 +109,7 @@ function tidyLines(text: string): string {
 /** Readable text from an HTML page (or plain text), one block per line. */
 export function extractText(body: string, contentType: string | null): string {
   if (contentType !== null && !contentType.toLowerCase().includes("html")) return tidyLines(body.replaceAll("\r", ""));
-  const withoutHidden = DROPPED_ELEMENTS.reduce(dropElement, dropComments(body));
+  const withoutHidden = DROPPED_ELEMENTS.reduce((html, tag) => dropElement(html, tag), dropComments(body));
   const text = replaceTags(replaceTags(withoutHidden, "\n", isBlockTag), " ", () => true)
     .replaceAll(/&(#x[0-9a-f]{1,6}|#\d{1,7}|[a-z]{2,8});/gi, decodeEntity)
     .replaceAll("\r", "");
