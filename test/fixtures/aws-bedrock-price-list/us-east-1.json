@@ -1,0 +1,1497 @@
+{
+ "formatVersion": "v1.0",
+ "disclaimer": "This pricing list is for informational purposes only. All prices are subject to the additional terms included in the pricing pages on http://aws.amazon.com. All Free Tier prices are also subject to the terms included at https://aws.amazon.com/free/",
+ "offerCode": "AmazonBedrock",
+ "version": "20261211204013",
+ "publicationDate": "2026-12-11T20:40:13Z",
+ "products": {
+  "FJSB4URRPHSUUZ93": {
+   "sku": "FJSB4URRPHSUUZ93",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-Nova2.0Pro-input-video-token-count-cross-region-global",
+    "operation": "",
+    "inferenceType": "Input Video Token Count",
+    "model": "Nova 2.0 Pro",
+    "regionCode": "us-east-1",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "6RZWXQR8WQNBWV8R": {
+   "sku": "6RZWXQR8WQNBWV8R",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-zai.glm-4.7-output-tokens",
+    "operation": "",
+    "feature": "On-demand Inference",
+    "inferenceType": "Output tokens",
+    "model": "GLM 4.7",
+    "provider": "Z AI",
+    "regionCode": "us-east-1",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "XRS4XPTS3M68CAH9": {
+   "sku": "XRS4XPTS3M68CAH9",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-google.gemma-3-4b-it-mantle-input-tokens-batch",
+    "operation": "",
+    "inferenceType": "input tokens batch",
+    "model": "Gemma 3 4B",
+    "provider": "Google",
+    "regionCode": "us-east-1",
+    "service_tier": "batch",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "2ADJHCHR7TMZ272W": {
+   "sku": "2ADJHCHR7TMZ272W",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-Nova2.0Pro-input-image-token-count-cross-region-global",
+    "operation": "",
+    "inferenceType": "Input Image Token Count",
+    "model": "Nova 2.0 Pro",
+    "regionCode": "us-east-1",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "69R7MT7YG5A42VJA": {
+   "sku": "69R7MT7YG5A42VJA",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-Nova2.0Pro-text-input-tokens-priority-cross-region-global",
+    "operation": "",
+    "inferenceType": "Text Input Tokens Priority",
+    "model": "Nova 2.0 Pro",
+    "regionCode": "us-east-1",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "3GKBD2MVRENBESF6": {
+   "sku": "3GKBD2MVRENBESF6",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-Nova2.0Pro-input-video-token-count-flex",
+    "operation": "",
+    "feature": "On-demand Inference",
+    "inferenceType": "Input Video Token Count Flex",
+    "model": "Nova 2.0 Pro",
+    "regionCode": "us-east-1",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "PN4MVS96D6GQXB82": {
+   "sku": "PN4MVS96D6GQXB82",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-google.gemma-3-4b-it-mantle-output-tokens-flex",
+    "operation": "",
+    "inferenceType": "Output tokens flex",
+    "model": "Gemma 3 4B",
+    "provider": "Google",
+    "regionCode": "us-east-1",
+    "service_tier": "flex",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "ZCDMM2PEJVU7TQQH": {
+   "sku": "ZCDMM2PEJVU7TQQH",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-google.gemma-3-4b-it-mantle-output-tokens-standard",
+    "operation": "",
+    "inferenceType": "Output tokens",
+    "model": "Gemma 3 4B",
+    "provider": "Google",
+    "regionCode": "us-east-1",
+    "service_tier": "standard",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "W7YHTS3TG7GPQSNG": {
+   "sku": "W7YHTS3TG7GPQSNG",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-Gemma-3-4B-IT-output-tokens-flex",
+    "operation": "",
+    "feature": "On-demand Inference",
+    "inferenceType": "Output tokens flex",
+    "model": "Gemma 3 4B",
+    "provider": "Google",
+    "regionCode": "us-east-1",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "DR7HK42WXRAJUV3P": {
+   "sku": "DR7HK42WXRAJUV3P",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-Gemma-3-4B-IT-output-tokens",
+    "operation": "",
+    "feature": "On-demand Inference",
+    "inferenceType": "Output tokens",
+    "model": "Gemma 3 4B",
+    "provider": "Google",
+    "regionCode": "us-east-1",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "S3DTJEJH3Y78XC2D": {
+   "sku": "S3DTJEJH3Y78XC2D",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-Nova2.0Pro-text-output-tokens-cross-region-global-batch",
+    "operation": "",
+    "inferenceType": "Text Output Tokens",
+    "model": "Nova 2.0 Pro",
+    "regionCode": "us-east-1",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "JTMWMGMSMKPDXRMV": {
+   "sku": "JTMWMGMSMKPDXRMV",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-google.gemma-3-4b-it-mantle-output-tokens-priority",
+    "operation": "",
+    "inferenceType": "Output tokens priority",
+    "model": "Gemma 3 4B",
+    "provider": "Google",
+    "regionCode": "us-east-1",
+    "service_tier": "priority",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "2TQWCTXS78WTYSAD": {
+   "sku": "2TQWCTXS78WTYSAD",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-Nova2.0Pro-text-input-tokens",
+    "operation": "",
+    "feature": "On-demand Inference",
+    "inferenceType": "Text Input Token",
+    "model": "Nova 2.0 Pro",
+    "regionCode": "us-east-1",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "8SKYAAU6CF3NSFXK": {
+   "sku": "8SKYAAU6CF3NSFXK",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-Nova2.0Pro-text-input-tokens-batch",
+    "operation": "",
+    "feature": "Batch Inference",
+    "inferenceType": "Text Input Tokens",
+    "model": "Nova 2.0 Pro",
+    "regionCode": "us-east-1",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "K5WA8GZ7R8TKZF3F": {
+   "sku": "K5WA8GZ7R8TKZF3F",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-zai.glm-4.7-mantle-output-tokens-priority",
+    "operation": "",
+    "inferenceType": "Output tokens priority",
+    "model": "GLM 4.7",
+    "provider": "Z AI",
+    "regionCode": "us-east-1",
+    "service_tier": "priority",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "T92XXZABPVWNEB79": {
+   "sku": "T92XXZABPVWNEB79",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-Gemma-3-4B-IT-output-tokens-priority",
+    "operation": "",
+    "feature": "On-demand Inference",
+    "inferenceType": "Output tokens priority",
+    "model": "Gemma 3 4B",
+    "provider": "Google",
+    "regionCode": "us-east-1",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "E48UCQG2J63P93UP": {
+   "sku": "E48UCQG2J63P93UP",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-zai.glm-4.7-input-tokens-flex",
+    "operation": "",
+    "feature": "On-demand Inference",
+    "inferenceType": "Input tokens flex",
+    "model": "GLM 4.7",
+    "provider": "Z AI",
+    "regionCode": "us-east-1",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "DU5E4KA49NHCSD3D": {
+   "sku": "DU5E4KA49NHCSD3D",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-zai.glm-4.7-input-tokens",
+    "operation": "",
+    "feature": "On-demand Inference",
+    "inferenceType": "Input tokens",
+    "model": "GLM 4.7",
+    "provider": "Z AI",
+    "regionCode": "us-east-1",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "NM9H428YTHCEPNX9": {
+   "sku": "NM9H428YTHCEPNX9",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-Nova2.0Pro-input-video-token-count-batch",
+    "operation": "",
+    "feature": "Batch Inference",
+    "inferenceType": "Input Video Token Count",
+    "model": "Nova 2.0 Pro",
+    "regionCode": "us-east-1",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "BBHB8CWM5ERFW8Q4": {
+   "sku": "BBHB8CWM5ERFW8Q4",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-Nova2.0Pro-input-audio-token-count-cross-region-global",
+    "operation": "",
+    "inferenceType": "Input Audio Token Count",
+    "model": "Nova 2.0 Pro",
+    "regionCode": "us-east-1",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "F7C72EJQ2ZG4S8EJ": {
+   "sku": "F7C72EJQ2ZG4S8EJ",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-zai.glm-4.7-mantle-output-tokens-flex",
+    "operation": "",
+    "inferenceType": "Output tokens flex",
+    "model": "GLM 4.7",
+    "provider": "Z AI",
+    "regionCode": "us-east-1",
+    "service_tier": "flex",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "XCYVQRJDKH2RBQ27": {
+   "sku": "XCYVQRJDKH2RBQ27",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-Nova2.0Pro-input-image-token-count-priority-cross-region-global",
+    "operation": "",
+    "inferenceType": "Input Image Token Count Priority",
+    "model": "Nova 2.0 Pro",
+    "regionCode": "us-east-1",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "DU5S9UHPBNZ5Q8SA": {
+   "sku": "DU5S9UHPBNZ5Q8SA",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-Nova2.0Pro-input-video-token-count-flex-cross-region-global",
+    "operation": "",
+    "inferenceType": "Input Video Token Count Flex",
+    "model": "Nova 2.0 Pro",
+    "regionCode": "us-east-1",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "XSHF6QHZM9X3S4CN": {
+   "sku": "XSHF6QHZM9X3S4CN",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-Nova2.0Pro-input-image-token-count-cross-region-global-batch",
+    "operation": "",
+    "inferenceType": "Input Image Token Count",
+    "model": "Nova 2.0 Pro",
+    "regionCode": "us-east-1",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "DZN2SBBJAEJETB4K": {
+   "sku": "DZN2SBBJAEJETB4K",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-Nova2.0Pro-input-audio-token-count-priority-cross-region-global",
+    "operation": "",
+    "inferenceType": "Input Audio Token Count Priority",
+    "model": "Nova 2.0 Pro",
+    "regionCode": "us-east-1",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "EU7GFE68J96YUE8S": {
+   "sku": "EU7GFE68J96YUE8S",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-Nova2.0Pro-text-input-tokens-priority",
+    "operation": "",
+    "feature": "On-demand Inference",
+    "inferenceType": "Text Input Tokens Priority",
+    "model": "Nova 2.0 Pro",
+    "regionCode": "us-east-1",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "DDVN8HZTCUZ4XJDH": {
+   "sku": "DDVN8HZTCUZ4XJDH",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-Nova2.0Pro-input-image-token-count-flex",
+    "operation": "",
+    "feature": "On-demand Inference",
+    "inferenceType": "Input Image Token Count Flex",
+    "model": "Nova 2.0 Pro",
+    "regionCode": "us-east-1",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "R52AWJF75XQYQTGZ": {
+   "sku": "R52AWJF75XQYQTGZ",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-Nova2.0Pro-text-input-tokens-flex",
+    "operation": "",
+    "feature": "On-demand Inference",
+    "inferenceType": "Text Input Tokens Flex",
+    "model": "Nova 2.0 Pro",
+    "regionCode": "us-east-1",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "BTCSNXF9PAKYPV8P": {
+   "sku": "BTCSNXF9PAKYPV8P",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-Nova2.0Pro-input-image-token-count-batch",
+    "operation": "",
+    "feature": "Batch Inference",
+    "inferenceType": "Input Image Token Count",
+    "model": "Nova 2.0 Pro",
+    "regionCode": "us-east-1",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "HW9GGXUDMEPF287T": {
+   "sku": "HW9GGXUDMEPF287T",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-Gemma-3-4B-IT-input-tokens",
+    "operation": "",
+    "feature": "On-demand Inference",
+    "inferenceType": "Input tokens",
+    "model": "Gemma 3 4B",
+    "provider": "Google",
+    "regionCode": "us-east-1",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "F2HUHT2AKATTGQQR": {
+   "sku": "F2HUHT2AKATTGQQR",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-Nova2.0Pro-input-audio-token-count-cross-region-global-batch",
+    "operation": "",
+    "inferenceType": "Input Audio Token Count",
+    "model": "Nova 2.0 Pro",
+    "regionCode": "us-east-1",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "CZ8VC7BXBHB3HCH5": {
+   "sku": "CZ8VC7BXBHB3HCH5",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-Nova2.0Pro-text-input-tokens-cross-region-global",
+    "operation": "",
+    "inferenceType": "Text Input Tokens",
+    "model": "Nova 2.0 Pro",
+    "regionCode": "us-east-1",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "HK3ZFADPX7UM9GC2": {
+   "sku": "HK3ZFADPX7UM9GC2",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-Nova2.0Pro-text-output-tokens-batch",
+    "operation": "",
+    "feature": "Batch Inference",
+    "inferenceType": "Text Output Tokens",
+    "model": "Nova 2.0 Pro",
+    "regionCode": "us-east-1",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "5BTCUTPH9468BNA3": {
+   "sku": "5BTCUTPH9468BNA3",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-zai.glm-4.7-mantle-output-tokens-batch",
+    "operation": "",
+    "inferenceType": "output tokens batch",
+    "model": "GLM 4.7",
+    "provider": "Z AI",
+    "regionCode": "us-east-1",
+    "service_tier": "batch",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "PVAW2B92B3FCENQR": {
+   "sku": "PVAW2B92B3FCENQR",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-zai.glm-4.7-mantle-input-tokens-batch",
+    "operation": "",
+    "inferenceType": "input tokens batch",
+    "model": "GLM 4.7",
+    "provider": "Z AI",
+    "regionCode": "us-east-1",
+    "service_tier": "batch",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "M3ZCUJZTWQ2HH8HV": {
+   "sku": "M3ZCUJZTWQ2HH8HV",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-Nova2.0Pro-input-audio-token-count",
+    "operation": "",
+    "feature": "On-demand Inference",
+    "inferenceType": "Input Audio Token Count",
+    "model": "Nova 2.0 Pro",
+    "regionCode": "us-east-1",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "62QSWA9957VKPFHU": {
+   "sku": "62QSWA9957VKPFHU",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-Nova2.0Pro-text-input-tokens-cross-region-global-batch",
+    "operation": "",
+    "inferenceType": "Text Input Tokens",
+    "model": "Nova 2.0 Pro",
+    "regionCode": "us-east-1",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "APFYJ8BHGK4A6GS3": {
+   "sku": "APFYJ8BHGK4A6GS3",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-zai.glm-4.7-input-tokens-batch",
+    "operation": "",
+    "feature": "On-demand Inference",
+    "inferenceType": "input tokens batch",
+    "model": "GLM 4.7",
+    "provider": "Z AI",
+    "regionCode": "us-east-1",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "SZWRKG6YBJRW6C8Z": {
+   "sku": "SZWRKG6YBJRW6C8Z",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-Nova2.0Pro-text-output-tokens-flex",
+    "operation": "",
+    "feature": "On-demand Inference",
+    "inferenceType": "Text Output Tokens Flex",
+    "model": "Nova 2.0 Pro",
+    "regionCode": "us-east-1",
+    "servicename": "Amazon Bedrock"
+   }
+  },
+  "CZQUNYJ9M27DVXPW": {
+   "sku": "CZQUNYJ9M27DVXPW",
+   "productFamily": "Amazon Bedrock",
+   "attributes": {
+    "servicecode": "AmazonBedrock",
+    "location": "US East (N. Virginia)",
+    "locationType": "AWS Region",
+    "usagetype": "USE1-Nova2.0Pro-input-audio-token-count-batch",
+    "operation": "",
+    "feature": "Batch Inference",
+    "inferenceType": "Input Audio Token Count",
+    "model": "Nova 2.0 Pro",
+    "regionCode": "us-east-1",
+    "servicename": "Amazon Bedrock"
+   }
+  }
+ },
+ "terms": {
+  "OnDemand": {
+   "FJSB4URRPHSUUZ93": {
+    "FJSB4URRPHSUUZ93.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "FJSB4URRPHSUUZ93",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "FJSB4URRPHSUUZ93.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "FJSB4URRPHSUUZ93.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.00125 per 1K token for Nova2.0Pro-input-video-token-count-cross-region-global in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0012500000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "6RZWXQR8WQNBWV8R": {
+    "6RZWXQR8WQNBWV8R.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "6RZWXQR8WQNBWV8R",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "6RZWXQR8WQNBWV8R.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "6RZWXQR8WQNBWV8R.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.0022 per 1K output tokens for GLM 4.7 in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0022000000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "XRS4XPTS3M68CAH9": {
+    "XRS4XPTS3M68CAH9.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "XRS4XPTS3M68CAH9",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "XRS4XPTS3M68CAH9.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "XRS4XPTS3M68CAH9.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.00002 per 1K token for google.gemma-3-4b-it-mantle-input-tokens-batch in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0000200000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "2ADJHCHR7TMZ272W": {
+    "2ADJHCHR7TMZ272W.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "2ADJHCHR7TMZ272W",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "2ADJHCHR7TMZ272W.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "2ADJHCHR7TMZ272W.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.00125 per 1K token for Nova2.0Pro-input-image-token-count-cross-region-global in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0012500000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "69R7MT7YG5A42VJA": {
+    "69R7MT7YG5A42VJA.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "69R7MT7YG5A42VJA",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "69R7MT7YG5A42VJA.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "69R7MT7YG5A42VJA.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.0021875 per 1K token for Nova2.0Pro-text-input-tokens-priority-cross-region-global in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0021875000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "3GKBD2MVRENBESF6": {
+    "3GKBD2MVRENBESF6.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "3GKBD2MVRENBESF6",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "3GKBD2MVRENBESF6.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "3GKBD2MVRENBESF6.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.0006875 per 1K tokens for USE1-Nova2.0Pro-input-video-token-count-flex in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0006875000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "PN4MVS96D6GQXB82": {
+    "PN4MVS96D6GQXB82.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "PN4MVS96D6GQXB82",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "PN4MVS96D6GQXB82.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "PN4MVS96D6GQXB82.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.00004 per 1K token for google.gemma-3-4b-it-mantle-output-tokens-flex in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0000400000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "ZCDMM2PEJVU7TQQH": {
+    "ZCDMM2PEJVU7TQQH.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "ZCDMM2PEJVU7TQQH",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "ZCDMM2PEJVU7TQQH.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "ZCDMM2PEJVU7TQQH.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.00008 per 1K token for google.gemma-3-4b-it-mantle-output-tokens-standard in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0000800000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "W7YHTS3TG7GPQSNG": {
+    "W7YHTS3TG7GPQSNG.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "W7YHTS3TG7GPQSNG",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "W7YHTS3TG7GPQSNG.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "W7YHTS3TG7GPQSNG.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.00004 per 1K output tokens flex for Gemma 3 4B in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0000400000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "DR7HK42WXRAJUV3P": {
+    "DR7HK42WXRAJUV3P.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "DR7HK42WXRAJUV3P",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "DR7HK42WXRAJUV3P.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "DR7HK42WXRAJUV3P.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.00008 per 1K output tokens for Gemma 3 4B in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0000800000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "S3DTJEJH3Y78XC2D": {
+    "S3DTJEJH3Y78XC2D.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "S3DTJEJH3Y78XC2D",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "S3DTJEJH3Y78XC2D.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "S3DTJEJH3Y78XC2D.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.005 per 1K token for Nova2.0Pro-text-output-tokens-cross-region-global-batch in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0050000000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "JTMWMGMSMKPDXRMV": {
+    "JTMWMGMSMKPDXRMV.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "JTMWMGMSMKPDXRMV",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "JTMWMGMSMKPDXRMV.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "JTMWMGMSMKPDXRMV.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.00014 per 1K token for google.gemma-3-4b-it-mantle-output-tokens-priority in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0001400000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "2TQWCTXS78WTYSAD": {
+    "2TQWCTXS78WTYSAD.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "2TQWCTXS78WTYSAD",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "2TQWCTXS78WTYSAD.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "2TQWCTXS78WTYSAD.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.001375 per 1K tokens for USE1-Nova2.0Pro-text-input-tokens in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0013750000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "8SKYAAU6CF3NSFXK": {
+    "8SKYAAU6CF3NSFXK.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "8SKYAAU6CF3NSFXK",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "8SKYAAU6CF3NSFXK.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "8SKYAAU6CF3NSFXK.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.0006875 per 1K tokens for USE1-Nova2.0Pro-text-input-tokens-batch in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0006875000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "K5WA8GZ7R8TKZF3F": {
+    "K5WA8GZ7R8TKZF3F.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "K5WA8GZ7R8TKZF3F",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "K5WA8GZ7R8TKZF3F.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "K5WA8GZ7R8TKZF3F.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.00385 per 1K token for zai.glm-4.7-mantle-output-tokens-priority in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0038500000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "T92XXZABPVWNEB79": {
+    "T92XXZABPVWNEB79.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "T92XXZABPVWNEB79",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "T92XXZABPVWNEB79.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "T92XXZABPVWNEB79.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.00014 per 1K output tokens priority for Gemma 3 4B in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0001400000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "E48UCQG2J63P93UP": {
+    "E48UCQG2J63P93UP.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "E48UCQG2J63P93UP",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "E48UCQG2J63P93UP.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "E48UCQG2J63P93UP.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.0003 per 1K input tokens flex for GLM 4.7 in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0003000000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "DU5E4KA49NHCSD3D": {
+    "DU5E4KA49NHCSD3D.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "DU5E4KA49NHCSD3D",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "DU5E4KA49NHCSD3D.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "DU5E4KA49NHCSD3D.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.0006 per 1K input tokens for GLM 4.7 in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0006000000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "NM9H428YTHCEPNX9": {
+    "NM9H428YTHCEPNX9.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "NM9H428YTHCEPNX9",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "NM9H428YTHCEPNX9.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "NM9H428YTHCEPNX9.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.0006875 per 1K tokens for USE1-Nova2.0Pro-input-video-token-count-batch in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0006875000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "BBHB8CWM5ERFW8Q4": {
+    "BBHB8CWM5ERFW8Q4.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "BBHB8CWM5ERFW8Q4",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "BBHB8CWM5ERFW8Q4.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "BBHB8CWM5ERFW8Q4.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.00125 per 1K token for Nova2.0Pro-input-audio-token-count-cross-region-global in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0012500000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "F7C72EJQ2ZG4S8EJ": {
+    "F7C72EJQ2ZG4S8EJ.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "F7C72EJQ2ZG4S8EJ",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "F7C72EJQ2ZG4S8EJ.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "F7C72EJQ2ZG4S8EJ.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.0011 per 1K token for zai.glm-4.7-mantle-output-tokens-flex in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0011000000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "XCYVQRJDKH2RBQ27": {
+    "XCYVQRJDKH2RBQ27.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "XCYVQRJDKH2RBQ27",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "XCYVQRJDKH2RBQ27.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "XCYVQRJDKH2RBQ27.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.0021875 per 1K token for Nova2.0Pro-input-image-token-count-priority-cross-region-global in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0021875000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "DU5S9UHPBNZ5Q8SA": {
+    "DU5S9UHPBNZ5Q8SA.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "DU5S9UHPBNZ5Q8SA",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "DU5S9UHPBNZ5Q8SA.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "DU5S9UHPBNZ5Q8SA.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.000625 per 1K token for Nova2.0Pro-input-video-token-count-flex-cross-region-global in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0006250000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "XSHF6QHZM9X3S4CN": {
+    "XSHF6QHZM9X3S4CN.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "XSHF6QHZM9X3S4CN",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "XSHF6QHZM9X3S4CN.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "XSHF6QHZM9X3S4CN.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.000625 per 1K token for Nova2.0Pro-input-image-token-count-cross-region-global-batch in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0006250000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "DZN2SBBJAEJETB4K": {
+    "DZN2SBBJAEJETB4K.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "DZN2SBBJAEJETB4K",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "DZN2SBBJAEJETB4K.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "DZN2SBBJAEJETB4K.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.0021875 per 1K token for Nova2.0Pro-input-audio-token-count-priority-cross-region-global in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0021875000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "EU7GFE68J96YUE8S": {
+    "EU7GFE68J96YUE8S.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "EU7GFE68J96YUE8S",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "EU7GFE68J96YUE8S.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "EU7GFE68J96YUE8S.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.00240625 per 1K tokens for USE1-Nova2.0Pro-text-input-tokens-priority in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0024062500"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "DDVN8HZTCUZ4XJDH": {
+    "DDVN8HZTCUZ4XJDH.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "DDVN8HZTCUZ4XJDH",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "DDVN8HZTCUZ4XJDH.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "DDVN8HZTCUZ4XJDH.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.0006875 per 1K tokens for USE1-Nova2.0Pro-input-image-token-count-flex in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0006875000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "R52AWJF75XQYQTGZ": {
+    "R52AWJF75XQYQTGZ.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "R52AWJF75XQYQTGZ",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "R52AWJF75XQYQTGZ.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "R52AWJF75XQYQTGZ.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.0006875 per 1K tokens for USE1-Nova2.0Pro-text-input-tokens-flex in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0006875000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "BTCSNXF9PAKYPV8P": {
+    "BTCSNXF9PAKYPV8P.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "BTCSNXF9PAKYPV8P",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "BTCSNXF9PAKYPV8P.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "BTCSNXF9PAKYPV8P.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.0006875 per 1K tokens for USE1-Nova2.0Pro-input-image-token-count-batch in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0006875000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "HW9GGXUDMEPF287T": {
+    "HW9GGXUDMEPF287T.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "HW9GGXUDMEPF287T",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "HW9GGXUDMEPF287T.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "HW9GGXUDMEPF287T.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.00004 per 1K input tokens for Gemma 3 4B in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0000400000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "F2HUHT2AKATTGQQR": {
+    "F2HUHT2AKATTGQQR.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "F2HUHT2AKATTGQQR",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "F2HUHT2AKATTGQQR.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "F2HUHT2AKATTGQQR.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.000625 per 1K token for Nova2.0Pro-input-audio-token-count-cross-region-global-batch in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0006250000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "CZ8VC7BXBHB3HCH5": {
+    "CZ8VC7BXBHB3HCH5.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "CZ8VC7BXBHB3HCH5",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "CZ8VC7BXBHB3HCH5.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "CZ8VC7BXBHB3HCH5.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.00125 per 1K token for Nova2.0Pro-text-input-tokens-cross-region-global in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0012500000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "HK3ZFADPX7UM9GC2": {
+    "HK3ZFADPX7UM9GC2.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "HK3ZFADPX7UM9GC2",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "HK3ZFADPX7UM9GC2.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "HK3ZFADPX7UM9GC2.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.0055 per 1K tokens for USE1-Nova2.0Pro-text-output-tokens-batch in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0055000000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "5BTCUTPH9468BNA3": {
+    "5BTCUTPH9468BNA3.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "5BTCUTPH9468BNA3",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "5BTCUTPH9468BNA3.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "5BTCUTPH9468BNA3.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.0011 per 1K token for zai.glm-4.7-mantle-output-tokens-batch in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0011000000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "PVAW2B92B3FCENQR": {
+    "PVAW2B92B3FCENQR.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "PVAW2B92B3FCENQR",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "PVAW2B92B3FCENQR.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "PVAW2B92B3FCENQR.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.0003 per 1K token for zai.glm-4.7-mantle-input-tokens-batch in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0003000000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "M3ZCUJZTWQ2HH8HV": {
+    "M3ZCUJZTWQ2HH8HV.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "M3ZCUJZTWQ2HH8HV",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "M3ZCUJZTWQ2HH8HV.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "M3ZCUJZTWQ2HH8HV.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.001375 per 1K tokens for USE1-Nova2.0Pro-input-audio-token-count in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0013750000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "62QSWA9957VKPFHU": {
+    "62QSWA9957VKPFHU.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "62QSWA9957VKPFHU",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "62QSWA9957VKPFHU.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "62QSWA9957VKPFHU.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.000625 per 1K token for Nova2.0Pro-text-input-tokens-cross-region-global-batch in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0006250000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "APFYJ8BHGK4A6GS3": {
+    "APFYJ8BHGK4A6GS3.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "APFYJ8BHGK4A6GS3",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "APFYJ8BHGK4A6GS3.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "APFYJ8BHGK4A6GS3.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.0003 per 1K input tokens batch for GLM 4.7 in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0003000000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "SZWRKG6YBJRW6C8Z": {
+    "SZWRKG6YBJRW6C8Z.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "SZWRKG6YBJRW6C8Z",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "SZWRKG6YBJRW6C8Z.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "SZWRKG6YBJRW6C8Z.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.0055 per 1K tokens for USE1-Nova2.0Pro-text-output-tokens-flex in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0055000000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   },
+   "CZQUNYJ9M27DVXPW": {
+    "CZQUNYJ9M27DVXPW.JRTCKXETXF": {
+     "offerTermCode": "JRTCKXETXF",
+     "sku": "CZQUNYJ9M27DVXPW",
+     "effectiveDate": "2026-12-01T00:00:00Z",
+     "priceDimensions": {
+      "CZQUNYJ9M27DVXPW.JRTCKXETXF.6YS6EN2CT7": {
+       "rateCode": "CZQUNYJ9M27DVXPW.JRTCKXETXF.6YS6EN2CT7",
+       "description": "$0.0006875 per 1K tokens for USE1-Nova2.0Pro-input-audio-token-count-batch in US East (N. Virginia)",
+       "beginRange": "0",
+       "endRange": "Inf",
+       "unit": "1K tokens",
+       "pricePerUnit": {
+        "USD": "0.0006875000"
+       },
+       "appliesTo": []
+      }
+     },
+     "termAttributes": {}
+    }
+   }
+  }
+ }
+}
