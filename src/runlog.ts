@@ -22,11 +22,17 @@ export interface RunLogOptions {
 
 export type RunLog = (entry: RunLogEntry) => Promise<RunLogLine>;
 
+/** The log directory: RUN_LOG_DIR when set, else runs/ (kept for real night shifts). */
+export function runLogDir(env: NodeJS.ProcessEnv = process.env): string {
+  const configured = env.RUN_LOG_DIR?.trim();
+  return configured === undefined || configured === "" ? "runs" : configured;
+}
+
 /**
- * Appends one JSON line per step to runs/<YYYY-MM-DD>.jsonl and fsyncs it before returning,
+ * Appends one JSON line per step to <RUN_LOG_DIR>/<YYYY-MM-DD>.jsonl and fsyncs it before returning,
  * so a killed process loses nothing it has already logged.
  */
-export function createRunLog({ dir = "runs", now = () => new Date() }: RunLogOptions = {}): RunLog {
+export function createRunLog({ dir = runLogDir(), now = () => new Date() }: RunLogOptions = {}): RunLog {
   return async (entry) => {
     const at = now();
     const line: RunLogLine = { timestamp: isoWithOffset(at), ...entry };
@@ -41,5 +47,3 @@ export function createRunLog({ dir = "runs", now = () => new Date() }: RunLogOpt
     return line;
   };
 }
-
-export const runLog: RunLog = createRunLog();

@@ -1,4 +1,6 @@
 .research/
 node_modules/
 state/
+runs-dev/
 .env
+config/tirion-crew.toml

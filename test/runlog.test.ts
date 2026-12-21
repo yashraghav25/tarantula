@@ -2,7 +2,7 @@ import { mkdtemp, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { createRunLog } from "../src/runlog.ts";
+import { createRunLog, runLogDir } from "../src/runlog.ts";
 import { isoWithOffset, localDate } from "../src/time.ts";
 
 describe("run log", () => {
@@ -19,6 +19,18 @@ describe("run log", () => {
       { timestamp: isoWithOffset(at), agent: "gatekeeper", step: "robots", target: "demo", outcome: "allowed", detail: { reason: "404" }, cost_usd: 0 },
       { timestamp: isoWithOffset(at), agent: "night", step: "finish", target: null, outcome: "succeeded", detail: null, cost_usd: 0 },
     ]);
+  });
+});
+
+describe("run log directory", () => {
+  it("reads RUN_LOG_DIR and falls back to runs/", () => {
+    expect(runLogDir({ RUN_LOG_DIR: "runs-dev" })).toBe("runs-dev");
+    expect(runLogDir({ RUN_LOG_DIR: "  " })).toBe("runs");
+    expect(runLogDir({})).toBe("runs");
+  });
+
+  it("is never runs/ under test", () => {
+    expect(runLogDir()).not.toBe("runs");
   });
 });
 
