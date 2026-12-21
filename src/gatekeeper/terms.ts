@@ -7,8 +7,12 @@ import { ApprovalRecordSchema, type ApprovalRecord, type TermsState } from "./ty
 
 /** Elements whose content is never readable text. */
 const DROPPED_ELEMENTS = ["head", "script", "style", "noscript", "svg", "template", "iframe"];
-const BLOCK_TAG = /<\/?(?:p|div|br|li|ul|ol|h[1-6]|tr|td|th|table|section|article|header|footer|main|nav|aside|blockquote|pre|hr|dd|dt)\b[^>]*>/gi;
-const ANY_TAG = /<[^>]*>/g;
+/** Tags that end a line of text. Matched against the whole tag name, case-insensitively. */
+const BLOCK_TAGS = new Set([
+  "p", "div", "br", "li", "ul", "ol", "h1", "h2", "h3", "h4", "h5", "h6", "tr", "td", "th", "table", "section",
+  "article", "header", "footer", "main", "nav", "aside", "blockquote", "pre", "hr", "dd", "dt",
+]);
+const WORD_CHAR = /\w/;
 const NAMED_ENTITIES: Readonly<Record<string, string>> = {
   amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", rsquo: "\u2019", lsquo: "\u2018",
   rdquo: "\u201d", ldquo: "\u201c", ndash: "\u2013", mdash: "\u2014", hellip: "\u2026", copy: "\u00a9",
@@ -51,6 +55,43 @@ function dropComments(html: string): string {
   return parts.join("");
 }
 
+/** The run of word characters starting at `from`. */
+function wordAt(html: string, from: number): string {
+  let end = from;
+  while (end < html.length && WORD_CHAR.test(html.charAt(end))) end++;
+  return html.slice(from, end);
+}
+
+/** Whether the tag opening at `lt` is `<name` or `</name` with a block tag name. */
+function isBlockTag(html: string, lt: number): boolean {
+  const nameStart = html.charAt(lt + 1) === "/" ? lt + 2 : lt + 1;
+  return BLOCK_TAGS.has(wordAt(html, nameStart).toLowerCase());
+}
+
+/**
+ * Replaces every selected tag, from its `<` to the first `>` after it, in one left-to-right scan
+ * (the same matches as a global /<[^>]*>/ replace, without backtracking). A `<` with no `>` after it
+ * is left as text.
+ */
+function replaceTags(html: string, replacement: string, selects: (html: string, lt: number) => boolean): string {
+  const parts: string[] = [];
+  let from = 0;
+  let lt = html.indexOf("<");
+  while (lt !== -1) {
+    if (selects(html, lt)) {
+      const gt = html.indexOf(">", lt + 1);
+      if (gt === -1) break;
+      parts.push(html.slice(from, lt), replacement);
+      from = gt + 1;
+      lt = html.indexOf("<", from);
+    } else {
+      lt = html.indexOf("<", lt + 1);
+    }
+  }
+  parts.push(html.slice(from));
+  return parts.join("");
+}
+
 function decodeEntity(match: string, body: string): string {
   if (body.startsWith("#x") || body.startsWith("#X")) return String.fromCodePoint(Number.parseInt(body.slice(2), 16));
   if (body.startsWith("#")) return String.fromCodePoint(Number.parseInt(body.slice(1), 10));
@@ -69,9 +110,7 @@ function tidyLines(text: string): string {
 export function extractText(body: string, contentType: string | null): string {
   if (contentType !== null && !contentType.toLowerCase().includes("html")) return tidyLines(body.replaceAll("\r", ""));
   const withoutHidden = DROPPED_ELEMENTS.reduce(dropElement, dropComments(body));
-  const text = withoutHidden
-    .replaceAll(BLOCK_TAG, "\n")
-    .replaceAll(ANY_TAG, " ")
+  const text = replaceTags(replaceTags(withoutHidden, "\n", isBlockTag), " ", () => true)
     .replaceAll(/&(#x[0-9a-f]{1,6}|#\d{1,7}|[a-z]{2,8});/gi, decodeEntity)
     .replaceAll("\r", "");
   return tidyLines(text);

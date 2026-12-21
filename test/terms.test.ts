@@ -44,6 +44,35 @@ describe("extractText", () => {
   it("survives an unclosed script", () => {
     expect(extractText("<p>before</p><script>while(1)", "text/html")).toBe("before");
   });
+
+  it.each([
+    ["a<pre>b</PRE>c", "a\nb\nc"],
+    ["a<p class='x'>b<br/>c", "a\nb\nc"],
+    ["a<H2 id=t>b</h2>c", "a\nb\nc"],
+    ["a<pre-x>b", "a\nb"],
+    ["a<prefix>b<span>c</span>d", "a b c d"],
+    ["a<a <p>b", "a<a\nb"],
+    ["a<div <span>b", "a\nb"],
+    ["x <p unclosed", "x <p unclosed"],
+    ["x </ p>y", "x y"],
+  ])("breaks lines at block tags and spaces out other tags: %j", (html, expected) => {
+    expect(extractText(html, "text/html")).toBe(expected);
+  });
+
+  it("finishes quickly on long hostile input", () => {
+    const hostile = [
+      "<p".repeat(50_000),
+      `<div ${"a=b ".repeat(50_000)}`,
+      "</".repeat(50_000),
+      `<span ${"x".repeat(100_000)}`,
+      "<!--".repeat(20_000),
+      "<script".repeat(20_000),
+    ].join("");
+    const started = performance.now();
+    const text = extractText(hostile, "text/html");
+    expect(performance.now() - started).toBeLessThan(1_000);
+    expect(text.length).toBeGreaterThan(0);
+  });
 });
 
 describe("fetchTerms", () => {
