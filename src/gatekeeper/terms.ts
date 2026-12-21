@@ -117,6 +117,24 @@ export function extractText(body: string, contentType: string | null): string {
   return tidyLines(text);
 }
 
+/**
+ * Lines a page varies on every request without the terms changing. Each pattern matches a whole line
+ * and is specific on purpose: anything else, including a one-word edit to the terms, still changes the
+ * hash and pauses the target.
+ */
+const NOISE_LINES: readonly RegExp[] = [
+  // Microsoft pages print a per-request trace id at the top of the body.
+  /^This is the Trace Id: [0-9a-f]{16,64}$/i,
+];
+
+/** The terms text that is hashed and stored: the readable text without per-request noise lines. */
+export function stableTermsText(text: string): string {
+  return text
+    .split("\n")
+    .filter((line) => !NOISE_LINES.some((pattern) => pattern.test(line.trim())))
+    .join("\n");
+}
+
 export function sha256(text: string): string {
   return createHash("sha256").update(text, "utf8").digest("hex");
 }
@@ -166,7 +184,7 @@ export async function fetchTerms(target: Target, stateDir: string, night: string
   const result = await get({ url: target.terms_url, minDelaySeconds: target.min_delay_seconds, accept: "text/html" });
   if (result.kind !== "ok") return { kind: "unavailable", reason: failureReason(result) };
 
-  const text = extractText(result.body, result.contentType);
+  const text = stableTermsText(extractText(result.body, result.contentType));
   if (text.length === 0) return { kind: "unavailable", reason: "terms page has no readable text" };
   const hash = sha256(text);
   await mkdir(join(termsDir(stateDir, target.id), "nights"), { recursive: true });

@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { PoliteGet, PoliteResult } from "../src/fetch/polite.ts";
-import { extractText, fetchTerms, readApproval, sha256, termsState, termsTextPath } from "../src/gatekeeper/terms.ts";
+import { extractText, fetchTerms, readApproval, sha256, stableTermsText, termsState, termsTextPath } from "../src/gatekeeper/terms.ts";
 import type { Target } from "../src/targets.ts";
 
 const target: Target = {
@@ -72,6 +72,25 @@ describe("extractText", () => {
     const text = extractText(hostile, "text/html");
     expect(performance.now() - started).toBeLessThan(1_000);
     expect(text.length).toBeGreaterThan(0);
+  });
+});
+
+describe("stable terms text", () => {
+  const fixture = (n: number) => readFile(join(import.meta.dirname, "fixtures", "terms", `azure-retail-prices-${n}.txt`), "utf8");
+
+  it("hashes two real Microsoft snapshots that differ only in their trace id the same", async () => {
+    const [first, second] = await Promise.all([fixture(1), fixture(2)]);
+    expect(sha256(first)).not.toBe(sha256(second));
+    expect(sha256(stableTermsText(first))).toBe(sha256(stableTermsText(second)));
+    expect(stableTermsText(first)).not.toMatch(/Trace Id/);
+  });
+
+  it("still changes the hash when the terms themselves change", async () => {
+    const first = await fixture(1);
+    const edited = first.replace("Skip to main content", "Skip to main  content now");
+    expect(edited).not.toBe(first);
+    expect(sha256(stableTermsText(edited))).not.toBe(sha256(stableTermsText(first)));
+    expect(stableTermsText("Trace Id: 123\nThis is the Trace Id: abc and more")).toBe("Trace Id: 123\nThis is the Trace Id: abc and more");
   });
 });
 
