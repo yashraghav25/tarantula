@@ -4,6 +4,7 @@
  */
 import { pathToFileURL } from "node:url";
 import { readLastDecision, type LastDecision } from "./gatekeeper/decisions.ts";
+import { stateDir } from "./state-dir.ts";
 import { loadTargets, type Target } from "./targets.ts";
 
 export async function inboxEntries(stateDir: string, targets: readonly Target[]): Promise<LastDecision[]> {
@@ -33,7 +34,7 @@ export function formatInbox(entries: readonly LastDecision[]): string {
 }
 
 async function main(): Promise<void> {
-  process.stdout.write(formatInbox(await inboxEntries("state", await loadTargets())));
+  process.stdout.write(formatInbox(await inboxEntries(stateDir(), await loadTargets())));
 }
 
 if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {

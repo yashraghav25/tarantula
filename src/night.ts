@@ -13,6 +13,7 @@ import { politeGet, type PoliteGet } from "./fetch/polite.ts";
 import { createVerdictService, type VerdictService } from "./gatekeeper/verdict.ts";
 import { createRunLog, type RunLog } from "./runlog.ts";
 import { loadTargets, type Target } from "./targets.ts";
+import { stateDir } from "./state-dir.ts";
 import { localDate } from "./time.ts";
 import {
   NightSummarySchema,
@@ -121,20 +122,21 @@ function crewSettingsPath(): string {
 
 async function main(): Promise<void> {
   const log = createRunLog();
-  const tirionHome = resolve("state", "tirion-home");
+  const state = stateDir();
+  const tirionHome = resolve(state, "tirion-home");
   await mkdir(tirionHome, { recursive: true });
   const verdicts = await createVerdictService({
     command: "tirion",
     commandPrefix: [],
     settingsPath: crewSettingsPath(),
     tirionHome,
-    stateDir: resolve("state"),
+    stateDir: resolve(state),
     workDir: process.cwd(),
     retryDelayMs: 30_000,
     log,
   });
   try {
-    const result = await runNight({ targets: await loadTargets(), stateDir: "state", approvalsDir: "approvals", log, get: politeGet, verdicts, now: () => new Date() });
+    const result = await runNight({ targets: await loadTargets(), stateDir: state, approvalsDir: "approvals", log, get: politeGet, verdicts, now: () => new Date() });
     console.log(JSON.stringify(result, null, 2));
     if (result.status === "failed") process.exitCode = 1;
   } finally {

@@ -2,5 +2,6 @@
 node_modules/
 state/
 runs-dev/
+state-dev/
 .env
 config/tirion-crew.toml

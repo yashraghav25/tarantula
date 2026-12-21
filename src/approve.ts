@@ -8,6 +8,7 @@ import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { readLastDecision } from "./gatekeeper/decisions.ts";
 import { ApprovalRecordSchema, type ApprovalRecord } from "./gatekeeper/types.ts";
+import { stateDir } from "./state-dir.ts";
 import { isTargetId, targetPath } from "./target-path.ts";
 import { loadTargets, type Target } from "./targets.ts";
 import { isoWithOffset } from "./time.ts";
@@ -60,7 +61,7 @@ async function main(): Promise<void> {
     return;
   }
   const { targetId, by } = args;
-  const result = await approve({ stateDir: "state", approvalsDir: "approvals", targets: await loadTargets(), targetId, by, now: new Date() });
+  const result = await approve({ stateDir: stateDir(), approvalsDir: "approvals", targets: await loadTargets(), targetId, by, now: new Date() });
   if (result.kind === "refused") {
     console.error(`Refused: ${result.reason}`);
     process.exitCode = 1;

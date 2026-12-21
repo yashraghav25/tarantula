@@ -32,7 +32,7 @@ npm run approve -- azure-retail-prices --by "your name"
 
 In PowerShell, quote the separator: `npm run approve '--' azure-retail-prices --by "your name"`. PowerShell drops a bare `--`, and npm then reads `--by` as its own flag.
 
-`runs/` is for real night shifts only. The log directory comes from `RUN_LOG_DIR` (default `runs/`). `npm run night:dev` sets it to `runs-dev/` through `config/dev.env`, and the tests use a temporary directory. State goes to `state/` (git-ignored).
+`runs/` and `state/` are for real night shifts only. The log directory comes from `RUN_LOG_DIR` (default `runs/`) and the state directory from `STATE_DIR` (default `state/`). `npm run night:dev` sets them to `runs-dev/` and `state-dev/` through `config/dev.env`, so a daytime dev run never finishes tonight's real shift. The tests use temporary directories. `state/`, `runs-dev/` and `state-dev/` are git-ignored.
 
 `npm run approve` writes `approvals/<target id>.json` for the terms hash of the target's last decision. It refuses a target whose last decision was `blocked`. A changed terms page pauses the target until it is approved again.
 
