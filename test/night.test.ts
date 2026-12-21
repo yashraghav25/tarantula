@@ -9,13 +9,13 @@ import { z } from "zod";
 import { nodeIds, runNight, type NightOptions } from "../src/night.ts";
 import { createRunLog, type RunLogLine } from "../src/runlog.ts";
 import { localDate } from "../src/time.ts";
-import { TARGETS, fakeWeb } from "./fixtures/fake-web.ts";
+import { TARGETS, fakeVerdicts, fakeWeb } from "./fixtures/fake-web.ts";
 
 const AT = new Date(2026, 11, 21, 2, 0, 0);
 const CHILD = join(import.meta.dirname, "fixtures", "night-child.ts");
 const STALE_AFTER_MS = 300;
 
-function options(dir: string, get: NightOptions["get"]): NightOptions {
+function options(dir: string, get: NightOptions["get"], verdicts = fakeVerdicts().verdicts): NightOptions {
   const now = () => AT;
   return {
     targets: TARGETS,
@@ -23,6 +23,7 @@ function options(dir: string, get: NightOptions["get"]): NightOptions {
     approvalsDir: join(dir, "approvals"),
     log: createRunLog({ dir: join(dir, "runs"), now }),
     get,
+    verdicts,
     now,
     staleAfterMs: STALE_AFTER_MS,
   };
@@ -74,7 +75,8 @@ async function expectNoToolCallRanTwice(dir: string, interrupted?: string): Prom
   for (const record of journal) expect(record.status).toBe(record.nodeId === interrupted ? "started" : "succeeded");
   const ran = toolSteps(await logLines(dir));
   expect(ran).toHaveLength(new Set(ran).size);
-  expect(ran).toHaveLength(allNodes.length);
+  // The verdict node logs through the verdict service, which these tests replace with a stub.
+  expect(ran).toHaveLength(TARGETS.length * 3);
 }
 
 async function expectOneDurableRun(dir: string): Promise<void> {
@@ -105,6 +107,25 @@ describe("night run", () => {
     for (const line of lines) expect(line).toMatchObject({ cost_usd: 0, timestamp: expect.stringMatching(/[+-]\d{2}:\d{2}$/) });
     await expectOneDurableRun(dir);
     await expectNoToolCallRanTwice(dir);
+  });
+
+  it("asks for a verdict between the terms and the decision, but not for a target robots.txt blocks", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "tarantula-night-"));
+    const { get } = fakeWeb({ robots: { "gamma.example": "User-agent: tarantula\nDisallow: /prices\n" } });
+    const quote = "Prices may be read by machines.";
+    const { verdicts, asked } = fakeVerdicts({
+      alpha: { verdict: "forbidden", quote, terms_url: "https://alpha.example/terms" },
+      beta: { verdict: "allowed", quote, terms_url: "https://beta.example/terms" },
+    });
+
+    const result = await runNight(options(dir, get, verdicts));
+
+    expect(asked).toEqual(["alpha", "beta"]);
+    expect(result.decisions).toEqual({
+      alpha: { outcome: "blocked", reason: `terms forbid it: "${quote}"` },
+      beta: { outcome: "needs_approval", reason: "terms look allowed; waiting for one human approval" },
+      gamma: { outcome: "blocked", reason: "robots.txt: robots.txt disallows this URL for our user agent" },
+    });
   });
 
   it("does nothing the second time the same night", async () => {

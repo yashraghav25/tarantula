@@ -1,4 +1,6 @@
 import type { PoliteGet, PoliteRequest } from "../../src/fetch/polite.ts";
+import type { Verdict } from "../../src/gatekeeper/types.ts";
+import type { VerdictService } from "../../src/gatekeeper/verdict.ts";
 import type { Target } from "../../src/targets.ts";
 
 const target = (id: string, host: string): Target => ({
@@ -18,6 +20,19 @@ export interface FakeWebOptions {
   /** A URL whose request never answers, after onHang is called. */
   hangOn?: string;
   onHang?: () => void;
+}
+
+/** A stand-in for Tirion's verdict: a fixed answer per target id (none by default), every call recorded. */
+export function fakeVerdicts(answers: Readonly<Record<string, Verdict>> = {}) {
+  const asked: string[] = [];
+  const verdicts: VerdictService = {
+    verdictFor: async ({ target }) => {
+      asked.push(target.id);
+      return { verdict: answers[target.id] ?? null, cached: false, reason: "fake" };
+    },
+    dispose: () => undefined,
+  };
+  return { verdicts, asked };
 }
 
 /** A fake web for the night run: no network, every request recorded. */

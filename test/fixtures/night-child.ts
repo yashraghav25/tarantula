@@ -8,7 +8,7 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { nodeIds, runNight } from "../../src/night.ts";
 import { createRunLog } from "../../src/runlog.ts";
-import { TARGETS, fakeWeb } from "./fake-web.ts";
+import { TARGETS, fakeVerdicts, fakeWeb } from "./fake-web.ts";
 
 const [dir, at, hangPoint] = process.argv.slice(2);
 if (dir === undefined || at === undefined || (hangPoint !== "in-terms" && hangPoint !== "after-terms")) {
@@ -29,6 +29,7 @@ await runNight({
   approvalsDir: join(dir, "approvals"),
   log: createRunLog({ dir: join(dir, "runs"), now }),
   get,
+  verdicts: fakeVerdicts().verdicts,
   now,
   staleAfterMs: 300,
   onStepFinished: async (nodeId) => {

@@ -1,0 +1,15 @@
+# Tirion settings for the night crew. Copy to config/tirion-crew.toml (git-ignored) to change it.
+# The crew never uses the developer's own sign-in: src/gatekeeper/verdict.ts starts Tirion with
+# TIRION_SETTINGS_PATH pointing here and TIRION_HOME under state/, and the only credential is the
+# DEEPSEEK_API_KEY environment variable. No secrets belong in this file.
+
+[provider_profiles.crew_deepseek]
+service = "deepseek"
+authentication.primary = { source = "environment", name = "DEEPSEEK_API_KEY" }
+
+[model_profiles.crew]
+provider_profile = "crew_deepseek"
+base_model = "deepseek-flash"
+
+[roles]
+build = "crew"

@@ -1,5 +1,6 @@
 /**
- * The night's Gatekeeper graph: for each target, robots.txt, then the terms, then the decision.
+ * The night's Gatekeeper graph: for each target, robots.txt, then the terms, then Tirion's verdict,
+ * then the decision.
  * Each step is an Omega tool node, so the tool journal records it (see durable.ts).
  */
 import {
@@ -18,7 +19,8 @@ import type { PoliteGet } from "../fetch/polite.ts";
 import { decide } from "../gatekeeper/decide.ts";
 import { createRobotsChecker } from "../gatekeeper/robots.ts";
 import { fetchTerms, readApproval, readTermsText, termsState } from "../gatekeeper/terms.ts";
-import { ApprovalRecordSchema, RobotsAnswerSchema, TermsStateSchema } from "../gatekeeper/types.ts";
+import { ApprovalRecordSchema, RobotsAnswerSchema, TermsStateSchema, VerdictSchema } from "../gatekeeper/types.ts";
+import type { VerdictService } from "../gatekeeper/verdict.ts";
 import type { RunLog } from "../runlog.ts";
 import type { Target } from "../targets.ts";
 
@@ -30,6 +32,7 @@ export interface GatekeeperDeps {
   approvalsDir: string;
   log: RunLog;
   get: PoliteGet;
+  verdicts: VerdictService;
   night: string;
 }
 
@@ -40,7 +43,9 @@ export const DecisionSummarySchema = z.object({
 export type DecisionSummary = z.infer<typeof DecisionSummarySchema>;
 
 const TermsStepSchema = z.object({ terms: TermsStateSchema, approval: ApprovalRecordSchema.nullable() });
-const DecideArgsSchema = z.object({ target_id: z.string(), robots: RobotsAnswerSchema, terms: TermsStepSchema });
+const VerdictArgsSchema = z.object({ target_id: z.string(), robots: RobotsAnswerSchema, terms: TermsStepSchema });
+const VerdictStepSchema = z.object({ verdict: VerdictSchema.nullable() });
+const DecideArgsSchema = VerdictArgsSchema.extend({ verdict: VerdictStepSchema });
 /** A tool node's output, as kept in the step record and the checkpoint: the tool result. */
 const ToolOutputSchema = z.object({ content: z.unknown() });
 
@@ -48,6 +53,7 @@ const nodeKey = (targetId: string): string => targetId.replaceAll(/[^a-zA-Z0-9]/
 export const nodeIds = (targetId: string) => ({
   robots: `robots_${nodeKey(targetId)}`,
   terms: `terms_${nodeKey(targetId)}`,
+  verdict: `verdict_${nodeKey(targetId)}`,
   decide: `decide_${nodeKey(targetId)}`,
 });
 
@@ -99,21 +105,47 @@ function termsTool({ targets, stateDir, approvalsDir, log, get, night }: Gatekee
   });
 }
 
+const stepArgsSchema = (extra: Record<string, { type: string }> = {}) => ({
+  type: "object",
+  properties: { target_id: { type: "string" }, robots: { type: "object" }, terms: { type: "object" }, ...extra },
+  required: ["target_id", "robots", "terms", ...Object.keys(extra)],
+});
+
+function verdictTool({ targets, stateDir, verdicts }: GatekeeperDeps): ToolDefinition {
+  return tool({
+    name: "gatekeeper_verdict",
+    description: "Ask Tirion (read-only) whether the stored terms allow fetching one target.",
+    inputSchema: stepArgsSchema(),
+    // Safe to repeat: a completed answer is cached by terms hash, so a repeat sends nothing to the model.
+    annotations: { idempotent: true },
+    execute: async (input: JsonObject) => {
+      const args = VerdictArgsSchema.parse(input);
+      const state = args.terms.terms;
+      // Robots or changed terms decide these without the model: do not pay for a verdict.
+      if (!args.robots.allowed || state.status === "changed" || state.status === "unavailable") {
+        return { verdict: null, skipped: "decided without the model" };
+      }
+      const termsText = await readTermsText(stateDir, args.target_id, state.sha256);
+      if (termsText === null) return { verdict: null, skipped: "no stored terms text" };
+      const target = findTarget(targets, args.target_id);
+      const outcome = await verdicts.verdictFor({ target, termsSha256: state.sha256, termsText });
+      return { verdict: outcome.verdict, cached: outcome.cached, reason: outcome.reason };
+    },
+  });
+}
+
 function decideTool({ stateDir, log }: GatekeeperDeps): ToolDefinition {
   return tool({
     name: "gatekeeper_decide",
     description: "Decide whether one target may be fetched.",
-    inputSchema: {
-      type: "object",
-      properties: { target_id: { type: "string" }, robots: { type: "object" }, terms: { type: "object" } },
-      required: ["target_id", "robots", "terms"],
-    },
+    inputSchema: stepArgsSchema({ verdict: { type: "object" } }),
     annotations: { idempotent: true },
     execute: async (input: JsonObject) => {
       const args = DecideArgsSchema.parse(input);
       const { terms: state, approval } = args.terms;
       const termsText = "sha256" in state ? await readTermsText(stateDir, args.target_id, state.sha256) : null;
-      const result = decide({ robots: args.robots, terms: state, termsText, approval });
+      const verdict = args.verdict.verdict;
+      const result = decide({ robots: args.robots, terms: state, termsText, approval, ...(verdict === null ? {} : { verdict }) });
       await log({ agent: AGENT, step: "decide", target: args.target_id, outcome: result.outcome, detail: result, cost_usd: 0 });
       return result;
     },
@@ -121,18 +153,18 @@ function decideTool({ stateDir, log }: GatekeeperDeps): ToolDefinition {
 }
 
 export function createGatekeeperTools(deps: GatekeeperDeps): ToolDefinition[] {
-  return [robotsTool(deps), termsTool(deps), decideTool(deps)];
+  return [robotsTool(deps), termsTool(deps), verdictTool(deps), decideTool(deps)];
 }
 
 export function nightWorkflow(targets: readonly Target[]): AgentWorkflow {
   const steps = targets.flatMap((target) => {
     const ids = nodeIds(target.id);
+    const checks = { target_id: target.id, robots: `{{nodes.${ids.robots}.content}}`, terms: `{{nodes.${ids.terms}.content}}` };
     return [
       toolStep(ids.robots, "gatekeeper_robots", { arguments: { target_id: target.id } }),
       toolStep(ids.terms, "gatekeeper_terms", { arguments: { target_id: target.id } }),
-      toolStep(ids.decide, "gatekeeper_decide", {
-        arguments: { target_id: target.id, robots: `{{nodes.${ids.robots}.content}}`, terms: `{{nodes.${ids.terms}.content}}` },
-      }),
+      toolStep(ids.verdict, "gatekeeper_verdict", { arguments: checks }),
+      toolStep(ids.decide, "gatekeeper_decide", { arguments: { ...checks, verdict: `{{nodes.${ids.verdict}.content}}` } }),
     ];
   });
   return defineWorkflow({ id: "tarantula-night", name: "Tarantula night run", steps: [inputStep(), ...steps, outputStep("final")] }).workflow;

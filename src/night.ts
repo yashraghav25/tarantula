@@ -1,14 +1,16 @@
 /**
- * The night run: one Omega durable run per night that checks every target's robots.txt and terms and
- * decides whether it may be fetched (no model verdict yet). Every step is logged to the run log.
+ * The night run: one Omega durable run per night that checks every target's robots.txt and terms, asks
+ * Tirion for a verdict on the terms, and decides whether the target may be fetched. Every step is logged.
  * See src/night/durable.ts for how a killed run is recovered and resumed.
  */
+import { existsSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { pathToFileURL } from "node:url";
 import { DurableRunWorker, type DurableRunController, type DurableRunRecord } from "@future-agi/omega-core";
 import { politeGet, type PoliteGet } from "./fetch/polite.ts";
+import { createVerdictService, type VerdictService } from "./gatekeeper/verdict.ts";
 import { createRunLog, type RunLog } from "./runlog.ts";
 import { loadTargets, type Target } from "./targets.ts";
 import { localDate } from "./time.ts";
@@ -35,6 +37,7 @@ export interface NightOptions {
   approvalsDir: string;
   log: RunLog;
   get: PoliteGet;
+  verdicts: VerdictService;
   now: () => Date;
   staleAfterMs?: number;
   /** Test hook: awaited after each workflow step finishes, before its checkpoint is saved. */
@@ -111,17 +114,32 @@ export async function runNight(options: NightOptions): Promise<NightResult> {
   return finish(context, night, options.log);
 }
 
+/** The crew's Tirion settings: config/tirion-crew.toml when you made one, else the committed example. */
+function crewSettingsPath(): string {
+  return resolve(existsSync("config/tirion-crew.toml") ? "config/tirion-crew.toml" : "config/tirion-crew.example.toml");
+}
+
 async function main(): Promise<void> {
-  const result = await runNight({
-    targets: await loadTargets(),
-    stateDir: "state",
-    approvalsDir: "approvals",
-    log: createRunLog(),
-    get: politeGet,
-    now: () => new Date(),
+  const log = createRunLog();
+  const tirionHome = resolve("state", "tirion-home");
+  await mkdir(tirionHome, { recursive: true });
+  const verdicts = await createVerdictService({
+    command: "tirion",
+    commandPrefix: [],
+    settingsPath: crewSettingsPath(),
+    tirionHome,
+    stateDir: resolve("state"),
+    workDir: process.cwd(),
+    retryDelayMs: 30_000,
+    log,
   });
-  console.log(JSON.stringify(result, null, 2));
-  if (result.status === "failed") process.exitCode = 1;
+  try {
+    const result = await runNight({ targets: await loadTargets(), stateDir: "state", approvalsDir: "approvals", log, get: politeGet, verdicts, now: () => new Date() });
+    console.log(JSON.stringify(result, null, 2));
+    if (result.status === "failed") process.exitCode = 1;
+  } finally {
+    verdicts.dispose();
+  }
 }
 
 if (process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href) {
