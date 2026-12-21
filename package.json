@@ -12,7 +12,9 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "night": "node --env-file-if-exists=.env src/night.ts",
-    "night:dev": "node --env-file-if-exists=.env --env-file=config/dev.env src/night.ts"
+    "night:dev": "node --env-file-if-exists=.env --env-file=config/dev.env src/night.ts",
+    "inbox": "node src/inbox.ts",
+    "approve": "node src/approve.ts"
   },
   "dependencies": {
     "@future-agi/omega-core": "^1.9.0",

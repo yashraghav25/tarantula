@@ -17,6 +17,8 @@ import {
 import { z } from "zod";
 import type { PoliteGet } from "../fetch/polite.ts";
 import { decide } from "../gatekeeper/decide.ts";
+import { writeLastDecision } from "../gatekeeper/decisions.ts";
+import { isoWithOffset } from "../time.ts";
 import { createRobotsChecker } from "../gatekeeper/robots.ts";
 import { fetchTerms, readApproval, readTermsText, termsState } from "../gatekeeper/terms.ts";
 import { ApprovalRecordSchema, RobotsAnswerSchema, TermsStateSchema, VerdictSchema } from "../gatekeeper/types.ts";
@@ -134,7 +136,7 @@ function verdictTool({ targets, stateDir, verdicts }: GatekeeperDeps): ToolDefin
   });
 }
 
-function decideTool({ stateDir, log }: GatekeeperDeps): ToolDefinition {
+function decideTool({ targets, stateDir, log, night }: GatekeeperDeps): ToolDefinition {
   return tool({
     name: "gatekeeper_decide",
     description: "Decide whether one target may be fetched.",
@@ -146,6 +148,18 @@ function decideTool({ stateDir, log }: GatekeeperDeps): ToolDefinition {
       const termsText = "sha256" in state ? await readTermsText(stateDir, args.target_id, state.sha256) : null;
       const verdict = args.verdict.verdict;
       const result = decide({ robots: args.robots, terms: state, termsText, approval, ...(verdict === null ? {} : { verdict }) });
+      await writeLastDecision(stateDir, {
+        target_id: args.target_id,
+        night,
+        decided_at: isoWithOffset(new Date()),
+        outcome: result.outcome,
+        reason: result.reason,
+        terms_url: findTarget(targets, args.target_id).terms_url,
+        terms_sha256: "sha256" in state ? state.sha256 : null,
+        verdict,
+        effective_verdict: result.effective_verdict,
+        quote_verified: result.quote_verified ?? null,
+      });
       await log({ agent: AGENT, step: "decide", target: args.target_id, outcome: result.outcome, detail: result, cost_usd: 0 });
       return result;
     },
