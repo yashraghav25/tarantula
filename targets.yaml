@@ -7,6 +7,7 @@ targets:
     terms_url: "https://www.microsoft.com/en-us/legal/terms-of-use"
     fields: [provider, model, region, input_usd_per_1m, output_usd_per_1m, source_url, seen_date]
     min_delay_seconds: 10
+    follow: { kind: next_link, field: NextPageLink, max_pages: 20 }
 
   - id: aws-bedrock-price-list
     kind: api
@@ -15,6 +16,8 @@ targets:
     terms_url: "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/using-the-aws-price-list-bulk-api.html"
     fields: [provider, model, region, input_usd_per_1m, output_usd_per_1m, source_url, seen_date]
     min_delay_seconds: 10
+    # 37 regions at about 1 MB each is too much every 45 minutes: read three.
+    follow: { kind: link_map, map: regions, link: currentVersionUrl, only: [us-east-1, us-west-2, eu-central-1], max_pages: 4 }
 
   - id: openai-pricing-page
     kind: page
