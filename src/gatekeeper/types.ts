@@ -34,6 +34,5 @@ export const ApprovalRecordSchema = z.object({
   terms_sha256: Sha256,
   approved_by: z.string().min(1),
   approved_at: z.iso.datetime({ offset: true }),
-  note: z.string().optional(),
 });
 export type ApprovalRecord = z.infer<typeof ApprovalRecordSchema>;
