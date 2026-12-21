@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { FileSubagentSessionStore, type SubagentSessionRecord } from "@future-agi/omega-core";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { SUPERVISOR_ID, costFromUsage, createVerdictService, parseVerdict, type VerdictService } from "../src/gatekeeper/verdict.ts";
+import { SUPERVISOR_ID, callCost, costFromUsage, createVerdictService, parseVerdict, type VerdictService } from "../src/gatekeeper/verdict.ts";
 import { createRunLog, type RunLogLine } from "../src/runlog.ts";
 import type { Target } from "../src/targets.ts";
 
@@ -27,7 +27,7 @@ const answered = (finalText: string) => ({
   exit: 0,
   result: { schema_version: 1, session_id: "sess-1", final_text: finalText, exit_code: 0, exit_classification: "success", usage: { session: { cost_usd: 0.0042 } } },
 });
-const dropped = { exit: 75, result: { schema_version: 1, exit_code: 75, exit_classification: "connection_lost", error: "provider dropped", usage: {} } };
+const dropped = { exit: 75, result: { schema_version: 1, exit_code: 75, exit_classification: "connection_lost", error: "provider dropped", usage: { session: { cost_usd: 0.5 } }, model_steps: 0 } };
 const refused = { exit: 1, result: { schema_version: 1, exit_code: 1, exit_classification: "failure", error: "no key", usage: {} } };
 
 type Call = { args: string[]; prompt: string; env: Record<string, string | null> };
@@ -122,7 +122,7 @@ describe("Tirion terms verdict", () => {
 
     expect(result.verdict).toEqual(forbidden);
     expect(calls()).toHaveLength(2);
-    expect(logLines().map((l) => l.outcome)).toEqual(["provider_dropped", "forbidden"]);
+    expect(logLines().map((l) => [l.outcome, l.cost_usd])).toEqual([["provider_dropped", 0], ["forbidden", 0.0042]]);
   });
 
   it("gives no verdict after a second drop, and tries again another night", async () => {
@@ -180,6 +180,15 @@ describe("verdict parsing", () => {
   it("accepts exactly one verdict object", () => {
     expect(parseVerdict(` ${JSON.stringify(forbidden)}\n`)).toEqual(forbidden);
     expect(parseVerdict("{}")).toBeNull();
+  });
+
+  it("records 0 when the call failed before the provider answered", () => {
+    const usage = { session: { cost_usd: 0.01 } };
+    expect(callCost(75, { usage, model_steps: 0 })).toBe(0);
+    expect(callCost(1, { usage })).toBe(0);
+    expect(callCost(-1, null)).toBe(0);
+    expect(callCost(1, { usage, model_steps: 2 })).toBe(0.01);
+    expect(callCost(0, { usage })).toBe(0.01);
   });
 
   it("reads the session cost from Tirion's usage record", () => {

@@ -72,6 +72,7 @@ const TirionResultSchema = z.looseObject({
   exit_classification: z.string().optional(),
   error: z.string().optional(),
   usage: z.unknown().optional(),
+  model_steps: z.number().optional(),
 });
 type TirionResult = z.infer<typeof TirionResultSchema>;
 
@@ -137,6 +138,20 @@ function usdIn(value: unknown, depth = 0): number | null {
     if (nested !== null) return nested;
   }
   return null;
+}
+
+/**
+ * Whether the provider answered at least once. Tirion counts provider steps in `model_steps`; with no
+ * count, only a successful exit shows that it did.
+ */
+export function providerAnswered(exitCode: number, result: { model_steps?: number | undefined } | null): boolean {
+  if (result === null) return false;
+  return result.model_steps === undefined ? exitCode === 0 : result.model_steps > 0;
+}
+
+/** The cost of one call: Tirion's reported usage, or 0 when the call failed before the provider answered. */
+export function callCost(exitCode: number, result: TirionResult | null): number {
+  return providerAnswered(exitCode, result) ? costFromUsage(result?.usage) : 0;
 }
 
 /** The dollar cost Tirion reports for the session (else the turn); 0 when it reports none. */
@@ -269,7 +284,7 @@ class TirionVerdicts implements VerdictService {
       verdict: meaning.verdict,
       reason: meaning.reason,
     };
-    const cost = costFromUsage(attempt.result?.usage);
+    const cost = callCost(attempt.exitCode, attempt.result);
     await this.config.log({ agent: "gatekeeper", step: "verdict", target: request.target.id, outcome, detail, cost_usd: cost });
   }
 }
