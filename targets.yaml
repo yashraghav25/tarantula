@@ -1,0 +1,23 @@
+# Demo targets. See docs/PLAN.md, "Targets for the demo".
+# Each target is checked by the Gatekeeper every night before anything else may fetch it.
+targets:
+  - id: azure-retail-prices
+    kind: api
+    url: "https://prices.azure.com/api/retail/prices?$filter=serviceName%20eq%20%27Foundry%20Models%27"
+    terms_url: "https://www.microsoft.com/en-us/legal/terms-of-use"
+    fields: [provider, model, region, input_usd_per_1m, output_usd_per_1m, source_url, seen_date]
+    min_delay_seconds: 10
+
+  - id: aws-bedrock-price-list
+    kind: api
+    url: "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/region_index.json"
+    terms_url: "https://aws.amazon.com/terms/"
+    fields: [provider, model, region, input_usd_per_1m, output_usd_per_1m, source_url, seen_date]
+    min_delay_seconds: 10
+
+  - id: openai-pricing-page
+    kind: page
+    url: "https://openai.com/api/pricing/"
+    terms_url: "https://openai.com/policies/terms-of-use/"
+    fields: [provider, model, input_usd_per_1m, output_usd_per_1m, source_url, seen_date]
+    min_delay_seconds: 10
