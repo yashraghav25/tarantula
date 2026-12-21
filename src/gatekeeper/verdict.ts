@@ -21,6 +21,7 @@ import {
   type SubagentSessionRecord,
 } from "@future-agi/omega-core";
 import { z } from "zod";
+import type { CallOutcome, CrewModels } from "../crew/models.ts";
 import type { RunLog } from "../runlog.ts";
 import { hashPath } from "../target-path.ts";
 import type { Target } from "../targets.ts";
@@ -31,7 +32,7 @@ export const SUPERVISOR_ID = "tarantula-gatekeeper";
 export const EXIT_PROVIDER_DROPPED = 75;
 const TIMEOUT_SECONDS = 300;
 /** Host variables the subagent may see. Everything else in the parent's environment stays out. */
-const PASSED_ENV = ["DEEPSEEK_API_KEY", "SYSTEMROOT", "WINDIR", "COMSPEC", "PATHEXT"];
+export const PASSED_ENV = ["DEEPSEEK_API_KEY", "OLLAMA_HOST", "SYSTEMROOT", "WINDIR", "COMSPEC", "PATHEXT"];
 
 export interface VerdictConfig {
   /** The program to run: `tirion`, or a stand-in in tests. */
@@ -45,6 +46,8 @@ export interface VerdictConfig {
   workDir: string;
   retryDelayMs: number;
   log: RunLog;
+  /** The shift's spend and provider guard; without it calls are unguarded (as in `npm run night`). */
+  models?: CrewModels;
 }
 
 export interface VerdictRequest {
@@ -74,7 +77,7 @@ const TirionResultSchema = z.looseObject({
   usage: z.unknown().optional(),
   model_steps: z.number().optional(),
 });
-type TirionResult = z.infer<typeof TirionResultSchema>;
+export type TirionResult = z.infer<typeof TirionResultSchema>;
 
 const CachedVerdictSchema = z.object({ verdict: VerdictSchema.nullable(), reason: z.string(), session_id: z.string().nullable() });
 
@@ -154,6 +157,16 @@ export function callCost(exitCode: number, result: TirionResult | null): number 
   return providerAnswered(exitCode, result) ? costFromUsage(result?.usage) : 0;
 }
 
+/** Whether a call failed because the provider dropped or refused: exit 75, or a provider or connection classification. */
+export function isProviderError(exitCode: number, result: { exit_classification?: string | undefined } | null): boolean {
+  return exitCode === EXIT_PROVIDER_DROPPED || /provider|connection/i.test(result?.exit_classification ?? "");
+}
+
+/** What the shift's model guard needs to know about one finished Tirion call. */
+export function callOutcome(exitCode: number, result: TirionResult | null): CallOutcome {
+  return { cost: callCost(exitCode, result), answered: providerAnswered(exitCode, result), providerError: isProviderError(exitCode, result) };
+}
+
 /** The dollar cost Tirion reports for the session (else the turn); 0 when it reports none. */
 export function costFromUsage(usage: unknown): number {
   if (typeof usage !== "object" || usage === null) return 0;
@@ -227,8 +240,25 @@ class TirionVerdicts implements VerdictService {
     return this.ask(request, 1);
   }
 
+  /** One Tirion call, through the shift's spend and provider guard when there is one. */
+  private async attempt(request: VerdictRequest): Promise<Attempt | null> {
+    const { models } = this.config;
+    if (models === undefined) return this.runTirion(request, []);
+    const guarded = await models.call("verdict", request.target.id, async (route) => {
+      const attempt = await this.runTirion(request, route.args);
+      return { value: attempt, outcome: callOutcome(attempt.exitCode, attempt.result) };
+    });
+    return guarded.kind === "ran" ? guarded.value : null;
+  }
+
   private async ask(request: VerdictRequest, attemptNo: number): Promise<VerdictOutcome> {
-    const attempt = await this.runTirion(request);
+    const attempt = await this.attempt(request);
+    if (attempt === null) {
+      const reason = "the shift's model budget is spent";
+      const detail = { cached: false, terms_sha256: request.termsSha256, reason };
+      await this.config.log({ agent: "gatekeeper", step: "verdict", target: request.target.id, outcome: "budget_reached", detail, cost_usd: 0 });
+      return { verdict: null, cached: false, reason };
+    }
     const meaning = interpret(attempt);
     await this.logAttempt(request, attempt, attemptNo, meaning);
     if (attempt.exitCode === EXIT_PROVIDER_DROPPED && attemptNo === 1) {
@@ -241,7 +271,7 @@ class TirionVerdicts implements VerdictService {
     return { verdict: meaning.verdict, cached: false, reason: meaning.reason };
   }
 
-  private async runTirion(request: VerdictRequest): Promise<Attempt> {
+  private async runTirion(request: VerdictRequest, routeArgs: readonly string[]): Promise<Attempt> {
     const { config } = this;
     const profile = createShellSubagentProfile({
       id: "tirion-terms-verdict",
@@ -255,6 +285,7 @@ class TirionVerdicts implements VerdictService {
         "--format", "result-json",
         "--prompt-permission-mode", "fail-on-ask",
         "--timeout", String(TIMEOUT_SECONDS),
+        ...routeArgs,
       ],
       env: { TIRION_SETTINGS_PATH: config.settingsPath, TIRION_HOME: config.tirionHome },
       timeoutMs: (TIMEOUT_SECONDS + 30) * 1000,

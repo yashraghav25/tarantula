@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { FileSubagentSessionStore, type SubagentSessionRecord } from "@future-agi/omega-core";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { SUPERVISOR_ID, callCost, costFromUsage, createVerdictService, parseVerdict, type VerdictService } from "../src/gatekeeper/verdict.ts";
+import { CrewModels } from "../src/crew/models.ts";
 import { createRunLog, type RunLogLine } from "../src/runlog.ts";
 import type { Target } from "../src/targets.ts";
 
@@ -48,10 +49,11 @@ afterEach(() => {
   delete process.env.PARENT_ONLY_SECRET;
 });
 
-async function start(responses: object[]): Promise<VerdictService> {
+async function start(responses: object[], models?: CrewModels): Promise<VerdictService> {
   const control = join(dir, "control.json");
   await writeFile(control, JSON.stringify({ responses }));
   service = await createVerdictService({
+    ...(models === undefined ? {} : { models }),
     command: process.execPath,
     commandPrefix: [FAKE_TIRION, control],
     settingsPath: join(dir, "crew.toml"),
@@ -149,6 +151,31 @@ describe("Tirion terms verdict", () => {
     expect((await ask(s)).verdict).toBeNull();
     await ask(s);
     expect(calls()).toHaveLength(1);
+  });
+
+  it("asks nothing once the shift's model budget is spent", async () => {
+    const log = createRunLog({ dir: join(dir, "runs"), now: () => AT });
+    const models = await CrewModels.open({ stateFile: join(dir, "models.json"), budgetUsd: 0.006, perCallCapUsd: 0.003, ollamaModel: null, log });
+    const s = await start([answered(JSON.stringify(forbidden))], models);
+    await ask(s);
+    expect(calls()).toHaveLength(1);
+
+    const result = await s.verdictFor({ target, termsSha256: "d".repeat(64), termsText: TERMS });
+
+    expect(result).toMatchObject({ verdict: null, reason: expect.stringMatching(/budget/) });
+    expect(calls()).toHaveLength(1);
+    expect(logLines().at(-1)).toMatchObject({ step: "verdict", outcome: "budget_reached" });
+  });
+
+  it("retries on Ollama after DeepSeek dropped twice in a row", async () => {
+    const log = createRunLog({ dir: join(dir, "runs"), now: () => AT });
+    const models = await CrewModels.open({ stateFile: join(dir, "models.json"), budgetUsd: 2, perCallCapUsd: 0.25, ollamaModel: "qwen2.5-coder:7b", log });
+    const s = await start([dropped, dropped, answered(JSON.stringify(forbidden))], models);
+    await ask(s);
+    await s.verdictFor({ target, termsSha256: "d".repeat(64), termsText: TERMS });
+
+    expect(calls().map((c) => c.args.slice(10))).toEqual([[], [], ["--build-provider-profile", "crew_ollama", "--build-base-model", "qwen2.5-coder:7b"]]);
+    expect(logLines().map((l) => l.step)).toContain("model_switch");
   });
 
   it("marks sessions a dead crew process left running when it starts", async () => {

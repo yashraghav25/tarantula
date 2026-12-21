@@ -7,6 +7,12 @@
 service = "deepseek"
 authentication.primary = { source = "environment", name = "DEEPSEEK_API_KEY" }
 
+# The shift's fallback after two DeepSeek provider errors in a row: a local Ollama server, no key.
+# The crew selects it per launch with --build-provider-profile crew_ollama --build-base-model $OLLAMA_MODEL.
+# Ollama's address comes from OLLAMA_HOST (default http://localhost:11434).
+[provider_profiles.crew_ollama]
+service = "ollama"
+
 [model_profiles.crew]
 provider_profile = "crew_deepseek"
 base_model = "deepseek-flash"
