@@ -1,0 +1,124 @@
+/**
+ * A whole shift without the network: a temporary git repository (with an `alpha` extractor already on main),
+ * a fake web, a fake Gatekeeper that clears alpha and beta, a fake Tirion that writes beta's extractor, and a
+ * fake `gh`. Every request, Tirion call and PR is appended to a file in the work dir, so a test can count them
+ * across a killed process and its restart.
+ */
+import { appendFileSync, existsSync, readFileSync } from "node:fs";
+import { mkdir, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { execCommand } from "../../src/crew/exec.ts";
+import { CrewModels } from "../../src/crew/models.ts";
+import type { PoliteGet } from "../../src/fetch/polite.ts";
+import { writeLastDecision } from "../../src/gatekeeper/decisions.ts";
+import { createRunLog } from "../../src/runlog.ts";
+import type { RunShiftOptions } from "../../src/shift/durable.ts";
+import { newShiftPlan } from "../../src/shift/plan.ts";
+import type { Target } from "../../src/targets.ts";
+import { fakeGh, fakeTirion } from "./fake-github.ts";
+
+export const EXTRACTOR = `export function extract({ pages, seenDate }) {
+  return pages.flatMap((page) => JSON.parse(page.body).items.map((item) => ({ model: item.model, source_url: page.url, seen_date: seenDate })));
+}
+`;
+
+const target = (id: string): Target => ({ id, kind: "api", url: `https://${id}.example/prices`, terms_url: `https://${id}.example/terms`, fields: ["model"], min_delay_seconds: 0 });
+export const SHIFT_TARGETS: readonly Target[] = [target("alpha"), target("beta"), target("gamma")];
+
+const git = (cwd: string, ...args: string[]) => execCommand({ command: "git", args: ["-c", "user.name=t", "-c", "user.email=t@example.com", ...args], cwd });
+
+async function repoIn(dir: string): Promise<string> {
+  const repo = join(dir, "repo");
+  if (existsSync(join(repo, ".git"))) return repo;
+  await mkdir(join(repo, "src", "extractors"), { recursive: true });
+  await writeFile(join(repo, ".gitignore"), ".crew/\n");
+  await writeFile(join(repo, "src", "extractors", "alpha.ts"), EXTRACTOR);
+  await git(repo, "init", "-q", "-b", "main");
+  await git(repo, "add", "-A");
+  await git(repo, "commit", "-q", "-m", "start");
+  await git(repo, "update-ref", "refs/origin/main", "main");
+  return repo;
+}
+
+const record = (dir: string, file: string, value: unknown) => appendFileSync(join(dir, file), `${JSON.stringify(value)}\n`);
+export const recorded = <T>(dir: string, file: string): T[] =>
+  existsSync(join(dir, file)) ? readFileSync(join(dir, file), "utf8").trimEnd().split("\n").filter(Boolean).map((l) => JSON.parse(l) as T) : [];
+
+export interface WorldOptions {
+  roundIntervalMs: number;
+  rounds: number;
+  /** The n-th prices request (1-based, any target) never answers, after `onHang`. */
+  hangOnRequest?: number;
+  onHang?: () => void;
+  staleAfterMs?: number;
+  heartbeatMs?: number;
+  budgetUsd?: number;
+  /** From the n-th prices request on (1-based), alpha answers with a body its extractor cannot read, or refuses us. */
+  alphaFrom?: { at: number; kind: "broken" | "refused" };
+}
+
+export async function shiftWorld(dir: string, options: WorldOptions): Promise<RunShiftOptions> {
+  const repo = await repoIn(dir);
+  const stateDir = join(dir, "state");
+  const log = createRunLog({ dir: join(dir, "runs") });
+  let requests = 0;
+  const get: PoliteGet = async (request) => {
+    requests++;
+    record(dir, "requests.jsonl", request.url);
+    if (requests === options.hangOnRequest) {
+      options.onHang?.();
+      setInterval(() => undefined, 1_000);
+      return new Promise(() => undefined);
+    }
+    const alpha = options.alphaFrom;
+    if (alpha !== undefined && requests >= alpha.at && request.url.includes("alpha")) {
+      if (alpha.kind === "refused") return { kind: "refused", url: request.url, status: 403, retryAfter: null, reason: "HTTP 403" };
+      return { kind: "ok", url: request.url, status: 200, contentType: "application/json", body: '{"renamed":[]}' };
+    }
+    return { kind: "ok", url: request.url, status: 200, contentType: "application/json", body: JSON.stringify({ items: [{ model: "m1" }, { model: "m2" }] }) };
+  };
+  const gh = fakeGh(repo);
+  const ghExec: typeof gh.exec = async (request) => {
+    if (request.command === "gh" && request.args[0] === "pr" && ["create", "merge"].includes(request.args[1] ?? "")) record(dir, "gh.jsonl", request.args.slice(0, 2).join(" "));
+    return gh.exec(request);
+  };
+  const { tirion } = fakeTirion({ "src/extractors/beta.ts": EXTRACTOR, "test/extractors/beta.test.ts": "// test\n" });
+  const tirionCounted: typeof tirion = { run: async (call) => { record(dir, "tirion.jsonl", call.sessionId); return tirion.run(call); }, dispose: () => undefined };
+  return {
+    stateDir,
+    log,
+    now: () => new Date(),
+    newPlan: () => newShiftPlan(new Date(), (options.rounds * options.roundIntervalMs - 1) / 3_600_000, options.roundIntervalMs),
+    staleAfterMs: options.staleAfterMs ?? 300,
+    heartbeatMs: options.heartbeatMs ?? 60_000,
+    onStepRun: (key) => record(dir, "steps.jsonl", key),
+    services: async (plan) => {
+      const models = await CrewModels.open({ stateFile: join(stateDir, "shift", plan.id, "models.json"), budgetUsd: options.budgetUsd ?? 2, perCallCapUsd: 0.25, ollamaModel: null, log });
+      return {
+        targets: SHIFT_TARGETS,
+        stateDir,
+        extractorsDir: join(repo, "src", "extractors"),
+        log,
+        now: () => new Date(),
+        sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+        keeper: { get },
+        builder: {
+          repoDir: repo,
+          exec: ghExec,
+          github: { exec: ghExec, repoDir: repo, pollMs: 1, checksTimeoutMs: 1_000 },
+          tirion: tirionCounted,
+          models,
+          testCommand: { command: process.execPath, args: ["-e", "require('fs').accessSync('src/extractors/beta.ts')"] },
+        },
+        gatekeeper: async () => {
+          for (const t of SHIFT_TARGETS) {
+            const outcome = t.id === "gamma" ? "blocked" : "cleared";
+            await writeLastDecision(stateDir, { target_id: t.id, night: plan.night, decided_at: plan.startedAt, outcome, reason: "fake", terms_url: t.terms_url, terms_sha256: "a".repeat(64), verdict: null, effective_verdict: null, quote_verified: null });
+          }
+          return "succeeded";
+        },
+        dispose: () => undefined,
+      };
+    },
+  };
+}

@@ -20,11 +20,11 @@ export type PagesResult =
 
 export type BreakageKind = "refused" | "extractor_exception" | "invalid_rows" | "row_drop" | "no_extractor_export";
 
-export interface Breakage {
+export type Breakage = {
   kind: BreakageKind;
   message: string;
   details: string[];
-}
+};
 
 export type RoundCheck = { kind: "ok"; rows: Row[]; newRows: Row[]; quiet: boolean } | { kind: "breakage"; breakage: Breakage };
 
