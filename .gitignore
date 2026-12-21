@@ -1,1 +1,4 @@
 .research/
+node_modules/
+state/
+.env
