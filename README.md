@@ -2,7 +2,9 @@
 
 A night crew of [Omega](https://github.com/future-agi/omega) agents that collects structured data from the web, but only from sources whose terms allow it. The demo job keeps LLM token prices current. The design is in [docs/PLAN.md](docs/PLAN.md).
 
-This repository so far holds the project skeleton and the **Gatekeeper**, which decides whether a target may be fetched at all:
+The crew so far: the **Gatekeeper** decides whether a target may be fetched at all; the **Builder** has Tirion write and repair one extractor per target; the **Keeper** runs the merged extractors through the night. `npm run shift` runs all three, unattended.
+
+The Gatekeeper:
 
 - `targets.yaml`: the targets, checked against a zod schema (`src/targets.ts`).
 - `src/fetch/polite.ts`: the only code that touches the network. It sends one request at a time per domain with the target's minimum delay, uses an honest user agent, sends no cookies or auth headers, and never retries a 401, 403 or 429.
@@ -14,7 +16,15 @@ This repository so far holds the project skeleton and the **Gatekeeper**, which 
 - `src/inbox.ts`, `src/approve.ts`: the approval inbox.
 - `src/runlog.ts`: one JSON line per step in `runs/<YYYY-MM-DD>.jsonl`.
 
-No extractors, Builder or Keeper yet.
+The Builder, the Keeper and the shift:
+
+- `src/extractors/<target id>.ts`: one `extract` function per cleared target, turning the fetched bodies into rows of the target's `fields`, plus `source_url` and `seen_date`. Extractors never fetch. `src/extractors/contract.ts` is the contract and the zod row check; each extractor has a test in `test/extractors/` against saved real responses in `test/fixtures/<target id>/`.
+- `src/keeper/`, `src/shift/keeper-round.ts`: fetch every page through `polite.ts` (following `NextPageLink` for Azure and the region index for AWS, per the `follow` rule in `targets.yaml`), extract, validate, compare with the last good round, save the rows.
+- `src/builder/`: Tirion in build mode on a `crew/<target id>-<YYYYMMDD-HHmm>` worktree, then the tests, a PR, the required checks and a scoped squash merge.
+- `src/crew/models.ts`: the shift's model budget and the Ollama fallback.
+- `src/shift.ts`, `src/shift/`: the shift as one Omega durable run.
+
+No Inspector or Reporter yet; the morning report items are in the run log (`for_morning_report`).
 
 ## Which terms we read
 
@@ -38,7 +48,11 @@ npm run night           # one Gatekeeper pass over targets.yaml; real requests, 
 npm run night:dev       # the same, logging to runs-dev/ (git-ignored)
 npm run inbox           # targets waiting for a human approval
 npm run approve -- azure-retail-prices --by "your name"
+npm run shift           # the night shift: SHIFT_HOURS (default 7), logs to runs/
+npm run shift:dev       # the same on state-dev/ and runs-dev/
 ```
+
+The shift also needs `git`, and `gh` signed in to this repository's GitHub with permission to push branches, open, label and merge PRs. Push your local `main` first: the Builder branches from it and fast-forwards it after a merge.
 
 In PowerShell, quote the separator: `npm run approve '--' azure-retail-prices --by "your name"`. PowerShell drops a bare `--`, and npm then reads `--by` as its own flag.
 
@@ -48,12 +62,39 @@ In PowerShell, quote the separator: `npm run approve '--' azure-retail-prices --
 
 ## Durability
 
+- **The shift is a durable run too.** `npm run shift` is one durable run in `state/shift/runs.json`; every side effect inside it is an Omega durable-task activity (`runOmegaDurableTaskEpoch`) in `state/shift/journal.jsonl`, replayed from the journal once it has succeeded.
 - **The night is a durable run.** Each night is one durable run in a `FileDurableRunStore` (`state/night/runs.json`), submitted once with `DurableRunController.submitIfAbsent`. A `DurableRunWorker` claims it.
 - **Recovery after a kill.** If the process is killed, the run stays `running`. The next `npm run night` waits until its heartbeat is a minute old, and the worker recovers it (`recoverStaleAfterMs`).
 - **Resuming mid-graph.** A durable run restarts its agent from the top, so the agent's one tool runs the Gatekeeper graph with `AgentWorkflowRunner`. Every workflow checkpoint is saved on the durable run record before the next step starts, and a recovered run resumes from the newest one. The run log records a `recover` line and a `resume` line, saying which steps were done and which come next.
 - **Tool journal.** Every step of the graph is journaled in a `FileOmegaDurableTaskJournalStore` (`state/night/journal.jsonl`). A step that finished before a kill is replayed from the journal instead of running again, even if the kill came before its checkpoint was saved. A step killed mid-call runs again; every step is safe to repeat (terms are fetched once per night, verdicts are cached).
 - **No model in the durable run itself.** The durable run's agent is driven by a few lines of code, not a language model. The only model call is Tirion's verdict.
 - **Store encryption.** Omega's file stores are encrypted with the key in `~/.omega/store.key`, created on first use, or with `OMEGA_STORE_KEY` if you set it.
+
+## The shift
+
+`npm run shift` runs, in order:
+
+1. **Gatekeeper.** The night's pass (`runNight`), with its model calls under the shift's budget. Only targets whose last decision is `cleared` go on.
+2. **Builder.** For each cleared target without an extractor, the Keeper fetches a fixture, and Tirion writes `src/extractors/<id>.ts` and its test in a worktree of a `crew/<id>-<YYYYMMDD-HHmm>` branch, never on main. The Builder runs the tests there; if they pass, it pushes the branch and opens a PR labelled `night-crew`, after checking that the branch has no PR yet. It waits for the checks "SonarCloud Code Analysis" and `tests` (`.github/workflows/tests.yml`), and squash-merges only when both pass and the PR touches nothing outside `src/extractors/` and `test/`. Otherwise the PR stays open with the `needs-human` label and a comment saying why.
+3. **Keeper rounds.** Every 45 minutes until the end, for each cleared target with an extractor: fetch, extract, validate, save. Rows go to `<state>/data/<id>/<YYYY-MM-DD>.jsonl`: the whole set on a day's first good round, then only rows that changed. A round where nothing changed is logged `quiet`.
+4. **Data PR.** At the end, the day's files are committed to `data/` on `crew/data-<date>` through the same PR path, allowed to touch `data/` only.
+
+What goes wrong, and what happens:
+
+| Event | What the shift does |
+| --- | --- |
+| An extractor throws, a row fails zod, or the row count falls by more than half | A breakage: the Builder repairs the extractor with the round's pages as the fixture and the failing check as evidence. One repair per target per shift; a second breakage stops that target and is logged `for_morning_report`. |
+| A target refuses us (401, 403, 429) | Logged as a breakage and the target is not fetched again this shift. It is not sent to the Builder: a server refusing us is not an extractor bug, and the crew never retries around a block. Logged `for_morning_report`. |
+| Any other fetch failure | Logged `fetch_failed`; the next round tries again. |
+| A build fails, or its PR needs a person | Logged `for_morning_report`; the shift goes on. |
+| The model budget (`SHIFT_BUDGET_USD`, default $2) would be exceeded by the next call | No more model calls this shift (verdicts or builds); Keeper rounds go on. |
+| DeepSeek fails twice in a row with a provider error | The crew's Tirion switches to `OLLAMA_MODEL` for the rest of the shift (profile `crew_ollama` in the crew settings), and the switch is logged. Without `OLLAMA_MODEL` it logs `no_fallback`. |
+| The process is killed | The next `npm run shift` recovers the shift once its heartbeat is a minute old and resumes it: finished fetches, Tirion calls, pushes, PRs and merges are replayed from the journal, not repeated. A build Tirion was in the middle of continues its session with `--resume <session id>`. |
+| The process crashes or is stopped | An `exit` line says how, before it exits. |
+
+The shift writes a `heartbeat` line every 10 minutes, whatever it is doing.
+
+The budget is enforced with Omega's spend budget ledger: each Tirion call reserves its cap ($0.25) before it starts and is settled with the cost Tirion reports. A call whose full cap no longer fits is not made.
 
 ## The crew's Tirion
 
@@ -62,6 +103,8 @@ The verdict runs `tirion --prompt @<file> --mode ask --format result-json --prom
 - **No developer environment.** The subagent does not inherit your environment. It gets `TIRION_SETTINGS_PATH`, which points to `config/tirion-crew.toml` if you made one and otherwise to the committed `config/tirion-crew.example.toml`. It also gets `TIRION_HOME=state/tirion-home` and `DEEPSEEK_API_KEY`. It never sees your own sign-in.
 - **Retry.** Exit code 75 (the provider dropped) is retried once after 30 seconds.
 - **Failures.** Any other failure, or an answer that is not exactly one verdict object, means no verdict, and the target waits for a human.
+- **Builds.** The Builder runs `tirion --prompt @.crew/prompt.md --mode build --format result-json --prompt-permission-mode fail-on-ask --timeout 1800 --session-id <id>` in the worktree, with the same environment, under its own supervisor (`state/subagents/builder-sessions.json`). The session id is chosen before the first launch and kept in the shift's journal.
+- **Cost.** `cost_usd` on a Tirion line is the cost Tirion reports, and 0 when the call failed before the provider answered.
 
 ## Tools used
 

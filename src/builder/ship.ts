@@ -11,7 +11,7 @@ import type { StepRunner } from "../shift/steps.ts";
 import { handToHuman, mergePr, openPr, outsideScope, prFiles, waitForChecks, type GitHub } from "./github.ts";
 import { commitAll, fastForwardMain, pushBranch, removeWorktree } from "./worktree.ts";
 
-export type ShipStatus = "merged" | "needs_human" | "failed" | "budget_reached";
+export type ShipStatus = "merged" | "needs_human" | "failed" | "budget_reached" | "skipped";
 
 export interface ShipOutcome {
   status: ShipStatus;

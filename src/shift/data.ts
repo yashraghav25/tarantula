@@ -29,7 +29,7 @@ export async function shiftDataFiles(stateDir: string, targets: readonly Target[
 export async function publishData(deps: ShipDeps & { stateDir: string }, plan: ShiftPlan, targets: readonly Target[]): Promise<ShipOutcome> {
   const branch = `crew/data-${plan.night}`;
   const files = await deps.steps<string[]>(`data:${plan.id}:files`, () => shiftDataFiles(deps.stateDir, targets, plan.night));
-  if (files.length === 0) return { status: "failed", reason: "no rows were saved this shift", branch: null, pr: null };
+  if (files.length === 0) return { status: "skipped", reason: "no rows were saved this shift", branch: null, pr: null };
   const worktree = await deps.steps<string>(`data:${plan.id}:worktree`, async () => {
     const path = await prepareWorktree({ exec: deps.exec, repoDir: deps.repoDir }, deps.stateDir, branch);
     const contents: Record<string, string> = {};
