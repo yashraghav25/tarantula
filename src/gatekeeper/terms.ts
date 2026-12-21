@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { politeGet, type PoliteGet, type PoliteResult } from "../fetch/polite.ts";
+import { hashPath, targetPath } from "../target-path.ts";
 import type { Target } from "../targets.ts";
 import { ApprovalRecordSchema, type ApprovalRecord, type TermsState } from "./types.ts";
 
@@ -125,11 +126,11 @@ export interface TermsPaths {
   approvalsDir: string;
 }
 
-const termsDir = (stateDir: string, targetId: string): string => join(stateDir, "terms", targetId);
+const termsDir = (stateDir: string, targetId: string): string => targetPath(join(stateDir, "terms"), targetId);
 const nightFile = (stateDir: string, targetId: string, night: string): string =>
   join(termsDir(stateDir, targetId), "nights", `${night}.json`);
 export const termsTextPath = (stateDir: string, targetId: string, hash: string): string =>
-  join(termsDir(stateDir, targetId), `${hash}.txt`);
+  hashPath(termsDir(stateDir, targetId), hash, ".txt");
 
 async function writeAtomic(path: string, contents: string): Promise<void> {
   await writeFile(`${path}.tmp`, contents, "utf8");
@@ -182,7 +183,7 @@ export type ApprovalRead = { record: ApprovalRecord | null; problem: string | nu
 
 /** Reads approvals/<id>.json. A missing file is no approval; an invalid one is no approval plus a problem. */
 export async function readApproval(approvalsDir: string, targetId: string): Promise<ApprovalRead> {
-  const path = join(approvalsDir, `${targetId}.json`);
+  const path = targetPath(approvalsDir, targetId, ".json");
   const raw = await readIfExists(path);
   if (raw === null) return { record: null, problem: null };
   let json: unknown;

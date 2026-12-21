@@ -1,4 +1,5 @@
-import { mkdtemp, readFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { mkdtemp, readFile, readdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -32,9 +33,13 @@ async function night(dir: string, at: Date) {
   });
 }
 
+/** Every file under dir, so a test can show a refused approval wrote nothing. */
+const listAll = async (dir: string): Promise<string[]> => (await readdir(dir, { recursive: true })).sort();
+
 const request = (dir: string, targetId: string) => ({
   stateDir: join(dir, "state"),
   approvalsDir: join(dir, "approvals"),
+  targets: TARGETS,
   targetId,
   by: "yash",
   now: new Date(2026, 11, 21, 9, 0, 0),
@@ -82,6 +87,25 @@ describe("approval inbox", () => {
     expect(await approve(request(dir, "alpha"))).toMatchObject({ kind: "refused", reason: expect.stringMatching(/alpha is blocked: terms forbid it/) });
     await expect(readFile(join(dir, "approvals", "alpha.json"), "utf8")).rejects.toThrow();
   });
+
+  it.each([
+    ["a relative path out of approvals/", "../x"],
+    ["a deeper relative path", "../../somewhere"],
+    ["an absolute path", join(tmpdir(), "tarantula-evil")],
+    ["an unknown id", "delta"],
+    ["an id with a separator", "beta/../../x"],
+  ])("refuses %s and writes nothing", async (_label, targetId) => {
+    const dir = await mkdtemp(join(tmpdir(), "tarantula-inbox-"));
+    await night(dir, NIGHT_1);
+    const before = await listAll(dir);
+
+    const result = await approve(request(dir, targetId));
+
+    expect(result).toMatchObject({ kind: "refused", reason: expect.stringMatching(/not a valid target id|not a target in targets.yaml/) });
+    expect(await listAll(dir)).toEqual(before);
+    expect(existsSync(join(dir, "x.json"))).toBe(false);
+    expect(existsSync(`${join(tmpdir(), "tarantula-evil")}.json`)).toBe(false);
+  }, 30_000);
 
   it("reads `<target id> --by <name>` and nothing else", () => {
     expect(parseApproveArgs(["beta", "--by", "yash"])).toEqual({ targetId: "beta", by: "yash" });

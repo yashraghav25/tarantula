@@ -1,9 +1,10 @@
 import { readFile } from "node:fs/promises";
 import { parse } from "yaml";
 import { z } from "zod";
+import { TARGET_ID_PATTERN } from "./target-path.ts";
 
 export const TargetSchema = z.strictObject({
-  id: z.string().regex(/^[a-z0-9][a-z0-9-]*$/, "id must be lowercase letters, digits and dashes"),
+  id: z.string().regex(TARGET_ID_PATTERN, "id must be 1 to 64 lowercase letters, digits and hyphens, starting with a letter or digit"),
   kind: z.enum(["api", "page"]),
   url: z.url({ protocol: /^https$/ }),
   terms_url: z.url({ protocol: /^https$/ }),

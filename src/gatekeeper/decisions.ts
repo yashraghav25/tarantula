@@ -2,6 +2,7 @@
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { z } from "zod";
+import { targetPath } from "../target-path.ts";
 import { VerdictSchema } from "./types.ts";
 
 export const LastDecisionSchema = z.object({
@@ -19,7 +20,7 @@ export const LastDecisionSchema = z.object({
 });
 export type LastDecision = z.infer<typeof LastDecisionSchema>;
 
-const decisionPath = (stateDir: string, targetId: string): string => join(stateDir, "decisions", `${targetId}.json`);
+const decisionPath = (stateDir: string, targetId: string): string => targetPath(join(stateDir, "decisions"), targetId, ".json");
 
 export async function writeLastDecision(stateDir: string, decision: LastDecision): Promise<void> {
   const path = decisionPath(stateDir, decision.target_id);
@@ -28,10 +29,11 @@ export async function writeLastDecision(stateDir: string, decision: LastDecision
   await rename(`${path}.tmp`, path);
 }
 
-/** The last decision for a target, or null when there is none (or the file is unreadable). */
+/** The last decision for a target, or null when there is none (or the file is unreadable). Throws on an unsafe id. */
 export async function readLastDecision(stateDir: string, targetId: string): Promise<LastDecision | null> {
+  const path = decisionPath(stateDir, targetId);
   try {
-    const parsed = LastDecisionSchema.safeParse(JSON.parse(await readFile(decisionPath(stateDir, targetId), "utf8")));
+    const parsed = LastDecisionSchema.safeParse(JSON.parse(await readFile(path, "utf8")));
     return parsed.success ? parsed.data : null;
   } catch {
     return null;

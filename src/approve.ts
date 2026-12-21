@@ -4,16 +4,20 @@
  * decision. Refuses a target whose last decision was blocked, or that has no decision or terms hash yet.
  */
 import { mkdir, rename, writeFile } from "node:fs/promises";
-import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { readLastDecision } from "./gatekeeper/decisions.ts";
 import { ApprovalRecordSchema, type ApprovalRecord } from "./gatekeeper/types.ts";
+import { isTargetId, targetPath } from "./target-path.ts";
+import { loadTargets, type Target } from "./targets.ts";
 import { isoWithOffset } from "./time.ts";
 
 export interface ApproveRequest {
   stateDir: string;
   approvalsDir: string;
+  /** The targets in targets.yaml: only their ids can be approved. */
+  targets: readonly Target[];
+  /** Untrusted: it comes from the command line. */
   targetId: string;
   by: string;
   now: Date;
@@ -21,14 +25,17 @@ export interface ApproveRequest {
 
 export type ApproveResult = { kind: "approved"; path: string; record: ApprovalRecord } | { kind: "refused"; reason: string };
 
-export async function approve({ stateDir, approvalsDir, targetId, by, now }: ApproveRequest): Promise<ApproveResult> {
+export async function approve({ stateDir, approvalsDir, targets, targetId, by, now }: ApproveRequest): Promise<ApproveResult> {
+  // Checked before any path is built from the id.
+  if (!isTargetId(targetId)) return { kind: "refused", reason: `${JSON.stringify(targetId)} is not a valid target id` };
+  if (!targets.some((target) => target.id === targetId)) return { kind: "refused", reason: `${targetId} is not a target in targets.yaml` };
   const decision = await readLastDecision(stateDir, targetId);
   if (decision === null) return { kind: "refused", reason: `${targetId} has no Gatekeeper decision yet; run the night first` };
   if (decision.outcome === "blocked") return { kind: "refused", reason: `${targetId} is blocked: ${decision.reason}` };
   if (decision.terms_sha256 === null) return { kind: "refused", reason: `${targetId} has no terms hash to approve: ${decision.reason}` };
   const record = ApprovalRecordSchema.parse({ target_id: targetId, terms_sha256: decision.terms_sha256, approved_by: by.trim(), approved_at: isoWithOffset(now) });
   await mkdir(approvalsDir, { recursive: true });
-  const path = join(approvalsDir, `${targetId}.json`);
+  const path = targetPath(approvalsDir, targetId, ".json");
   await writeFile(`${path}.tmp`, `${JSON.stringify(record, null, 2)}\n`, "utf8");
   await rename(`${path}.tmp`, path);
   return { kind: "approved", path, record };
@@ -53,7 +60,7 @@ async function main(): Promise<void> {
     return;
   }
   const { targetId, by } = args;
-  const result = await approve({ stateDir: "state", approvalsDir: "approvals", targetId, by, now: new Date() });
+  const result = await approve({ stateDir: "state", approvalsDir: "approvals", targets: await loadTargets(), targetId, by, now: new Date() });
   if (result.kind === "refused") {
     console.error(`Refused: ${result.reason}`);
     process.exitCode = 1;

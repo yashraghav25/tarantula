@@ -22,6 +22,7 @@ import {
 } from "@future-agi/omega-core";
 import { z } from "zod";
 import type { RunLog } from "../runlog.ts";
+import { hashPath } from "../target-path.ts";
 import type { Target } from "../targets.ts";
 import { VerdictSchema, type Verdict } from "./types.ts";
 
@@ -77,8 +78,8 @@ type TirionResult = z.infer<typeof TirionResultSchema>;
 const CachedVerdictSchema = z.object({ verdict: VerdictSchema.nullable(), reason: z.string(), session_id: z.string().nullable() });
 
 const verdictDir = (stateDir: string): string => join(stateDir, "verdicts");
-const cachePath = (stateDir: string, sha: string): string => join(verdictDir(stateDir), `${sha}.json`);
-const promptPath = (stateDir: string, sha: string): string => join(verdictDir(stateDir), "prompts", `${sha}.md`);
+const cachePath = (stateDir: string, sha: string): string => hashPath(verdictDir(stateDir), sha, ".json");
+const promptPath = (stateDir: string, sha: string): string => hashPath(join(verdictDir(stateDir), "prompts"), sha, ".md");
 
 export function verdictPrompt({ target, termsText }: VerdictRequest): string {
   return [
