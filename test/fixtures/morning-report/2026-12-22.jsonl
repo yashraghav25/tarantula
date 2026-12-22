@@ -21,7 +21,7 @@
 {"timestamp":"2026-12-22T23:20:00.000+05:30","agent":"builder","step":"pr","target":"gamma","outcome":"opened","detail":{"pr":5,"url":"https://github.com/yashraghav25/tarantula/pull/5"},"cost_usd":0}
 {"timestamp":"2026-12-22T23:30:00.000+05:30","agent":"builder","step":"tirion","target":"gamma","outcome":"finished","detail":{"attempt":"fix"},"cost_usd":0.08}
 {"timestamp":"2026-12-22T23:40:00.000+05:30","agent":"shift","step":"heartbeat","target":null,"outcome":"alive","detail":{"shift":"20261222-2300","phase":"builder gamma"},"cost_usd":0}
-{"timestamp":"2026-12-23T00:10:00.000+05:30","agent":"shift","step":"recover","target":null,"outcome":"running","detail":{"shift":"20261222-2300","run":"run-1","last_heartbeat":"2026-12-22T23:40:00.000+05:30"},"cost_usd":0}
+{"timestamp":"2026-12-23T00:10:00.000+05:30","agent":"shift","step":"recover","target":null,"outcome":"running","detail":{"shift":"20261222-2300","run":"run-1","last_heartbeat":"2026-12-22T18:10:00.000Z"},"cost_usd":0}
 {"timestamp":"2026-12-23T00:11:00.000+05:30","agent":"shift","step":"resume","target":null,"outcome":"running","detail":{"id":"20261222-2300"},"cost_usd":0}
 {"timestamp":"2026-12-23T00:14:00.000+05:30","agent":"builder","step":"build","target":"gamma","outcome":"merged","detail":{"kind":"new","status":"merged","reason":"merged; local main is up to date","branch":"crew/gamma-20261222-2316","pr":5,"fix_attempt":"checks"},"cost_usd":0}
 {"timestamp":"2026-12-23T00:15:00.000+05:30","agent":"keeper","step":"round","target":"alpha","outcome":"changed","detail":{"round":"20261222-2300-r001","rows":2,"saved":1,"changes":[{"row":"Acme / acme-large","field":"input_usd_per_1m","old":3,"new":2.5}]},"cost_usd":0}

@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import { writeLastDecision } from "../src/gatekeeper/decisions.ts";
 import { nodeIds, runNight } from "../src/night.ts";
 import type { RunLogLine } from "../src/runlog.ts";
+import { isoWithOffset } from "../src/time.ts";
 import { runShift } from "../src/shift/durable.ts";
 import { NO_NEW_BUILD_MS } from "../src/shift/run.ts";
 import { fakeVerdicts, fakeWeb } from "./fixtures/fake-web.ts";
@@ -259,6 +260,27 @@ describe("the shift", () => {
     const stepsAfter = recorded<string>(dir, "steps.jsonl").slice(stepsBefore.length);
     expect(stepsBefore.filter((key) => key.startsWith("main:"))).toHaveLength(1);
     expect(stepsAfter.filter((key) => stepsBefore.includes(key))).toEqual([expect.stringMatching(/^keeper:\d{8}-\d{4}-r001:alpha:fetch$/)]);
+  }, 120_000);
+
+  it("reports a build that failed before a kill once, and the kill and the resume in local time", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "tarantula-shift-"));
+    // Requests: 1 alpha in round 0, 2 beta's fixture (its build fails), 3 alpha in round 1 (hangs).
+    const world = { roundIntervalMs: ROUND_INTERVAL_MS, rounds: 3, failBuilds: true };
+    await killChildWhenHung(dir, { ...world, hangOnRequest: 3 });
+
+    const result = await runShift(await shiftWorld(dir, world));
+
+    expect(result).toMatchObject({ status: "succeeded", resumed: true, summary: { builds: { "beta:new": "failed" } } });
+    const lines = logLines(dir);
+    expect(lines.filter((l) => l.agent === "builder" && l.step === "build")).toHaveLength(1);
+    const report = readFileSync(join(dir, "runs", `${result.plan?.id ?? ""}-morning-report.md`), "utf8");
+    expect(report).toContain("The Builder finished 1 build and merged 0.");
+    expect(report.match(/^- beta: the new extractor build failed/gm)).toHaveLength(1);
+    const recover = lines.find((l) => l.agent === "shift" && l.step === "recover");
+    const resume = lines.find((l) => l.agent === "shift" && l.step === "resume");
+    const lastSeen = isoWithOffset(new Date((recover?.detail as { last_heartbeat: string }).last_heartbeat));
+    const clock = (stamp: string) => `${stamp.slice(0, 10)} ${stamp.slice(11, 16)}`;
+    expect(report).toContain(`killed after it was last seen alive at ${clock(lastSeen)} and resumed at ${clock(resume?.timestamp ?? "")}:`);
   }, 120_000);
 
   it("stops a target that refuses us, without a repair or another request", async () => {

@@ -314,6 +314,10 @@ export async function buildExtractor(deps: BuilderDeps, request: BuildRequest): 
   }
   // Which failure the one fix attempt answered (null: first try only), for the morning report.
   outcome = { ...outcome, fix_attempt: build.fix };
-  await deps.log({ agent: "builder", step: "build", target: request.target.id, outcome: outcome.status, detail: { kind: request.kind, ...outcome }, cost_usd: 0 });
-  return outcome;
+  const ended = outcome;
+  // Logged once, in its own step: a resumed shift replays a build that ended before the kill.
+  return deps.steps<BuildOutcome>(`build:${request.target.id}:${request.kind}:outcome`, async () => {
+    await deps.log({ agent: "builder", step: "build", target: request.target.id, outcome: ended.status, detail: { kind: request.kind, ...ended }, cost_usd: 0 });
+    return ended;
+  });
 }

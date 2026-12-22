@@ -25,6 +25,16 @@ const plural = (n: number, one: string, many = `${one}s`): string => `${n} ${n =
 /** The local clock time of a log timestamp (written with its own offset): "23:05". */
 const clock = (timestamp: string): string => timestamp.slice(11, 16);
 const dayAndClock = (timestamp: string): string => `${timestamp.slice(0, 10)} ${clock(timestamp)}`;
+
+/** A moment in any ISO form (a durable run's UTC `updatedAt`, say) as "YYYY-MM-DD HH:MM" in the local time of `like`, a log timestamp. */
+function dayAndClockLike(moment: string, like: string): string {
+  const at = Date.parse(moment);
+  if (Number.isNaN(at)) return dayAndClock(moment);
+  const offset = /([+-])(\d{2}):(\d{2})$/.exec(like);
+  let minutes = 0;
+  if (offset !== null) minutes = (offset[1] === "-" ? -1 : 1) * (Number(offset[2]) * 60 + Number(offset[3]));
+  return dayAndClock(new Date(at + minutes * 60_000).toISOString());
+}
 const usd = (amount: number): string => `$${amount.toFixed(2)}`;
 const is = (line: RunLogLine, agent: string, step: string): boolean => line.agent === agent && line.step === step;
 
@@ -209,7 +219,7 @@ export function morningReport(plan: ShiftPlan, all: readonly RunLogLine[], journ
   }
   for (const l of keeperRounds.filter((line) => line.outcome === "fetch_failed")) broke.push(`- ${l.target}, round ${str(detailOf(l).round) ?? "?"}: the fetch failed (${str(detailOf(l).reason) ?? ""}); the next round tried again`);
   for (const r of recovered) {
-    const lastSeen = r.lastHeartbeat === null ? "" : ` after it was last seen alive at ${dayAndClock(r.lastHeartbeat)}`;
+    const lastSeen = r.lastHeartbeat === null ? "" : ` after it was last seen alive at ${dayAndClockLike(r.lastHeartbeat, r.at)}`;
     const rerun = r.rerun.length === 0 ? "" : ` The step${r.rerun.length === 1 ? "" : "s"} in flight at the kill ran again: ${r.rerun.join(", ")}.`;
     broke.push(`- The shift was killed${lastSeen} and resumed at ${dayAndClock(r.at)}: ${plural(r.replayed, "finished step")} replayed from the journal, not repeated.${rerun}`);
   }

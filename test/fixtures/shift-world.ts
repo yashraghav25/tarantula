@@ -89,6 +89,8 @@ export interface WorldOptions {
   buildMs?: number;
   /** The n-th Tirion call (1-based) never answers, after `onHang`. */
   hangOnBuild?: number;
+  /** Every Tirion build exits 1 (`failure`). */
+  failBuilds?: boolean;
   /** The shift's length; default: just long enough for `rounds` rounds. */
   hours?: number;
   /** The code of alpha's extractor on main (default: one that reads the fake prices). */
@@ -161,7 +163,7 @@ export async function shiftWorld(dir: string, options: WorldOptions): Promise<Ru
         return new Promise(() => undefined);
       }
       await clock.sleep(options.buildMs ?? 0);
-      const { tirion } = fakeTirion({ [`src/extractors/${id}.ts`]: `${EXTRACTOR}// ${id}\n`, [`test/extractors/${id}.test.ts`]: "// test\n" });
+      const { tirion } = fakeTirion({ [`src/extractors/${id}.ts`]: `${EXTRACTOR}// ${id}\n`, [`test/extractors/${id}.test.ts`]: "// test\n" }, options.failBuilds === true ? 1 : 0);
       return tirion.run(call);
     },
     dispose: () => undefined,
