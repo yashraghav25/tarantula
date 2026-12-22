@@ -32,6 +32,7 @@ import { z } from "zod";
 import type { RunLog } from "../runlog.ts";
 import { DEFAULT_HEARTBEAT_MS, ShiftPlanSchema, type ShiftPlan } from "./plan.ts";
 import { driveShift, type ShiftDeps, type ShiftSummary } from "./run.ts";
+import { writeMorningReport } from "./morning-report.ts";
 import { journaledSteps } from "./steps.ts";
 
 const MODEL_ID = "tarantula-shift-dispatcher";
@@ -63,6 +64,8 @@ export interface RunShiftOptions {
   heartbeatMs?: number;
   /** Test hook: told of every journaled step that runs (not replayed). */
   onStepRun?: (key: string) => void;
+  /** The run log's directory: when given, the morning report is written there once the shift ends. */
+  logDir?: string;
 }
 
 export type ShiftResult = { status: "succeeded" | "failed" | "already_finished"; plan: ShiftPlan | null; resumed: boolean; summary: ShiftSummary | null };
@@ -186,7 +189,19 @@ export async function runShift(options: RunShiftOptions): Promise<ShiftResult> {
     heartbeat.stop();
     services.dispose();
   }
-  return finish(options.log, runs, plan, resumed);
+  const result = await finish(options.log, runs, plan, resumed);
+  if (options.logDir !== undefined) await morningReport(options, plan);
+  return result;
+}
+
+/** Writes the morning report after the data PR and the finish line; a failure to write it is logged, never thrown. */
+async function morningReport(options: RunShiftOptions & { logDir?: string }, plan: ShiftPlan): Promise<void> {
+  try {
+    const path = await writeMorningReport(plan, options.logDir ?? "", options.stateDir);
+    await options.log({ agent: "shift", step: "morning_report", target: null, outcome: "written", detail: { shift: plan.id, path }, cost_usd: 0 });
+  } catch (error) {
+    await options.log({ agent: "shift", step: "morning_report", target: null, outcome: "failed", detail: { shift: plan.id, error: error instanceof Error ? error.message : String(error) }, cost_usd: 0 });
+  }
 }
 
 async function finish(log: RunLog, runs: FileDurableRunStore, plan: ShiftPlan, resumed: boolean): Promise<ShiftResult> {

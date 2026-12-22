@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { Extractor } from "../src/extractors/contract.ts";
 import type { PoliteGet, PoliteRequest, PoliteResult } from "../src/fetch/polite.ts";
-import { extractAndCheck, fetchPages, saveRoundRows, type LastGood } from "../src/keeper/keeper.ts";
+import { extractAndCheck, fetchPages, saveRoundRows, valueChanges, type LastGood } from "../src/keeper/keeper.ts";
 import type { Target } from "../src/targets.ts";
 
 const SEEN = "2026-12-22";
@@ -104,6 +104,20 @@ describe("Keeper checks", () => {
 
   it("allows a drop to exactly half", () => {
     expect(extractAndCheck(base, pagesOf, fixed([row("a"), row("b")]), SEEN, last).kind).toBe("ok");
+  });
+});
+
+describe("Keeper value changes", () => {
+  it("pairs rows by their text fields and gives each changed number's old and new value", () => {
+    const before = [row("a", 3), row("b", 1)];
+    const after = [row("a", 2.5), row("b", 1), row("c", 9)];
+    expect(valueChanges(before, after)).toEqual([{ row: "P / a", field: "input_usd_per_1m", old: 3, new: 2.5 }]);
+    expect(valueChanges([], after)).toEqual([]);
+  });
+
+  it("are part of an ok check against the last good round", () => {
+    const checked = extractAndCheck(base, pagesOf, fixed([row("a", 2.5)]), SEEN, { at: "x", rows: [row("a", 3)] });
+    expect(checked).toMatchObject({ kind: "ok", changes: [{ row: "P / a", field: "input_usd_per_1m", old: 3, new: 2.5 }] });
   });
 });
 

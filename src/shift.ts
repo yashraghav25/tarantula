@@ -18,7 +18,7 @@ import { CrewModels } from "./crew/models.ts";
 import { politeGet } from "./fetch/polite.ts";
 import { createVerdictService } from "./gatekeeper/verdict.ts";
 import { runNight } from "./night.ts";
-import { createRunLog, type RunLog } from "./runlog.ts";
+import { createRunLog, runLogDir, type RunLog } from "./runlog.ts";
 import { runShift, type ShiftServices } from "./shift/durable.ts";
 import { newShiftPlan, shiftSettings, type ShiftPlan, type ShiftSettings } from "./shift/plan.ts";
 import { stateDir } from "./state-dir.ts";
@@ -82,6 +82,7 @@ async function main(): Promise<void> {
       log,
       now: () => new Date(),
       newPlan: () => newShiftPlan(new Date(), settings.hours),
+      logDir: runLogDir(),
       services: (plan) => services(plan, targets, state, settings, log),
     });
     console.log(JSON.stringify(result, null, 2));

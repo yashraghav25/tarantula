@@ -153,6 +153,7 @@ export async function shiftWorld(dir: string, options: WorldOptions): Promise<Ru
     staleAfterMs: options.staleAfterMs ?? 300,
     heartbeatMs: options.heartbeatMs ?? 60_000,
     onStepRun: (key) => record(dir, "steps.jsonl", key),
+    logDir: join(dir, "runs"),
     services: async (plan) => {
       const models = await CrewModels.open({ stateFile: join(stateDir, "shift", plan.id, "models.json"), budgetUsd: options.budgetUsd ?? 2, perCallCapUsd: 0.25, ollamaModel: null, log });
       return {

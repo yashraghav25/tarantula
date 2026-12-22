@@ -20,6 +20,7 @@ import {
   savePages,
   writeLastGood,
   type Breakage,
+  type ValueChange,
 } from "../keeper/keeper.ts";
 import type { RunLog } from "../runlog.ts";
 import { targetPath } from "../target-path.ts";
@@ -40,7 +41,7 @@ export interface KeeperDeps {
 export type FetchStep = { kind: "ok" | "refused" | "failed"; reason: string; pages: number; truncated: boolean };
 
 export type RoundResult =
-  | { kind: "quiet" | "changed"; rows: number; saved: number }
+  | { kind: "quiet" | "changed"; rows: number; saved: number; changes?: ValueChange[] }
   | { kind: "fetch_failed"; reason: string }
   | { kind: "no_extractor" }
   | { kind: "breakage"; breakage: Breakage };
@@ -92,7 +93,7 @@ async function judgeAndSave(deps: KeeperDeps, target: Target, round: string): Pr
     if (checked.kind === "breakage") return checked;
     const firstOfDay = !hasRowsFor(deps.stateDir, target.id, date);
     const saved = firstOfDay ? checked.rows : checked.newRows;
-    const result: RoundResult = { kind: checked.quiet ? "quiet" : "changed", rows: checked.rows.length, saved: saved.length };
+    const result: RoundResult = { kind: checked.quiet ? "quiet" : "changed", rows: checked.rows.length, saved: saved.length, changes: checked.changes };
     await writeAtomic(path, JSON.stringify({ result, all: checked.rows, saved, date }));
   }
   const decided = CheckFileSchema.parse(JSON.parse(await readFile(path, "utf8")));
@@ -105,7 +106,7 @@ const RESULT_DETAIL = (result: RoundResult) => {
   if (result.kind === "breakage") return { breakage: result.breakage.kind, message: result.breakage.message, details: result.breakage.details };
   if (result.kind === "fetch_failed") return { reason: result.reason };
   if (result.kind === "no_extractor") return {};
-  return { rows: result.rows, saved: result.saved };
+  return { rows: result.rows, saved: result.saved, changes: result.changes ?? [] };
 };
 
 /** One target's round: fetch, extract, validate, save. A refusal is a breakage; another fetch failure is not. */

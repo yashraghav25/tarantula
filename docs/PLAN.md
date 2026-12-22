@@ -19,7 +19,7 @@ Demo job: keep LLM token prices current (provider, model, region, input/output p
 | Builder | Tirion headless | Writes or repairs one extractor per target, with a test and a saved fixture, on a branch; opens a PR |
 | Keeper | code | Runs merged extractors on a schedule; validates output; sends breakages back to Builder |
 | Inspector | code | Schema checks, dedupe, one citation per row, cross-check against LiteLLM |
-| Reporter | code (model optional for wording) | Writes the morning report |
+| Reporter | code, never a model | Writes the morning report from the run log and journal: `runs/<shift id>-morning-report.md` |
 
 ### Gatekeeper rules (enforced in code, not in prompts)
 

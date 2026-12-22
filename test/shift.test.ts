@@ -16,7 +16,7 @@ const ROUND_INTERVAL_MS = 45 * MIN;
 
 function logLines(dir: string): RunLogLine[] {
   const runs = join(dir, "runs");
-  return readdirSync(runs).flatMap((file) => readFileSync(join(runs, file), "utf8").trimEnd().split("\n").map((l) => JSON.parse(l) as RunLogLine));
+  return readdirSync(runs).filter((file) => file.endsWith(".jsonl")).flatMap((file) => readFileSync(join(runs, file), "utf8").trimEnd().split("\n").map((l) => JSON.parse(l) as RunLogLine));
 }
 
 const steps = (lines: RunLogLine[], agent: string) => lines.filter((l) => l.agent === agent).map((l) => `${l.step}:${l.target ?? "-"}:${l.outcome}`);
@@ -60,6 +60,12 @@ describe("the shift", () => {
     expect(recorded<string>(dir, "gh.jsonl")).toEqual(["pr create", "pr merge", "pr create", "pr merge"]);
     const data = readFileSync(join(dir, "state", "data", "alpha", readdirSync(join(dir, "state", "data", "alpha"))[0] ?? ""), "utf8");
     expect(data.trimEnd().split("\n")).toHaveLength(2);
+    // After the data PR, the morning report is written next to the run log.
+    const report = readFileSync(join(dir, "runs", `${result.plan?.id ?? ""}-morning-report.md`), "utf8");
+    expect(report).toContain("It checked 3 sources: 2 cleared, 1 refused by robots.txt or their terms, 0 skipped.");
+    expect(report).toContain("The Builder finished 1 build and merged 1.");
+    expect(report).toContain("## Built tonight\n\n- beta: [PR #1](https://github.example/pr/1), first try");
+    expect(lines.at(-1)).toMatchObject({ step: "morning_report", outcome: "written" });
   }, 60_000);
 
   it("hands a broken extractor to the Builder once, and sends a second breakage to the morning report", async () => {

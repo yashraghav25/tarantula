@@ -26,7 +26,32 @@ export type Breakage = {
   details: string[];
 };
 
-export type RoundCheck = { kind: "ok"; rows: Row[]; newRows: Row[]; quiet: boolean } | { kind: "breakage"; breakage: Breakage };
+/** A number that changed since the last good round, for a row whose text fields stayed the same. */
+export type ValueChange = { row: string; field: string; old: number; new: number };
+
+export type RoundCheck = { kind: "ok"; rows: Row[]; newRows: Row[]; quiet: boolean; changes: ValueChange[] } | { kind: "breakage"; breakage: Breakage };
+
+const MAX_CHANGES = 50;
+/** A row's text fields other than source_url and seen_date, in the row's own order. */
+const textFields = (row: Row): [string, string][] =>
+  Object.entries(row).filter((entry): entry is [string, string] => typeof entry[1] === "string" && entry[0] !== "seen_date" && entry[0] !== "source_url");
+const textKey = (row: Row): string => JSON.stringify(textFields(row).sort(([a], [b]) => a.localeCompare(b)));
+
+/** Numbers that changed between two rounds, matching rows by their text fields (a price, say: old and new value). */
+export function valueChanges(before: readonly Row[], after: readonly Row[]): ValueChange[] {
+  const previous = new Map(before.map((row) => [textKey(row), row]));
+  const changes: ValueChange[] = [];
+  for (const row of after) {
+    const text = textFields(row);
+    const old = previous.get(textKey(row));
+    if (old === undefined) continue;
+    for (const [field, value] of Object.entries(row)) {
+      const was = old[field];
+      if (typeof value === "number" && typeof was === "number" && was !== value) changes.push({ row: text.map(([, v]) => v).join(" / "), field, old: was, new: value });
+    }
+  }
+  return changes.slice(0, MAX_CHANGES);
+}
 
 export interface LastGood {
   at: string;
@@ -167,7 +192,8 @@ export function extractAndCheck(target: Target, pages: readonly FetchedPage[], e
   }
   const known = new Set((lastGood?.rows ?? []).map(rowKey));
   const newRows = checked.rows.filter((row) => !known.has(rowKey(row)));
-  return { kind: "ok", rows: checked.rows, newRows, quiet: lastGood !== null && newRows.length === 0 && checked.rows.length === before };
+  const changes = lastGood === null ? [] : valueChanges(lastGood.rows, checked.rows);
+  return { kind: "ok", rows: checked.rows, newRows, quiet: lastGood !== null && newRows.length === 0 && checked.rows.length === before, changes };
 }
 
 const LastGoodSchema = z.object({ at: z.string(), rows: z.array(z.record(z.string(), z.union([z.string(), z.number()]))) });
