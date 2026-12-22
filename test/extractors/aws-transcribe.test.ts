@@ -22,51 +22,36 @@ describe("aws-transcribe extractor", () => {
     expect(rows.every((r) => String(r.source_url).endsWith("/us-east-1/index.json"))).toBe(true);
   });
 
-  it("leaves out products and dimensions missing a required field or USD price", async () => {
+  it("keeps only complete rows from an offer page, falling back to the service code", async () => {
     const body = JSON.stringify({
       products: {
-        COMPLETE: {
-          sku: "COMPLETE",
-          attributes: { servicename: "Amazon Transcribe", regionCode: "us-east-1", usagetype: "USE1-Complete" },
-        },
-        NOSERVICE: { sku: "NOSERVICE", attributes: { regionCode: "us-east-1", usagetype: "USE1-NoService" } },
-        NODIMENSIONS: {
-          sku: "NODIMENSIONS",
-          attributes: { servicename: "Amazon Transcribe", regionCode: "us-east-1", usagetype: "USE1-NoDimensions" },
-        },
+        OK: { sku: "OK", attributes: { servicecode: "Transcribe", regionCode: "eu-west-1", usagetype: "EU-Transcribe" } },
+        BLANK_SERVICE: { sku: "BLANK_SERVICE", attributes: { servicename: "  ", regionCode: "eu-west-1", usagetype: "EU-Blank" } },
+        NO_DIMENSIONS: { sku: "NO_DIMENSIONS", attributes: { servicename: "Amazon Transcribe", regionCode: "eu-west-1", usagetype: "EU-None" } },
       },
       terms: {
         OnDemand: {
-          COMPLETE: {
-            T1: {
+          OK: {
+            "OK.T1": {
               priceDimensions: {
-                D1: { unit: "seconds", description: "per second", pricePerUnit: { USD: "0.0001" } },
-                D2: { unit: "seconds", description: "not a number", pricePerUnit: { USD: "n/a" } },
-                D3: { unit: "seconds", pricePerUnit: { USD: "0.0002" } },
+                good: { unit: "second", description: "per second", pricePerUnit: { USD: "0.00024" } },
+                blankDescription: { unit: "second", description: " ", pricePerUnit: { USD: "0.00024" } },
+                nanPrice: { unit: "second", description: "free?", pricePerUnit: { USD: "NaN" } },
               },
             },
           },
+          BLANK_SERVICE: { T1: { priceDimensions: { D1: { unit: "second", description: "per second", pricePerUnit: { USD: "1" } } } } },
         },
       },
     });
-    const page = {
-      url: "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/transcribe/x/us-east-1/index.json",
-      contentType: "application/json",
-      body,
-    };
-    const rows = extract({ target: await target("aws-transcribe"), pages: [page], seenDate: SEEN });
-    expect(rows).toEqual([
-      {
-        service: "Amazon Transcribe",
-        sku: "COMPLETE",
-        region: "us-east-1",
-        usage_type: "USE1-Complete",
-        unit: "seconds",
-        description: "per second",
-        price_usd: 0.0001,
-        source_url: page.url,
-        seen_date: SEEN,
-      },
+    const url = "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/transcribe/v/eu-west-1/index.json";
+    const rows = extract({
+      target: await target("aws-transcribe"),
+      pages: [{ url, contentType: "application/json", body }],
+      seenDate: SEEN,
+    });
+    expect(rows.map((r) => [r.sku, r.service, r.usage_type, r.price_usd, r.source_url])).toEqual([
+      ["OK", "Transcribe", "EU-Transcribe", 0.00024, url],
     ]);
   });
 });

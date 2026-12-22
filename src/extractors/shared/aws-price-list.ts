@@ -39,8 +39,8 @@ export const OfferAttributesSchema = z.looseObject({
 });
 
 function nonEmpty(value: string | undefined): string | undefined {
-  const trimmed = value?.trim();
-  return trimmed === undefined || trimmed === "" ? undefined : trimmed;
+  const text = value?.trim();
+  return text ? text : undefined;
 }
 
 /** One product of an offer file with its on-demand price dimensions and the URL of the page it came from. */
@@ -85,6 +85,30 @@ export function offerProducts(pages: readonly FetchedPage[]): OfferProduct[] {
   return products;
 }
 
+type RowFields = Pick<Row, "service" | "sku" | "region" | "usage_type">;
+
+/** The row fields a product's attributes supply, or null when any of them is missing. */
+function rowFields(product: OfferProduct): RowFields | null {
+  const parsed = OfferAttributesSchema.safeParse(product.attributes);
+  if (!parsed.success) return null;
+  const { servicename, servicecode, regionCode, usagetype } = parsed.data;
+  const service = nonEmpty(servicename) ?? nonEmpty(servicecode);
+  const sku = nonEmpty(product.sku);
+  const region = nonEmpty(regionCode);
+  const usageType = nonEmpty(usagetype);
+  if (service === undefined || sku === undefined || region === undefined || usageType === undefined) return null;
+  return { service, sku, region, usage_type: usageType };
+}
+
+/** The row for one price dimension of a product, or null when the dimension is incomplete. */
+function dimensionRow(fields: RowFields, product: OfferProduct, dimension: PriceDimension, seenDate: string): Row | null {
+  const unit = nonEmpty(dimension.unit);
+  const description = nonEmpty(dimension.description);
+  const price = usdPerUnit(dimension);
+  if (unit === undefined || description === undefined || price === null) return null;
+  return { ...fields, unit, description, price_usd: price, source_url: product.sourceUrl, seen_date: seenDate };
+}
+
 /**
  * One row per offer product and on-demand price dimension, with the common AWS price list fields.
  * Products or dimensions missing any required field or a finite USD price are left out.
@@ -92,30 +116,11 @@ export function offerProducts(pages: readonly FetchedPage[]): OfferProduct[] {
 export function offerPriceRows(pages: readonly FetchedPage[], seenDate: string): Row[] {
   const rows: Row[] = [];
   for (const product of offerProducts(pages)) {
-    const parsed = OfferAttributesSchema.safeParse(product.attributes);
-    if (!parsed.success) continue;
-    const attributes = parsed.data;
-    const service = nonEmpty(attributes.servicename) ?? nonEmpty(attributes.servicecode);
-    const region = nonEmpty(attributes.regionCode);
-    const usageType = nonEmpty(attributes.usagetype);
-    const sku = nonEmpty(product.sku);
-    if (service === undefined || region === undefined || usageType === undefined || sku === undefined) continue;
+    const fields = rowFields(product);
+    if (fields === null) continue;
     for (const dimension of product.dimensions) {
-      const unit = nonEmpty(dimension.unit);
-      const description = nonEmpty(dimension.description);
-      const price = usdPerUnit(dimension);
-      if (unit === undefined || description === undefined || price === null) continue;
-      rows.push({
-        service,
-        sku,
-        region,
-        usage_type: usageType,
-        unit,
-        description,
-        price_usd: price,
-        source_url: product.sourceUrl,
-        seen_date: seenDate,
-      });
+      const row = dimensionRow(fields, product, dimension, seenDate);
+      if (row !== null) rows.push(row);
     }
   }
   return rows;
