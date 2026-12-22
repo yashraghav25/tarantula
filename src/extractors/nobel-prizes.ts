@@ -22,8 +22,14 @@ const LaureateSchema = z.looseObject({
 
 const PageSchema = z.looseObject({ nobelPrizes: z.array(z.unknown()) });
 
+interface NameFields {
+  knownName?: { en: string } | undefined;
+  fullName?: { en: string } | undefined;
+  orgName?: { en: string } | undefined;
+}
+
 /** The laureate's name in English: an individual's known name, else an organisation's name. */
-export function laureateName(laureate: z.infer<typeof LaureateSchema>): string | null {
+export function laureateName(laureate: NameFields): string | null {
   return laureate.knownName?.en ?? laureate.orgName?.en ?? laureate.fullName?.en ?? null;
 }
 
