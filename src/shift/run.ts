@@ -217,7 +217,8 @@ class Shift {
   }
 
   private builderDeps(): BuilderDeps {
-    return { ...this.deps.builder, steps: this.deps.steps, log: this.deps.log, now: this.deps.now, stateDir: this.deps.stateDir };
+    const fixDeadline = Date.parse(this.deps.plan.endsAt) - NO_NEW_BUILD_MS;
+    return { get: this.deps.keeper.get, fixDeadline, ...this.deps.builder, steps: this.deps.steps, log: this.deps.log, now: this.deps.now, stateDir: this.deps.stateDir };
   }
 
   private async afterBuild(target: Target, kind: string, outcome: ShipOutcome): Promise<void> {

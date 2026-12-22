@@ -100,32 +100,84 @@ export async function openPr(github: GitHub, branch: string, title: string, body
   return pr;
 }
 
-export type ChecksVerdict = { kind: "passed" } | { kind: "failed"; reason: string } | { kind: "timed_out"; reason: string };
+export type ChecksVerdict = { kind: "passed" } | { kind: "failed"; reason: string; failed: string[] } | { kind: "timed_out"; reason: string };
 
-/** One look at the required checks: passed, failed, or still to come (null). */
+/** One look at the required checks: passed, failed (naming every required check that did not pass), or still to come (null). */
 export function judgeChecks(checks: readonly { name: string; bucket: string }[]): ChecksVerdict | null {
   const required = REQUIRED_CHECKS.map((name) => ({ name, bucket: checks.find((c) => c.name === name)?.bucket }));
-  const bad = required.find((c) => c.bucket === "fail" || c.bucket === "cancel");
-  if (bad !== undefined) return { kind: "failed", reason: `check "${bad.name}" did not pass (${bad.bucket})` };
+  const bad = required.filter((c) => c.bucket === "fail" || c.bucket === "cancel");
+  if (bad.length > 0) {
+    return { kind: "failed", reason: bad.map((c) => `check "${c.name}" did not pass (${c.bucket})`).join("; "), failed: bad.map((c) => c.name) };
+  }
   return required.every((c) => c.bucket === "pass") ? { kind: "passed" } : null;
 }
 
-/** Polls the PR's checks until both required checks pass, one fails, or the wait runs out. */
-export async function waitForChecks(github: GitHub, pr: number): Promise<ChecksVerdict> {
+const RollupSchema = z.object({
+  headRefOid: z.string(),
+  statusCheckRollup: z.array(
+    z.looseObject({
+      name: z.string().optional(),
+      context: z.string().optional(),
+      status: z.string().nullable().optional(),
+      conclusion: z.string().nullable().optional(),
+      state: z.string().nullable().optional(),
+    }),
+  ),
+});
+type RollupItem = z.infer<typeof RollupSchema>["statusCheckRollup"][number];
+
+/** The `gh pr checks` bucket of one item of a PR's status check rollup (a check run or a commit status). */
+export function rollupBucket(item: RollupItem): string {
+  if (item.state !== undefined && item.state !== null) {
+    const state = item.state.toUpperCase();
+    if (state === "SUCCESS") return "pass";
+    return state === "PENDING" || state === "EXPECTED" ? "pending" : "fail";
+  }
+  if ((item.status ?? "").toUpperCase() !== "COMPLETED") return "pending";
+  const conclusion = (item.conclusion ?? "").toUpperCase();
+  if (["SUCCESS", "NEUTRAL", "SKIPPED"].includes(conclusion)) return "pass";
+  return conclusion === "CANCELLED" ? "cancel" : "fail";
+}
+
+type Poll = { checks: { name: string; bucket: string }[] } | { waiting: string };
+
+/** The PR's checks, from `gh pr checks`. */
+async function prChecks(github: GitHub, pr: number): Promise<Poll> {
+  // gh exits 8 while checks are pending; the JSON is printed either way.
+  const result = await gh(github, ["pr", "checks", String(pr), "--json", "name,bucket"]);
+  const checks = parse(ChecksSchema, result.stdout);
+  return checks === null ? { waiting: `last poll failed: ${tail(result.stderr || result.stdout, 2)}` } : { checks };
+}
+
+/**
+ * The checks of the PR's head commit, only once that head is `sha`. Until GitHub shows the new head, the
+ * checks it reports belong to an older commit and never count.
+ */
+async function headChecks(github: GitHub, pr: number, sha: string): Promise<Poll> {
+  const result = await gh(github, ["pr", "view", String(pr), "--json", "headRefOid,statusCheckRollup"]);
+  const rollup = parse(RollupSchema, result.stdout);
+  if (rollup === null) return { waiting: `last poll failed: ${tail(result.stderr || result.stdout, 2)}` };
+  if (rollup.headRefOid !== sha) return { waiting: `the PR still shows commit ${rollup.headRefOid.slice(0, 7)}, not ${sha.slice(0, 7)}` };
+  return { checks: rollup.statusCheckRollup.map((item) => ({ name: item.name ?? item.context ?? "", bucket: rollupBucket(item) })) };
+}
+
+/**
+ * Polls the PR's checks until both required checks pass, one fails, or the wait runs out. With `headSha`,
+ * only checks that belong to that commit, the PR's new head, are judged.
+ */
+export async function waitForChecks(github: GitHub, pr: number, headSha?: string): Promise<ChecksVerdict> {
   const now = github.now ?? Date.now;
   const deadline = now() + github.checksTimeoutMs;
   let seen = "no checks reported yet";
   for (;;) {
-    // gh exits 8 while checks are pending; the JSON is printed either way.
-    const result = await gh(github, ["pr", "checks", String(pr), "--json", "name,bucket"]);
-    const checks = parse(ChecksSchema, result.stdout);
-    if (checks === null) {
-      // A poll that failed (GitHub unreachable, say) is not a failed check: look again next time.
-      seen = `last poll failed: ${tail(result.stderr || result.stdout, 2)}`;
+    const poll = headSha === undefined ? await prChecks(github, pr) : await headChecks(github, pr, headSha);
+    if ("waiting" in poll) {
+      // A poll that failed (GitHub unreachable, say), or that still shows the old commit, is not a failed check.
+      seen = poll.waiting;
     } else {
-      const verdict = judgeChecks(checks);
+      const verdict = judgeChecks(poll.checks);
       if (verdict !== null) return verdict;
-      seen = checks.map((c) => `${c.name}: ${c.bucket}`).join(", ") || seen;
+      seen = poll.checks.map((c) => `${c.name}: ${c.bucket}`).join(", ") || seen;
     }
     if (now() >= deadline) return { kind: "timed_out", reason: `checks not finished after ${Math.round(github.checksTimeoutMs / 60_000)} min (${seen})` };
     await sleep(github.pollMs);

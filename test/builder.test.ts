@@ -3,6 +3,9 @@ import { join } from "node:path";
 import { FileOmegaDurableTaskJournalStore } from "@future-agi/omega-core";
 import { describe, expect, it } from "vitest";
 import { buildExtractor, type BuilderDeps, type BuildRequest } from "../src/builder/builder.ts";
+import { gateUrl, issuesUrl } from "../src/builder/sonar.ts";
+import type { TirionBuilds } from "../src/builder/tirion-build.ts";
+import type { PoliteGet } from "../src/fetch/polite.ts";
 import { crewBranch } from "../src/builder/worktree.ts";
 import { execCommand } from "../src/crew/exec.ts";
 import { CrewModels } from "../src/crew/models.ts";
@@ -40,6 +43,34 @@ async function setup(files: Readonly<Record<string, string>> = GOOD) {
   const lines = (): RunLogLine[] => readFileSync(join(root, "runs", "2026-12-22.jsonl"), "utf8").trimEnd().split("\n").map((l) => JSON.parse(l) as RunLogLine);
   return { root, repo, gh, calls, prompts, deps, journal, lines };
 }
+
+const SONAR_FAIL = [{ name: "SonarCloud Code Analysis", bucket: "fail" }, { name: "tests", bucket: "pass" }];
+const FIXED = "export const extract = () => []; // fixed\n";
+
+/** A Tirion that writes GOOD on its first call and the fixed extractor on its second. */
+function twoTries() {
+  const first = fakeTirion(GOOD);
+  const second = fakeTirion({ ...GOOD, "src/extractors/demo.ts": FIXED });
+  const tirion: TirionBuilds = { run: (call) => (first.calls.length === 0 ? first.tirion : second.tirion).run(call), dispose: () => undefined };
+  return { tirion, calls: () => [...first.calls, ...second.calls], prompts: () => [...first.prompts, ...second.prompts] };
+}
+
+/** SonarQube Cloud's public API for PR 1: a failed duplication condition and one open issue. */
+const sonarWeb = () => {
+  const asked: string[] = [];
+  const bodies: Record<string, unknown> = {
+    [gateUrl(1)]: { projectStatus: { status: "ERROR", conditions: [{ status: "ERROR", metricKey: "new_duplicated_lines_density", comparator: "GT", errorThreshold: "3", actualValue: "12.5" }, { status: "OK", metricKey: "new_coverage" }] } },
+    [issuesUrl(1)]: { total: 1, issues: [{ component: "yashraghav25_tarantula:src/extractors/demo.ts", line: 3, message: "Remove this duplicated block.", rule: "common-ts:DuplicatedBlocks" }] },
+  };
+  const get: PoliteGet = async ({ url }) => {
+    asked.push(url);
+    const body = bodies[url];
+    return body === undefined ? { kind: "http_error", url, status: 404 } : { kind: "ok", url, status: 200, contentType: "application/json", body: JSON.stringify(body) };
+  };
+  return { get, asked };
+};
+
+const mainShows = async (repo: string, path: string) => (await execCommand({ command: "git", args: ["show", `refs/origin/main:${path}`], cwd: repo })).stdout;
 
 const mainHas = async (repo: string, path: string) => (await execCommand({ command: "git", args: ["cat-file", "-e", `main:${path}`], cwd: repo })).code === 0;
 
@@ -178,10 +209,140 @@ describe("Builder", () => {
     expect(gh.counts.merge).toBe(0);
   });
 
-  it("gives up on checks that never finish, and hands the PR to a person", async () => {
-    const { gh, deps } = await setup();
+  it("gives up on checks that never finish, and hands the PR to a person without a fix attempt", async () => {
+    const { gh, calls, deps } = await setup();
     gh.checks = [{ name: "SonarCloud Code Analysis", bucket: "pending" }];
-    expect(await buildExtractor({ ...deps, github: { ...deps.github, checksTimeoutMs: 50 } }, request)).toMatchObject({ status: "needs_human", reason: expect.stringMatching(/not finished/) });
+    expect(await buildExtractor({ ...deps, github: { ...deps.github, checksTimeoutMs: 50 } }, request)).toMatchObject({ status: "needs_human", reason: expect.stringMatching(/not finished/), fix_attempt: null });
+    expect(calls).toHaveLength(1);
+  });
+
+  it("fixes a red quality gate on the second try with SonarQube's evidence, and merges it", async () => {
+    const { repo, gh, deps, lines } = await setup();
+    const two = twoTries();
+    const sonar = sonarWeb();
+    gh.checksByHead = [SONAR_FAIL];
+
+    const outcome = await buildExtractor({ ...deps, tirion: two.tirion, get: sonar.get }, request);
+
+    expect(outcome).toMatchObject({ status: "merged", pr: 1, fix_attempt: "checks" });
+    expect(two.calls().map((c) => [c.promptFile.split(/[\\/]/).at(-1), c.continuing])).toEqual([["prompt.md", false], ["fix-prompt.md", false]]);
+    expect(two.calls()[1]?.sessionId).not.toBe(two.calls()[0]?.sessionId);
+    const fix = two.prompts()[1] ?? "";
+    expect(fix).toContain("## Your first attempt failed: fix it");
+    expect(fix).toContain('these required checks did not pass: "SonarCloud Code Analysis"');
+    expect(fix).toContain("- failed condition new_duplicated_lines_density: 12.5 (must be at most 3)");
+    expect(fix).toContain("- src/extractors/demo.ts:3: Remove this duplicated block. (common-ts:DuplicatedBlocks)");
+    expect(sonar.asked.sort()).toEqual([gateUrl(1), issuesUrl(1)].sort());
+    expect(gh.counts).toEqual({ create: 1, merge: 1 });
+    expect(gh.calls["git push"]).toBe(2);
+    expect(gh.prs[0]?.labels).not.toContain("needs-human");
+    expect(await mainShows(repo, "src/extractors/demo.ts")).toBe(FIXED);
+    expect(lines().map((l) => l.step)).toEqual(["worktree", "tirion", "test", "pr", "checks", "fix_evidence", "fix", "tirion", "test", "checks", "build"]);
+  });
+
+  it("uses the check's name as the evidence when SonarQube's results cannot be read", async () => {
+    const { gh, deps } = await setup();
+    const two = twoTries();
+    gh.checksByHead = [SONAR_FAIL];
+    const unreadable: PoliteGet = async ({ url }) => ({ kind: "network_error", url, message: "offline" });
+
+    expect(await buildExtractor({ ...deps, tirion: two.tirion, get: unreadable }, request)).toMatchObject({ status: "merged", fix_attempt: "checks" });
+    expect(two.prompts()[1]).toContain('these required checks did not pass: "SonarCloud Code Analysis"');
+    expect(two.prompts()[1]).toContain("SonarQube Cloud's results could not be read.");
+  });
+
+  it("leaves the PR for a person when the gate is red after the fix attempt too", async () => {
+    const { gh, deps } = await setup();
+    const two = twoTries();
+    gh.checksByHead = [SONAR_FAIL, SONAR_FAIL];
+
+    const outcome = await buildExtractor({ ...deps, tirion: two.tirion, get: sonarWeb().get }, request);
+
+    expect(outcome).toMatchObject({ status: "needs_human", reason: expect.stringMatching(/SonarCloud Code Analysis/), fix_attempt: "checks" });
+    expect(two.calls()).toHaveLength(2);
+    expect(gh.calls["git push"]).toBe(2);
+    expect(gh.prs[0]?.labels).toContain("needs-human");
+    expect(gh.counts.merge).toBe(0);
+  });
+
+  it("never judges the old commit's checks after the fix is pushed", async () => {
+    const { gh, deps } = await setup();
+    const two = twoTries();
+    gh.checksByHead = [SONAR_FAIL, [{ name: "SonarCloud Code Analysis", bucket: "pass" }, { name: "tests", bucket: "pass" }]];
+    gh.staleViews = 3;
+
+    expect(await buildExtractor({ ...deps, tirion: two.tirion }, request)).toMatchObject({ status: "merged", fix_attempt: "checks" });
+    // Three polls still showed the old, red commit; only the fourth, showing the new head, was judged.
+    expect(gh.headPolls).toBe(4);
+    expect(gh.counts.merge).toBe(1);
+  });
+
+  it("resumes after a kill between the second push and its checks, repeating no Tirion call, push or PR", async () => {
+    const { root, gh, deps } = await setup();
+    const two = twoTries();
+    gh.checksByHead = [SONAR_FAIL];
+    let hung = false;
+    const hanging = {
+      ...deps.github,
+      exec: async (req: Parameters<typeof gh.exec>[0]) => {
+        if (!hung && req.args.includes("headRefOid,statusCheckRollup")) {
+          hung = true;
+          return new Promise<never>(() => undefined);
+        }
+        return gh.exec(req);
+      },
+    };
+    void buildExtractor({ ...deps, tirion: two.tirion, github: hanging }, request);
+    for (const started = Date.now(); !hung; ) {
+      if (Date.now() - started > 30_000) throw new Error("the build never reached the second checks");
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    const pushes = gh.calls["git push"];
+
+    const resumed = { ...deps, tirion: two.tirion, steps: journaledSteps(new FileOmegaDurableTaskJournalStore(join(root, "state", "journal.jsonl")), "shift-1") };
+    const outcome = await buildExtractor(resumed, request);
+
+    expect(pushes).toBe(2);
+    expect(outcome).toMatchObject({ status: "merged", fix_attempt: "checks" });
+    expect(two.calls()).toHaveLength(2);
+    expect(gh.calls["git push"]).toBe(2);
+    expect(gh.counts).toEqual({ create: 1, merge: 1 });
+  });
+
+  it("starts no fix attempt in the last 40 minutes, or when Tirion itself failed", async () => {
+    const late = await setup();
+    late.gh.checksByHead = [SONAR_FAIL];
+    const outcome = await buildExtractor({ ...late.deps, fixDeadline: AT.getTime() }, request);
+    expect(outcome).toMatchObject({ status: "needs_human", reason: expect.stringMatching(/no fix attempt: the shift ends within 40 minutes/), fix_attempt: null });
+    expect(late.calls).toHaveLength(1);
+
+    const broken = await setup();
+    const { tirion, calls } = fakeTirion(GOOD, 1);
+    expect(await buildExtractor({ ...broken.deps, tirion }, request)).toMatchObject({ status: "failed", reason: expect.stringMatching(/Tirion exited 1/), fix_attempt: null });
+    expect(calls).toHaveLength(1);
+  });
+
+  it("fixes tests that failed in the worktree on the second try, then ships", async () => {
+    const { gh, deps } = await setup();
+    const two = twoTries();
+    const fixedOnly = { command: process.execPath, args: ["-e", "process.exit(require('fs').readFileSync('src/extractors/demo.ts','utf8').includes('fixed') ? 0 : 1)"] };
+
+    const outcome = await buildExtractor({ ...deps, tirion: two.tirion, testCommand: fixedOnly }, request);
+
+    expect(outcome).toMatchObject({ status: "merged", fix_attempt: "tests" });
+    expect(two.prompts()[1]).toContain("The tests failed in the worktree. The end of their output:");
+    expect(gh.calls["git push"]).toBe(1);
+  });
+
+  it("makes no fix attempt once the budget is spent", async () => {
+    const { gh, deps, root } = await setup();
+    const two = twoTries();
+    gh.checksByHead = [SONAR_FAIL];
+    // Room for exactly one call: the first build call reserves the whole budget.
+    const one = await CrewModels.open({ stateFile: join(root, "one.json"), budgetUsd: 0.255, perCallCapUsd: 0.25, ollamaModel: null, log: deps.log });
+    const outcome = await buildExtractor({ ...deps, tirion: two.tirion, models: one }, request);
+    expect(outcome).toMatchObject({ status: "needs_human", reason: expect.stringMatching(/no fix attempt: the shift's model budget is spent/) });
+    expect(two.calls()).toHaveLength(1);
   });
 
   it("does not merge a PR that touches files outside src/extractors/ and test/", async () => {

@@ -51,6 +51,12 @@ export interface FakeGh {
   prs: FakePr[];
   counts: { create: number; merge: number };
   checks: { name: string; bucket: string }[];
+  /** Checks of the n-th head commit a PR's branch has had (0: the first push); `checks` for any later one. */
+  checksByHead: { name: string; bucket: string }[][];
+  /** How many polls of the PR's head checks still show the previous head commit after a push, as GitHub may. */
+  staleViews: number;
+  /** How many times the PR's head checks were polled. */
+  headPolls: number;
   /** Calls made, keyed like "git push" or "pr create". */
   calls: Record<string, number>;
   /**
@@ -71,6 +77,9 @@ export function fakeGh(repo: string): FakeGh {
     prs: [],
     counts: { create: 0, merge: 0 },
     checks: [{ name: "SonarCloud Code Analysis", bucket: "pass" }, { name: "tests", bucket: "pass" }],
+    checksByHead: [],
+    staleViews: 0,
+    headPolls: 0,
     calls: {},
     drop: (key, times, when = "before") => {
       drops.set(key, { times, when });
@@ -78,6 +87,33 @@ export function fakeGh(repo: string): FakeGh {
   };
   const out = (stdout: string, code = 0) => ({ code, stdout, stderr: "" });
   const prOf = (n: string | undefined) => state.prs.find((p) => p.number === Number(n));
+  /** Every head commit each branch has had, in push order. */
+  const heads = new Map<string, string[]>();
+  const headsOf = async (branch: string): Promise<string[]> => {
+    const sha = (await git(repo, "rev-parse", `refs/origin/${branch}`)).stdout.trim();
+    const seen = heads.get(branch) ?? [];
+    if (!seen.includes(sha)) seen.push(sha);
+    heads.set(branch, seen);
+    return seen;
+  };
+  const checksOf = (index: number) => state.checksByHead[index] ?? state.checks;
+  const ROLLUP: Readonly<Record<string, { status: string; conclusion: string }>> = {
+    pass: { status: "COMPLETED", conclusion: "SUCCESS" },
+    fail: { status: "COMPLETED", conclusion: "FAILURE" },
+    cancel: { status: "COMPLETED", conclusion: "CANCELLED" },
+    pending: { status: "IN_PROGRESS", conclusion: "" },
+  };
+  const headView = async (pr: FakePr | undefined) => {
+    state.headPolls++;
+    const seen = await headsOf(pr?.head ?? "");
+    let index = seen.length - 1;
+    if (state.staleViews > 0 && index > 0) {
+      state.staleViews--;
+      index--;
+    }
+    const statusCheckRollup = checksOf(index).map((c) => ({ __typename: "CheckRun", name: c.name, ...ROLLUP[c.bucket] }));
+    return out(JSON.stringify({ headRefOid: seen[index], statusCheckRollup }));
+  };
   const handlers: Record<string, (args: readonly string[]) => Promise<{ code: number; stdout: string; stderr: string }>> = {
     "label create": async () => out(""),
     "pr list": async (args) => out(JSON.stringify(state.prs.filter((p) => p.head === args[args.indexOf("--head") + 1]).map(({ number, url, state: s }) => ({ number, url, state: s })))),
@@ -87,10 +123,15 @@ export function fakeGh(repo: string): FakeGh {
       state.prs.push({ number, url: `https://github.example/pr/${number}`, state: "OPEN", head: args[args.indexOf("--head") + 1] ?? "", labels: ["night-crew"], comments: [] });
       return out(`https://github.example/pr/${number}\n`);
     },
-    "pr checks": async () => out(JSON.stringify(state.checks), state.checks.every((c) => c.bucket === "pass") ? 0 : 8),
+    "pr checks": async (args) => {
+      const seen = await headsOf(prOf(args[2])?.head ?? "");
+      const checks = checksOf(seen.length - 1);
+      return out(JSON.stringify(checks), checks.every((c) => c.bucket === "pass") ? 0 : 8);
+    },
     "pr view": async (args) => {
       const pr = prOf(args[2]);
       if (args.includes("state")) return out(JSON.stringify({ state: pr?.state }));
+      if (args.includes("headRefOid,statusCheckRollup")) return headView(pr);
       const diff = await git(repo, "diff", "--name-only", `refs/origin/main...refs/origin/${pr?.head ?? ""}`);
       return out(JSON.stringify({ files: diff.stdout.trim().split("\n").filter(Boolean).map((path) => ({ path })) }));
     },

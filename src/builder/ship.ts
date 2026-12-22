@@ -48,36 +48,71 @@ export interface ShipRequest {
   skipWhenUnchanged?: string;
 }
 
+/** The checks' verdict as journaled: `failed` names the required checks that did not pass. */
+export type ChecksStep = { kind: string; reason: string; failed?: string[] };
+
+/** A pushed branch with its PR and the verdict of its required checks, not yet merged or handed on. */
+export type Review = { kind: "review"; sha: string; pr: number; checks: ChecksStep };
+
+const stepper = (deps: ShipDeps, req: ShipRequest) => <T extends JsonValue>(name: string, work: () => Promise<T>) => deps.steps(`${req.keyPrefix}:${name}`, work);
+const noter = (deps: ShipDeps, req: ShipRequest) => (name: string, outcome: string, detail: Record<string, string | number | boolean | null>) =>
+  deps.log({ agent: req.agent, step: name, target: req.target, outcome, detail: { branch: req.branch, ...detail }, cost_usd: 0 });
+const gitOf = (deps: ShipDeps) => ({ exec: deps.exec, repoDir: deps.repoDir, retryWaitMs: deps.github.retryWaitMs });
+
 export async function shipBranch(deps: ShipDeps, req: ShipRequest): Promise<ShipOutcome> {
-  const step = <T extends JsonValue>(name: string, work: () => Promise<T>) => deps.steps(`${req.keyPrefix}:${name}`, work);
-  const note = (name: string, outcome: string, detail: Record<string, string | number | boolean | null>) =>
-    deps.log({ agent: req.agent, step: name, target: req.target, outcome, detail: { branch: req.branch, ...detail }, cost_usd: 0 });
-  const git = { exec: deps.exec, repoDir: deps.repoDir, retryWaitMs: deps.github.retryWaitMs };
+  const review = await pushForReview(deps, req);
+  return review.kind === "done" ? review.outcome : settle(deps, req, review);
+}
+
+/**
+ * Commits the worktree, pushes the branch, finds or opens its PR and waits for the required checks. With
+ * `headOnly` (a push after a fix attempt), only checks that belong to the new head commit are judged.
+ */
+export async function pushForReview(
+  deps: ShipDeps,
+  req: ShipRequest,
+  options: { headOnly?: boolean; unchangedFrom?: string; pr?: number } = {},
+): Promise<Review | { kind: "done"; outcome: ShipOutcome }> {
+  const step = stepper(deps, req);
+  const note = noter(deps, req);
+  const git = gitOf(deps);
 
   const sha = await step<string | null>("commit", () => commitAll(git, req.worktree, req.message));
   if (sha === null && req.skipWhenUnchanged !== undefined) {
     await removeWorktree(git, req.worktree);
-    return { status: "skipped", reason: req.skipWhenUnchanged, branch: req.branch, pr: null };
+    return { kind: "done", outcome: { status: "skipped", reason: req.skipWhenUnchanged, branch: req.branch, pr: null } };
   }
-  if (sha === null) return { status: "failed", reason: "nothing changed in the worktree", branch: req.branch, pr: null };
+  if (sha === null || sha === options.unchangedFrom) return { kind: "done", outcome: { status: "failed", reason: "nothing changed in the worktree", branch: req.branch, pr: null } };
   await step<boolean>("push", async () => {
     await pushBranch(git, req.worktree, req.branch);
     return true;
   });
-  const pr = await step<number>("pr", async () => {
+  // A push after a fix attempt goes to the PR the branch already has.
+  const pr = options.pr ?? await step<number>("pr", async () => {
     const opened = await openPr(deps.github, req.branch, req.title, req.body);
     await note("pr", "opened", { pr: opened.number, url: opened.url });
     return opened.number;
   });
-  const checks = await step<{ kind: string; reason: string }>("checks", async () => {
-    const verdict = await waitForChecks(deps.github, pr);
+  const checks = await step<ChecksStep>("checks", async () => {
+    const verdict = await waitForChecks(deps.github, pr, options.headOnly === true ? sha : undefined);
     const reason = verdict.kind === "passed" ? "all required checks passed" : verdict.reason;
-    await note("checks", verdict.kind, { pr, reason });
-    return { kind: verdict.kind, reason };
+    await note("checks", verdict.kind, { pr, reason, sha, head_only: options.headOnly === true });
+    return verdict.kind === "failed" ? { kind: verdict.kind, reason, failed: verdict.failed } : { kind: verdict.kind, reason };
   });
+  return { kind: "review", sha, pr, checks };
+}
+
+/**
+ * Ends a review: squash-merges when the checks passed and the PR stays inside its folders, otherwise hands
+ * the PR to a person with the reason (`reason` replaces the checks' own when given).
+ */
+export async function settle(deps: ShipDeps, req: ShipRequest, review: Review, reasonOverride?: string): Promise<ShipOutcome> {
+  const step = stepper(deps, req);
+  const git = gitOf(deps);
+  const { pr, checks } = review;
   const outside = await step<string[]>("scope", async () => outsideScope(await prFiles(deps.github, pr), req.scope));
-  if (checks.kind !== "passed" || outside.length > 0) {
-    const reason = checks.kind === "passed" ? `it changes files outside ${req.scope.join(" and ")}: ${outside.join(", ")}` : checks.reason;
+  if (reasonOverride !== undefined || checks.kind !== "passed" || outside.length > 0) {
+    const reason = reasonOverride ?? (checks.kind === "passed" ? `it changes files outside ${req.scope.join(" and ")}: ${outside.join(", ")}` : checks.reason);
     await step<boolean>("needs-human", async () => {
       await handToHuman(deps.github, pr, reason);
       return true;
