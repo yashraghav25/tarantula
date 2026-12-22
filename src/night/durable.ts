@@ -277,7 +277,7 @@ async function startOrResume(ctx: NightContext, runner: AgentWorkflowRunner, wor
   const { saved, problem } = read;
   if (saved === null) {
     if (problem !== null) {
-      const detail = { night, problem, then: "the graph starts again; the tool journal replays every step that finished" };
+      const detail = { night, problem, next_step: "the graph starts again; the tool journal replays every step that finished" };
       await log({ agent: "night", step: "checkpoint", target: null, outcome: "unreadable", detail, cost_usd: 0 });
     }
     await log({ agent: "night", step: "start", target: null, outcome: "started", detail: { night }, cost_usd: 0 });
