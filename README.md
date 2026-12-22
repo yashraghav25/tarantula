@@ -77,7 +77,7 @@ In PowerShell, quote the separator: `npm run approve '--' azure-retail-prices --
 1. **Gatekeeper.** The night's pass (`runNight`), with its model calls under the shift's budget. Only targets whose last decision is `cleared` go on.
 2. **Builder.** For each cleared target without an extractor, the Keeper fetches a fixture, and Tirion writes `src/extractors/<id>.ts` and its test in a worktree of a `crew/<id>-<YYYYMMDD-HHmm>` branch, never on main. The Builder runs the tests there; if they pass, it pushes the branch and opens a PR labelled `night-crew`, after checking that the branch has no PR yet. It waits for the checks "SonarCloud Code Analysis" and `tests` (`.github/workflows/tests.yml`), and squash-merges only when both pass and the PR touches nothing outside `src/extractors/` and `test/`. Otherwise the PR stays open with the `needs-human` label and a comment saying why.
 3. **Keeper rounds.** Every 45 minutes until the end, for each cleared target with an extractor: fetch, extract, validate, save. Rows go to `<state>/data/<id>/<YYYY-MM-DD>.jsonl`: the whole set on a day's first good round, then only rows that changed. A round where nothing changed is logged `quiet`.
-4. **Data PR.** At the end, the day's files are committed to `data/` on `crew/data-<date>` through the same PR path, allowed to touch `data/` only.
+4. **Data PR.** At the end, the day's files are committed to `data/` on the shift's own branch `crew/data-<YYYYMMDD-HHmm>` (its start time) through the same PR path, allowed to touch `data/` only.
 
 What goes wrong, and what happens:
 

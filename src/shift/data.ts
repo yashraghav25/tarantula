@@ -1,7 +1,8 @@
 /**
  * At the end of a shift the crew commits the day's rows: every <state>/data/<target id>/<date>.jsonl from
- * the shift's dates goes to data/<target id>/<date>.jsonl on a branch `crew/data-<date>`, through the same
- * PR path as an extractor, allowed to touch data/ only.
+ * the shift's dates goes to data/<target id>/<date>.jsonl on a branch `crew/data-<shift id>`, through the
+ * same PR path as an extractor, allowed to touch data/ only. The branch is the shift's own, so a second
+ * shift on the same date never mistakes the first shift's PR for its own.
  */
 import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
@@ -27,7 +28,7 @@ export async function shiftDataFiles(stateDir: string, targets: readonly Target[
 }
 
 export async function publishData(deps: ShipDeps & { stateDir: string }, plan: ShiftPlan, targets: readonly Target[]): Promise<ShipOutcome> {
-  const branch = `crew/data-${plan.night}`;
+  const branch = `crew/data-${plan.id}`;
   const files = await deps.steps<string[]>(`data:${plan.id}:files`, () => shiftDataFiles(deps.stateDir, targets, plan.night));
   if (files.length === 0) return { status: "skipped", reason: "no rows were saved this shift", branch: null, pr: null };
   const worktree = await deps.steps<string>(`data:${plan.id}:worktree`, async () => {
@@ -48,5 +49,6 @@ export async function publishData(deps: ShipDeps & { stateDir: string }, plan: S
     title: `Price rows from the night shift ${plan.id}`,
     body: `Rows the Keeper saved during the shift ${plan.id}:\n\n${files.map((f) => `- \`${f}\``).join("\n")}\n`,
     scope: DATA_SCOPE,
+    skipWhenUnchanged: "main already has exactly these rows",
   });
 }

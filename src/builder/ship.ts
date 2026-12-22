@@ -41,6 +41,11 @@ export interface ShipRequest {
   body: string;
   /** Folders the PR may touch, e.g. ["src/extractors/", "test/"]. */
   scope: readonly string[];
+  /**
+   * When the worktree matches main: a skip with this reason (the worktree is removed). Without it, a
+   * worktree that changed nothing is a failure.
+   */
+  skipWhenUnchanged?: string;
 }
 
 export async function shipBranch(deps: ShipDeps, req: ShipRequest): Promise<ShipOutcome> {
@@ -50,6 +55,10 @@ export async function shipBranch(deps: ShipDeps, req: ShipRequest): Promise<Ship
   const git = { exec: deps.exec, repoDir: deps.repoDir, retryWaitMs: deps.github.retryWaitMs };
 
   const sha = await step<string | null>("commit", () => commitAll(git, req.worktree, req.message));
+  if (sha === null && req.skipWhenUnchanged !== undefined) {
+    await removeWorktree(git, req.worktree);
+    return { status: "skipped", reason: req.skipWhenUnchanged, branch: req.branch, pr: null };
+  }
   if (sha === null) return { status: "failed", reason: "nothing changed in the worktree", branch: req.branch, pr: null };
   await step<boolean>("push", async () => {
     await pushBranch(git, req.worktree, req.branch);
