@@ -217,6 +217,16 @@ export function morningReport(plan: ShiftPlan, all: readonly RunLogLine[], journ
   for (const b of allBuilds.filter((build) => build.status === "failed" || build.status === "budget_reached")) {
     broke.push(`- ${b.target}: the ${b.kind} extractor build ${b.status === "failed" ? "failed" : "stopped: budget spent"}: ${b.reason}`);
   }
+  const reopens = new Map<string, number>();
+  for (const l of lines.filter((line) => line.step === "checks" && line.outcome === "reopened")) {
+    const pr = `${l.target ?? "data"} (PR #${num(detailOf(l).pr) ?? "?"})`;
+    reopens.set(pr, (reopens.get(pr) ?? 0) + 1);
+  }
+  if (reopens.size > 0) {
+    const total = [...reopens.values()].reduce((a, b) => a + b, 0);
+    const each = [...reopens].map(([pr, n]) => `${pr} ${plural(n, "time")}`).join(", ");
+    broke.push(`- SonarQube Cloud's check did not appear, so the crew closed and reopened PRs ${plural(total, "time")}: ${each}.`);
+  }
   for (const l of keeperRounds.filter((line) => line.outcome === "fetch_failed")) broke.push(`- ${l.target}, round ${str(detailOf(l).round) ?? "?"}: the fetch failed (${str(detailOf(l).reason) ?? ""}); the next round tried again`);
   for (const r of recovered) {
     const lastSeen = r.lastHeartbeat === null ? "" : ` after it was last seen alive at ${dayAndClockLike(r.lastHeartbeat, r.at)}`;

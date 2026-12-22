@@ -430,6 +430,47 @@ describe("Builder", () => {
   });
 });
 
+describe("Builder when SonarQube's check does not appear", () => {
+  const REOPEN = { firstAfterMs: 50, pauseMs: 1, againAfterMs: 50 };
+  const BOTH_PASS = [{ name: "SonarCloud Code Analysis", bucket: "pass" }, { name: "tests", bucket: "pass" }];
+
+  it("closes and reopens the PR when the check is missing on the fix attempt's commit, and merges once it passes", async () => {
+    const { gh, deps, lines } = await setup();
+    const two = twoTries();
+    gh.checksByHead = [SONAR_FAIL, [{ name: "tests", bucket: "pass" }]];
+    gh.checksAfterReopens = [BOTH_PASS];
+
+    const outcome = await buildExtractor({ ...deps, tirion: two.tirion, github: { ...deps.github, reopenTiming: REOPEN } }, request);
+
+    expect(outcome).toMatchObject({ status: "merged", pr: 1, fix_attempt: "checks" });
+    expect([gh.calls["pr close"], gh.calls["pr reopen"]]).toEqual([1, 1]);
+    expect(lines().filter((l) => l.outcome === "reopened")).toEqual([
+      expect.objectContaining({ agent: "builder", step: "checks", detail: expect.objectContaining({ pr: 1, reason: expect.stringMatching(/had not appeared on the head commit/) }) }),
+    ]);
+  });
+
+  it("reopens a PR it closed before a kill before it waits again, and merges", async () => {
+    const { root, gh, deps, lines } = await setup();
+    gh.checks = [{ name: "tests", bucket: "pass" }];
+    gh.checksAfterReopens = [BOTH_PASS];
+    const killed = killedAt(gh.exec, "gh pr reopen", false);
+    void buildExtractor({ ...deps, github: { ...deps.github, exec: killed.exec, reopenTiming: REOPEN } }, request);
+    for (const started = Date.now(); !killed.hung(); ) {
+      if (Date.now() - started > 30_000) throw new Error("the build never reached gh pr reopen");
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+    expect(gh.prs[0]?.state).toBe("CLOSED");
+
+    const steps = journaledSteps(new FileOmegaDurableTaskJournalStore(join(root, "state", "journal.jsonl")), "shift-1");
+    const outcome = await buildExtractor({ ...deps, steps, github: { ...deps.github, reopenTiming: REOPEN } }, request);
+
+    expect(outcome).toMatchObject({ status: "merged", pr: 1 });
+    expect([gh.calls["pr close"], gh.calls["pr reopen"]]).toEqual([1, 1]);
+    expect(gh.counts.merge).toBe(1);
+    expect(lines().filter((l) => l.outcome === "reopened").map((l) => (l.detail as { reason: string }).reason)).toEqual([expect.stringMatching(/stopped after closing PR #1/)]);
+  });
+});
+
 describe("Builder after Tirion ends a run incomplete", () => {
   it("goes on to its own tests when both files are written, and logs the Tirion step as incomplete", async () => {
     const { gh, deps, lines } = await setup();

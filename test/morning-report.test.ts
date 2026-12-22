@@ -77,6 +77,7 @@ describe("morning report", () => {
     expect(sectionOf(report, "What broke and how it ended")).toEqual([
       "- beta, round 20261222-2300-r001: invalid_rows: 1+ rows failed validation; the repair ended failed: the tests failed again after the fix attempt: 1 failed",
       "- beta: the repair extractor build failed: the tests failed again after the fix attempt: 1 failed",
+      "- SonarQube Cloud's check did not appear, so the crew closed and reopened PRs 2 times: gamma (PR #5) 2 times.",
       "- The shift was killed after it was last seen alive at 2026-12-22 23:40 and resumed at 2026-12-23 00:11: 2 finished steps replayed from the journal, not repeated. The step in flight at the kill ran again: build:gamma:new:fix:tirion.",
     ]);
     expect(sectionOf(report, "Quiet time")).toEqual([

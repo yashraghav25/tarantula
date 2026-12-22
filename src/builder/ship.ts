@@ -4,12 +4,15 @@
  * squash-merge only when they pass and the PR touches nothing outside its allowed folders. Otherwise the PR
  * stays open with the needs-human label and the reason. Every side effect is a journaled step.
  */
+import { existsSync } from "node:fs";
+import { rm } from "node:fs/promises";
+import { join } from "node:path";
 import type { JsonValue } from "@future-agi/omega-core";
 import type { Exec } from "../crew/exec.ts";
 import type { RunLog } from "../runlog.ts";
 import type { StepRunner } from "../shift/steps.ts";
-import { handToHuman, mergePr, openPr, outsideScope, prFiles, waitForChecks, type GitHub } from "./github.ts";
-import { commitAll, deleteLocalBranch, deleteRemoteBranch, fastForwardMain, pushBranch, removeWorktree, type BranchDeletion, type WorktreeRemoval } from "./worktree.ts";
+import { handToHuman, mergePr, openPr, outsideScope, prFiles, waitForChecks, type ChecksWaitOptions, type ClosedMark, type GitHub } from "./github.ts";
+import { commitAll, deleteLocalBranch, deleteRemoteBranch, fastForwardMain, pushBranch, removeWorktree, writeFiles, type BranchDeletion, type WorktreeRemoval } from "./worktree.ts";
 
 export type ShipStatus = "merged" | "needs_human" | "failed" | "budget_reached" | "skipped";
 
@@ -58,6 +61,17 @@ const stepper = (deps: ShipDeps, req: ShipRequest) => <T extends JsonValue>(name
 const noter = (deps: ShipDeps, req: ShipRequest) => (name: string, outcome: string, detail: Record<string, string | number | boolean | null>) =>
   deps.log({ agent: req.agent, step: name, target: req.target, outcome, detail: { branch: req.branch, ...detail }, cost_usd: 0 });
 const gitOf = (deps: ShipDeps) => ({ exec: deps.exec, repoDir: deps.repoDir, retryWaitMs: deps.github.retryWaitMs });
+
+/** `.crew/closed-pr-<n>` in the worktree, while the crew has closed PR n to restart SonarQube's analysis and not reopened it. */
+function closedMark(worktree: string, pr: number): ClosedMark {
+  const name = `.crew/closed-pr-${pr}`;
+  const path = join(worktree, name);
+  return {
+    isSet: async () => existsSync(path),
+    set: () => writeFiles(worktree, { [name]: "closed to restart SonarQube Cloud's analysis\n" }),
+    clear: () => rm(path, { force: true }),
+  };
+}
 
 /** Removes the branch's worktree; a worktree left in place is logged with the reason, never thrown. */
 async function cleanUp(deps: ShipDeps, req: ShipRequest): Promise<void> {
@@ -128,7 +142,13 @@ export async function pushForReview(
     return opened.number;
   });
   const checks = await step<ChecksStep>("checks", async () => {
-    const verdict = await waitForChecks(deps.github, pr, options.headOnly === true ? sha : undefined);
+    const wait: ChecksWaitOptions = {
+      closedMark: closedMark(req.worktree, pr),
+      onReopened: async (reason) => {
+        await note("checks", "reopened", { pr, reason });
+      },
+    };
+    const verdict = await waitForChecks(deps.github, pr, options.headOnly === true ? { ...wait, headSha: sha } : wait);
     const reason = verdict.kind === "passed" ? "all required checks passed" : verdict.reason;
     await note("checks", verdict.kind, { pr, reason, sha, head_only: options.headOnly === true });
     return verdict.kind === "failed" ? { kind: verdict.kind, reason, failed: verdict.failed } : { kind: verdict.kind, reason };

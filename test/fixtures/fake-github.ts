@@ -51,7 +51,7 @@ async function originGit(repo: string, request: ExecRequest) {
   return null;
 }
 
-type FakePr = { number: number; url: string; state: string; head: string; labels: string[]; comments: string[] };
+type FakePr = { number: number; url: string; state: string; head: string; labels: string[]; comments: string[]; reopens?: number };
 
 export interface FakeGh {
   exec: Exec;
@@ -60,6 +60,8 @@ export interface FakeGh {
   checks: { name: string; bucket: string }[];
   /** Checks of the n-th head commit a PR's branch has had (0: the first push); `checks` for any later one. */
   checksByHead: { name: string; bucket: string }[][];
+  /** Checks of a PR's newest head once the PR has been reopened n times (index n - 1, the last one for more). */
+  checksAfterReopens: { name: string; bucket: string }[][];
   /** How many polls of the PR's head checks still show the previous head commit after a push, as GitHub may. */
   staleViews: number;
   /** How many times the PR's head checks were polled. */
@@ -85,6 +87,7 @@ export function fakeGh(repo: string): FakeGh {
     counts: { create: 0, merge: 0 },
     checks: [{ name: "SonarCloud Code Analysis", bucket: "pass" }, { name: "tests", bucket: "pass" }],
     checksByHead: [],
+    checksAfterReopens: [],
     staleViews: 0,
     headPolls: 0,
     calls: {},
@@ -103,7 +106,11 @@ export function fakeGh(repo: string): FakeGh {
     heads.set(branch, seen);
     return seen;
   };
-  const checksOf = (index: number) => state.checksByHead[index] ?? state.checks;
+  const checksOf = (index: number, pr?: FakePr, newest = index) => {
+    const reopens = pr?.reopens ?? 0;
+    const afterReopen = reopens > 0 && index === newest ? state.checksAfterReopens[Math.min(reopens, state.checksAfterReopens.length) - 1] : undefined;
+    return afterReopen ?? state.checksByHead[index] ?? state.checks;
+  };
   const ROLLUP: Readonly<Record<string, { status: string; conclusion: string }>> = {
     pass: { status: "COMPLETED", conclusion: "SUCCESS" },
     fail: { status: "COMPLETED", conclusion: "FAILURE" },
@@ -118,7 +125,7 @@ export function fakeGh(repo: string): FakeGh {
       state.staleViews--;
       index--;
     }
-    const statusCheckRollup = checksOf(index).map((c) => ({ __typename: "CheckRun", name: c.name, ...ROLLUP[c.bucket] }));
+    const statusCheckRollup = checksOf(index, pr, seen.length - 1).map((c) => ({ __typename: "CheckRun", name: c.name, ...ROLLUP[c.bucket] }));
     return out(JSON.stringify({ headRefOid: seen[index], statusCheckRollup }));
   };
   const handlers: Record<string, (args: readonly string[]) => Promise<{ code: number; stdout: string; stderr: string }>> = {
@@ -131,8 +138,9 @@ export function fakeGh(repo: string): FakeGh {
       return out(`https://github.example/pr/${number}\n`);
     },
     "pr checks": async (args) => {
-      const seen = await headsOf(prOf(args[2])?.head ?? "");
-      const checks = checksOf(seen.length - 1);
+      const pr = prOf(args[2]);
+      const seen = await headsOf(pr?.head ?? "");
+      const checks = checksOf(seen.length - 1, pr);
       return out(JSON.stringify(checks), checks.every((c) => c.bucket === "pass") ? 0 : 8);
     },
     "pr view": async (args) => {
@@ -147,6 +155,19 @@ export function fakeGh(repo: string): FakeGh {
       const pr = prOf(args[2]);
       await git(repo, "update-ref", "refs/origin/main", `refs/origin/${pr?.head ?? ""}`);
       if (pr !== undefined) pr.state = "MERGED";
+      return out("");
+    },
+    "pr close": async (args) => {
+      const pr = prOf(args[2]);
+      if (pr?.state === "OPEN") pr.state = "CLOSED";
+      return out("");
+    },
+    "pr reopen": async (args) => {
+      const pr = prOf(args[2]);
+      if (pr?.state === "CLOSED") {
+        pr.state = "OPEN";
+        pr.reopens = (pr.reopens ?? 0) + 1;
+      }
       return out("");
     },
     "pr edit": async (args) => {
