@@ -1,0 +1,3372 @@
+{
+  "meta": {
+    "disclaimer": "Do not rely on openFDA to make decisions regarding medical care. While we make every effort to ensure that data is accurate, you should assume all results are unvalidated. We may limit or otherwise restrict your access to the API in line with our Terms of Service.",
+    "terms": "https://open.fda.gov/terms/",
+    "license": "https://open.fda.gov/license/",
+    "last_updated": "2026-12-21",
+    "results": {
+      "skip": 0,
+      "limit": 50,
+      "total": 1611
+    }
+  },
+  "results": [
+    {
+      "update_type": "Revised",
+      "initial_posting_date": "01/11/2024",
+      "package_ndc": "42858-167-01",
+      "generic_name": "Lisdexamfetamine Dimesylate Capsule",
+      "contact_info": "888-827-0616",
+      "availability": "Limited Availability",
+      "related_info": "Estimated recovery: TBD",
+      "openfda": {
+        "application_number": [
+          "ANDA215330"
+        ],
+        "brand_name": [
+          "LISDEXAMFETAMINE DIMESYLATE"
+        ],
+        "generic_name": [
+          "LISDEXAMFETAMINE DIMESYLATE"
+        ],
+        "manufacturer_name": [
+          "Rhodes Pharmaceuticals LLC"
+        ],
+        "product_ndc": [
+          "42858-167",
+          "42858-161",
+          "42858-162",
+          "42858-163",
+          "42858-164",
+          "42858-165",
+          "42858-166"
+        ],
+        "product_type": [
+          "HUMAN PRESCRIPTION DRUG"
+        ],
+        "route": [
+          "ORAL"
+        ],
+        "substance_name": [
+          "LISDEXAMFETAMINE DIMESYLATE"
+        ],
+        "rxcui": [
+          "854830",
+          "854834",
+          "854838",
+          "854842",
+          "854846",
+          "854850",
+          "1593856"
+        ],
+        "spl_id": [
+          "0002e227-1109-4ecc-a8c5-4b4f11fac3cc"
+        ],
+        "spl_set_id": [
+          "d918b40d-a461-41bc-b6c0-83dc76c28e32"
+        ],
+        "package_ndc": [
+          "42858-161-01",
+          "42858-162-01",
+          "42858-163-01",
+          "42858-164-01",
+          "42858-165-01",
+          "42858-166-01",
+          "42858-167-01"
+        ],
+        "unii": [
+          "SJT761GEGS"
+        ]
+      },
+      "update_date": "06/24/2026",
+      "therapeutic_category": [
+        "Psychiatry"
+      ],
+      "dosage_form": "Capsule",
+      "presentation": "Lisdexamfetamine Dimesylate, Capsule, 70 mg (NDC 42858-167-01)",
+      "company_name": "Rhodes Pharmaceuticals L.P.",
+      "shortage_reason": "Shortage of an active ingredient",
+      "status": "Current"
+    },
+    {
+      "update_type": "Reverified",
+      "initial_posting_date": "04/10/2020",
+      "package_ndc": "0409-1596-10",
+      "generic_name": "Dexmedetomidine Hydrochloride Injection",
+      "contact_info": "844-646-4398",
+      "availability": "Available",
+      "openfda": {
+        "application_number": [
+          "NDA021038"
+        ],
+        "brand_name": [
+          "PRECEDEX"
+        ],
+        "generic_name": [
+          "DEXMEDETOMIDINE HYDROCHLORIDE"
+        ],
+        "manufacturer_name": [
+          "Hospira, Inc."
+        ],
+        "product_ndc": [
+          "0409-1596",
+          "0409-1660",
+          "0409-1638",
+          "0409-1434",
+          "0409-7838",
+          "0409-7853",
+          "0409-7875"
+        ],
+        "product_type": [
+          "HUMAN PRESCRIPTION DRUG"
+        ],
+        "route": [
+          "INTRAVENOUS"
+        ],
+        "substance_name": [
+          "DEXMEDETOMIDINE HYDROCHLORIDE"
+        ],
+        "rxcui": [
+          "284397",
+          "309710",
+          "1718900",
+          "1718902",
+          "1718906",
+          "1718907",
+          "1718909",
+          "1718910",
+          "2396891",
+          "2396892"
+        ],
+        "spl_id": [
+          "3c5274fd-6597-4b88-babc-92e4e16c6329"
+        ],
+        "spl_set_id": [
+          "548a88c0-afda-427e-75ac-5af0cfa2224c"
+        ],
+        "package_ndc": [
+          "0409-1660-55",
+          "0409-1660-50",
+          "0409-1660-35",
+          "0409-1660-10",
+          "0409-1660-22",
+          "0409-1660-20",
+          "0409-1638-32",
+          "0409-1638-02",
+          "0409-1434-01",
+          "0409-1596-01",
+          "0409-1596-10",
+          "0409-7838-01",
+          "0409-7838-24",
+          "0409-7853-01",
+          "0409-7853-24",
+          "0409-7875-01",
+          "0409-7875-12"
+        ],
+        "unii": [
+          "1018WH7F9I"
+        ]
+      },
+      "update_date": "12/07/2026",
+      "therapeutic_category": [
+        "Anesthesia"
+      ],
+      "dosage_form": "Injection",
+      "presentation": "Precedex, Injection, 400 mcg/100 mL (4 mcg/mL) (NDC 0409-1596-10)",
+      "company_name": "Pfizer Inc.",
+      "status": "Current"
+    },
+    {
+      "update_type": "Revised",
+      "initial_posting_date": "10/25/2022",
+      "change_date": "08/27/2026",
+      "package_ndc": "64980-642-03",
+      "generic_name": "Albuterol Sulfate Solution",
+      "contact_info": "201-961-9000",
+      "resolved_note": "Available",
+      "openfda": {
+        "application_number": [
+          "ANDA075664"
+        ],
+        "brand_name": [
+          "ALBUTEROL SULFATE"
+        ],
+        "generic_name": [
+          "ALBUTEROL SULFATE"
+        ],
+        "manufacturer_name": [
+          "Rising Pharma Holdings, Inc."
+        ],
+        "product_ndc": [
+          "64980-642"
+        ],
+        "product_type": [
+          "HUMAN PRESCRIPTION DRUG"
+        ],
+        "route": [
+          "RESPIRATORY (INHALATION)"
+        ],
+        "substance_name": [
+          "ALBUTEROL SULFATE"
+        ],
+        "rxcui": [
+          "245314"
+        ],
+        "spl_id": [
+          "56c00cc1-5ed0-8ff5-e063-6394a90a132b"
+        ],
+        "spl_set_id": [
+          "3236f82c-14e9-dfd4-e063-6294a90ac43d"
+        ],
+        "package_ndc": [
+          "64980-642-03"
+        ],
+        "unii": [
+          "021SEF3731"
+        ]
+      },
+      "update_date": "08/27/2026",
+      "therapeutic_category": [
+        "Pediatric",
+        "Pulmonary/Allergy"
+      ],
+      "dosage_form": "Solution",
+      "presentation": "Albuterol Sulfate, Solution, 2.5 mg/.5 mL (NDC 64980-642-03)",
+      "company_name": "Rising Pharma Holdings, Inc.",
+      "status": "Resolved"
+    },
+    {
+      "update_type": "Revised",
+      "initial_posting_date": "10/05/2022",
+      "package_ndc": "72485-509-10",
+      "generic_name": "Etomidate Injection",
+      "contact_info": "908-803-2586",
+      "availability": "Available",
+      "related_info": "Check wholesalers for inventory; Marketed by Armas Pharmaceuticals, Inc. 908-803-2586",
+      "openfda": {
+        "application_number": [
+          "ANDA215028"
+        ],
+        "brand_name": [
+          "ETOMIDATE"
+        ],
+        "generic_name": [
+          "ETOMIDATE"
+        ],
+        "manufacturer_name": [
+          "Armas Pharmaceuticals Inc."
+        ],
+        "product_ndc": [
+          "72485-509",
+          "72485-508"
+        ],
+        "product_type": [
+          "HUMAN PRESCRIPTION DRUG"
+        ],
+        "route": [
+          "INTRAVENOUS"
+        ],
+        "substance_name": [
+          "ETOMIDATE"
+        ],
+        "rxcui": [
+          "1654006",
+          "1654008"
+        ],
+        "spl_id": [
+          "7444860b-36c1-459d-94ba-d7301d9dc2ca"
+        ],
+        "spl_set_id": [
+          "75467058-da52-48fa-8d4e-e1025ec7d461"
+        ],
+        "package_ndc": [
+          "72485-508-01",
+          "72485-508-10",
+          "72485-509-01",
+          "72485-509-10"
+        ],
+        "nui": [
+          "N0000175975",
+          "N0000175681"
+        ],
+        "pharm_class_pe": [
+          "General Anesthesia [PE]"
+        ],
+        "pharm_class_epc": [
+          "General Anesthetic [EPC]"
+        ],
+        "unii": [
+          "Z22628B598"
+        ]
+      },
+      "update_date": "06/16/2026",
+      "therapeutic_category": [
+        "Anesthesia"
+      ],
+      "dosage_form": "Injection",
+      "presentation": "Etomidate, Injection, 2 mg/mL (NDC 72485-509-10)",
+      "company_name": "Caplin Steriles, Ltd.",
+      "status": "Current"
+    },
+    {
+      "update_type": "Reverified",
+      "initial_posting_date": "02/15/2023",
+      "package_ndc": "67457-228-05",
+      "generic_name": "Rocuronium Bromide Injection",
+      "contact_info": "800-796-9526",
+      "availability": "Available",
+      "openfda": {
+        "application_number": [
+          "ANDA079199"
+        ],
+        "brand_name": [
+          "ROCURONIUM BROMIDE"
+        ],
+        "generic_name": [
+          "ROCURONIUM BROMIDE"
+        ],
+        "manufacturer_name": [
+          "Mylan Institutional LLC"
+        ],
+        "product_ndc": [
+          "67457-228"
+        ],
+        "product_type": [
+          "HUMAN PRESCRIPTION DRUG"
+        ],
+        "route": [
+          "INTRAVENOUS"
+        ],
+        "substance_name": [
+          "ROCURONIUM BROMIDE"
+        ],
+        "rxcui": [
+          "1234995"
+        ],
+        "spl_id": [
+          "b65fbcab-781e-4706-a60b-a8eb4aeae0c1"
+        ],
+        "spl_set_id": [
+          "f58803b0-f173-4997-b2f8-0f415b94dacf"
+        ],
+        "package_ndc": [
+          "67457-228-00",
+          "67457-228-05",
+          "67457-228-99",
+          "67457-228-10"
+        ],
+        "unii": [
+          "I65MW4OFHZ"
+        ]
+      },
+      "update_date": "12/17/2026",
+      "therapeutic_category": [
+        "Anesthesia"
+      ],
+      "dosage_form": "Injection",
+      "presentation": "Rocuronium Bromide, Injection, 10 mg/1 mL (NDC 67457-228-05)",
+      "company_name": "Mylan Institutional, a Viatris Company",
+      "status": "Current"
+    },
+    {
+      "update_type": "Reverified",
+      "initial_posting_date": "02/08/2019",
+      "package_ndc": "55150-304-25",
+      "generic_name": "Dexamethasone Sodium Phosphate Injection",
+      "contact_info": "888-238-7880",
+      "availability": "Unavailable",
+      "related_info": "On backorder. Recovery: TBD. Check wholesalers for inventory",
+      "openfda": {
+        "application_number": [
+          "ANDA210966"
+        ],
+        "brand_name": [
+          "DEXAMETHASONE SODIUM PHOSPHATE"
+        ],
+        "generic_name": [
+          "DEXAMETHASONE SODIUM PHOSPHATE"
+        ],
+        "manufacturer_name": [
+          "Eugia US LLC"
+        ],
+        "product_ndc": [
+          "55150-304"
+        ],
+        "product_type": [
+          "HUMAN PRESCRIPTION DRUG"
+        ],
+        "route": [
+          "INTRAMUSCULAR",
+          "INTRAVENOUS"
+        ],
+        "substance_name": [
+          "DEXAMETHASONE SODIUM PHOSPHATE"
+        ],
+        "rxcui": [
+          "1812079"
+        ],
+        "spl_id": [
+          "5d97a8a3-fd79-4fd1-8a0f-c8cf95d40964"
+        ],
+        "spl_set_id": [
+          "29947f67-7868-40af-8ad2-a61f7149b44c"
+        ],
+        "package_ndc": [
+          "55150-304-01",
+          "55150-304-25"
+        ],
+        "unii": [
+          "AI9376Y64P"
+        ]
+      },
+      "update_date": "12/16/2026",
+      "therapeutic_category": [
+        "Dermatology",
+        "Endocrinology/Metabolism",
+        "Gastroenterology",
+        "Hematology",
+        "Neurology",
+        "Oncology",
+        "Ophthalmology",
+        "Other",
+        "Pulmonary/Allergy",
+        "Rheumatology"
+      ],
+      "dosage_form": "Injection",
+      "presentation": "Dexamethasone Sodium Phosphate, Injection, 10 mg/1 mL (NDC 55150-304-25)",
+      "company_name": "Eugia US LLC",
+      "shortage_reason": "Demand increase for the drug",
+      "status": "Current"
+    },
+    {
+      "update_type": "Reverified",
+      "initial_posting_date": "10/12/2022",
+      "package_ndc": "0555-0971-02",
+      "generic_name": "Amphetamine Aspartate Monohydrate, Amphetamine Sulfate, Dextroamphetamine Saccharate, Dextroamphetamine Sulfate Tablet",
+      "contact_info": "800-545-8800",
+      "availability": "Available",
+      "openfda": {
+        "application_number": [
+          "ANDA040422"
+        ],
+        "brand_name": [
+          "DEXTROAMPHETAMINE SACCHARATE, AMPHETAMINE ASPARTATE, DEXTROAMPHETAMINE SULFATE AND AMPHETAMINE SULFATE"
+        ],
+        "generic_name": [
+          "DEXTROAMPHETAMINE SACCHARATE, AMPHETAMINE ASPARTATE, DEXTROAMPHETAMINE SULFATE AND AMPHETAMINE SULFATE"
+        ],
+        "manufacturer_name": [
+          "Teva Pharmaceuticals USA, Inc."
+        ],
+        "product_ndc": [
+          "0555-0971",
+          "0555-0775",
+          "0555-0972",
+          "0555-0776",
+          "0555-0777",
+          "0555-0973",
+          "0555-0974"
+        ],
+        "product_type": [
+          "HUMAN PRESCRIPTION DRUG"
+        ],
+        "route": [
+          "ORAL"
+        ],
+        "substance_name": [
+          "DEXTROAMPHETAMINE SACCHARATE",
+          "AMPHETAMINE ASPARTATE MONOHYDRATE",
+          "DEXTROAMPHETAMINE SULFATE",
+          "AMPHETAMINE SULFATE"
+        ],
+        "rxcui": [
+          "541363",
+          "541878",
+          "541892",
+          "577957",
+          "577961",
+          "687043",
+          "1009145"
+        ],
+        "spl_id": [
+          "88468f3d-7d03-4cee-aabf-3abc8c9b5e38"
+        ],
+        "spl_set_id": [
+          "cffbbb15-d776-41ae-a8a6-687f2c07bfa4"
+        ],
+        "package_ndc": [
+          "0555-0971-02",
+          "0555-0775-02",
+          "0555-0972-02",
+          "0555-0776-02",
+          "0555-0777-02",
+          "0555-0973-02",
+          "0555-0974-02"
+        ],
+        "unii": [
+          "G83415V073",
+          "6DPV8NK46S",
+          "O1ZPV620O4",
+          "JJ768O327N"
+        ]
+      },
+      "update_date": "12/15/2026",
+      "therapeutic_category": [
+        "Psychiatry"
+      ],
+      "dosage_form": "Tablet",
+      "presentation": "Amphetamine Aspartate Monohydrate, Amphetamine Sulfate, Dextroamphetamine Saccharate, Dextroamphetamine Sulfate, Tablet, 1.25 mg; 1.25 mg; 1.25 mg; 1.25 mg (NDC 0555-0971-02)",
+      "company_name": "Teva Pharmaceuticals USA, Inc.",
+      "status": "Current"
+    },
+    {
+      "discontinued_date": "04/28/2026",
+      "update_type": "New",
+      "initial_posting_date": "04/28/2026",
+      "package_ndc": "70370-5025-1",
+      "generic_name": "Crinecerfont Capsule",
+      "contact_info": "858-617-7600",
+      "related_info": "Neurocrine is discontinuing only the 25 mg soft gel capsule dose strength (NDC 70370-5025-01). The 50mg and 100mg soft gel capsule dose strength (NDC 70370-5050-1 and 70370-5100-1), and 50 mg/mL oral solution will continue to be marketed (NDC 70370-5250-1).",
+      "update_date": "04/28/2026",
+      "therapeutic_category": [
+        "Endocrinology/Metabolism"
+      ],
+      "dosage_form": "Capsule",
+      "presentation": "Crenessity, Capsule, 25 mg (NDC 70370-5025-1)",
+      "company_name": "Neurocrine Biosciences, Inc.",
+      "status": "To Be Discontinued"
+    },
+    {
+      "discontinued_date": "06/15/2026",
+      "update_type": "New",
+      "initial_posting_date": "06/15/2026",
+      "package_ndc": "0069-0227-03",
+      "generic_name": "Lorlatinib Tablet",
+      "contact_info": "800-533-4535",
+      "related_info": "Supply expected to exhaust 6/30/2026; NDC 0069-0227-01 25 mg; 30 tablets bottle with a child-resistant closure will continue to be manufactured; Discontinuation of the manufacture of this presentation",
+      "openfda": {
+        "application_number": [
+          "NDA210868"
+        ],
+        "brand_name": [
+          "LORBRENA"
+        ],
+        "generic_name": [
+          "LORLATINIB"
+        ],
+        "manufacturer_name": [
+          "Pfizer Laboratories Div Pfizer Inc"
+        ],
+        "product_ndc": [
+          "0069-0227",
+          "0069-0231"
+        ],
+        "product_type": [
+          "HUMAN PRESCRIPTION DRUG"
+        ],
+        "route": [
+          "ORAL"
+        ],
+        "substance_name": [
+          "LORLATINIB"
+        ],
+        "rxcui": [
+          "2103169",
+          "2103175",
+          "2103177",
+          "2103179"
+        ],
+        "spl_id": [
+          "46cb56ce-da15-49af-b72b-f9e377cae4a6"
+        ],
+        "spl_set_id": [
+          "2b34d62d-e02a-4af3-bc0d-1571dd4ee76d"
+        ],
+        "package_ndc": [
+          "0069-0227-01",
+          "0069-0227-03",
+          "0069-0231-01"
+        ],
+        "nui": [
+          "N0000175605",
+          "N0000175082",
+          "N0000190118",
+          "N0000191264",
+          "N0000187064",
+          "N0000191265",
+          "N0000190111",
+          "N0000191423",
+          "N0000190113"
+        ],
+        "pharm_class_epc": [
+          "Kinase Inhibitor [EPC]"
+        ],
+        "pharm_class_moa": [
+          "Kinase Inhibitors [MoA]",
+          "Cytochrome P450 3A Inducers [MoA]",
+          "P-Glycoprotein Inducers [MoA]",
+          "Cytochrome P450 2B6 Inducers [MoA]",
+          "Organic Cation Transporter 1 Inhibitors [MoA]",
+          "Organic Anion Transporter 3 Inhibitors [MoA]",
+          "Multidrug and Toxin Extrusion Transporter 1 Inhibitors [MoA]",
+          "Breast Cancer Resistance Protein Inhibitors [MoA]"
+        ],
+        "unii": [
+          "OSP71S83EU"
+        ]
+      },
+      "update_date": "06/15/2026",
+      "therapeutic_category": [
+        "Oncology"
+      ],
+      "dosage_form": "Tablet",
+      "presentation": "Lorbrena, Tablet, 25 mg; 120 tablets bottle with a child-resistant closure (NDC 0069-0227-03)",
+      "company_name": "Pfizer Inc.",
+      "status": "To Be Discontinued"
+    },
+    {
+      "update_type": "Reverified",
+      "initial_posting_date": "11/06/2017",
+      "package_ndc": "0338-1007-02",
+      "generic_name": "Dopamine Hydrochloride Injection",
+      "contact_info": "888-229-0001",
+      "availability": "Available",
+      "openfda": {
+        "application_number": [
+          "NDA019615"
+        ],
+        "brand_name": [
+          "DOPAMINE HYDROCHLORIDE AND DEXTROSE"
+        ],
+        "generic_name": [
+          "DOPAMINE HYDROCHLORIDE"
+        ],
+        "manufacturer_name": [
+          "Baxter Healthcare Corporation"
+        ],
+        "product_ndc": [
+          "0338-1007",
+          "0338-1005",
+          "0338-1009"
+        ],
+        "product_type": [
+          "HUMAN PRESCRIPTION DRUG"
+        ],
+        "route": [
+          "INTRAVENOUS"
+        ],
+        "substance_name": [
+          "DOPAMINE HYDROCHLORIDE"
+        ],
+        "rxcui": [
+          "1292887",
+          "1743869",
+          "1743871",
+          "1743877",
+          "1743879"
+        ],
+        "spl_id": [
+          "edc9a091-4cb5-4ec7-b6f9-44d2d588bab9"
+        ],
+        "spl_set_id": [
+          "cb97d4a0-89ed-407c-a763-209386b6f75c"
+        ],
+        "package_ndc": [
+          "0338-1005-02",
+          "0338-1005-03",
+          "0338-1007-02",
+          "0338-1007-03",
+          "0338-1009-02"
+        ],
+        "unii": [
+          "7L3E358N9L"
+        ]
+      },
+      "update_date": "12/03/2026",
+      "therapeutic_category": [
+        "Cardiovascular"
+      ],
+      "dosage_form": "Injection",
+      "presentation": "Dopamine Hydrochloride In Dextrose 5% In Plastic Container, Injection, 160 mg/100 mL (NDC 0338-1007-02)",
+      "company_name": "Baxter Healthcare",
+      "status": "Current"
+    },
+    {
+      "update_type": "Reverified",
+      "initial_posting_date": "01/19/2023",
+      "package_ndc": "43547-413-09",
+      "generic_name": "Quinapril Hydrochloride Tablet",
+      "contact_info": "866-931-9829",
+      "availability": "Unavailable",
+      "related_info": "Not available. Long-term backorder for all NDCs. No estimated release date at this time.",
+      "openfda": {
+        "application_number": [
+          "ANDA205823"
+        ],
+        "brand_name": [
+          "QUINAPRIL"
+        ],
+        "generic_name": [
+          "QUINAPRIL"
+        ],
+        "manufacturer_name": [
+          "Solco Healthcare US, LLC"
+        ],
+        "product_ndc": [
+          "43547-413",
+          "43547-410",
+          "43547-411",
+          "43547-412"
+        ],
+        "product_type": [
+          "HUMAN PRESCRIPTION DRUG"
+        ],
+        "route": [
+          "ORAL"
+        ],
+        "substance_name": [
+          "QUINAPRIL HYDROCHLORIDE"
+        ],
+        "rxcui": [
+          "312748",
+          "312749",
+          "312750",
+          "314203"
+        ],
+        "spl_id": [
+          "b8f1731a-cbac-4f64-a8d4-320b80b335e1"
+        ],
+        "spl_set_id": [
+          "cd46691d-5593-4a9f-a937-999c6803e312"
+        ],
+        "package_ndc": [
+          "43547-410-09",
+          "43547-411-09",
+          "43547-412-09",
+          "43547-413-09"
+        ],
+        "unii": [
+          "33067B3N2M"
+        ]
+      },
+      "update_date": "06/29/2026",
+      "therapeutic_category": [
+        "Cardiovascular"
+      ],
+      "dosage_form": "Tablet",
+      "presentation": "Quinapril Hydrochloride, Tablet, 40 mg (NDC 43547-413-09)",
+      "company_name": "Solco Healthcare US, LLC",
+      "shortage_reason": "Shortage of an active ingredient",
+      "status": "Current"
+    },
+    {
+      "discontinued_date": "02/25/2026",
+      "update_type": "New",
+      "initial_posting_date": "02/25/2026",
+      "package_ndc": "0009-0225-02",
+      "generic_name": "Clindamycin Hydrochloride Capsule",
+      "contact_info": "844-646-4398",
+      "related_info": "Discontinuation of the manufacture of the drug",
+      "update_date": "02/25/2026",
+      "therapeutic_category": [
+        "Anti-Infective"
+      ],
+      "dosage_form": "Capsule",
+      "presentation": "Cleocin Hydrochloride, Capsule, 150 mg (NDC 0009-0225-02)",
+      "company_name": "Pfizer Inc.",
+      "status": "To Be Discontinued"
+    },
+    {
+      "update_type": "Revised",
+      "initial_posting_date": "06/13/2018",
+      "package_ndc": "0143-9595-25",
+      "generic_name": "Lidocaine Hydrochloride Injection",
+      "contact_info": "800-631-2174",
+      "availability": "Available",
+      "related_info": "Additional lots are scheduled for manufacturing to meet demand.  Product will be made available as it is released.",
+      "openfda": {
+        "application_number": [
+          "ANDA084625"
+        ],
+        "brand_name": [
+          "LIDOCAINE HYDROCHLORIDE"
+        ],
+        "generic_name": [
+          "LIDOCAINE HYDROCHLORIDE"
+        ],
+        "manufacturer_name": [
+          "Hikma Pharmaceuticals USA Inc."
+        ],
+        "product_ndc": [
+          "0143-9595",
+          "0143-9594"
+        ],
+        "product_type": [
+          "HUMAN PRESCRIPTION DRUG"
+        ],
+        "route": [
+          "EPIDURAL",
+          "INFILTRATION",
+          "INTRACAUDAL"
+        ],
+        "substance_name": [
+          "LIDOCAINE HYDROCHLORIDE"
+        ],
+        "rxcui": [
+          "1737566",
+          "1737761"
+        ],
+        "spl_id": [
+          "a7da0a25-5efb-48fa-9063-f7c0423f820f"
+        ],
+        "spl_set_id": [
+          "1631e5ca-03d0-4d3b-91e3-2dc14f4eb0e1"
+        ],
+        "package_ndc": [
+          "0143-9595-01",
+          "0143-9595-25",
+          "0143-9594-01",
+          "0143-9594-25"
+        ],
+        "unii": [
+          "V13007Z41A"
+        ]
+      },
+      "update_date": "12/14/2026",
+      "therapeutic_category": [
+        "Anesthesia"
+      ],
+      "dosage_form": "Injection",
+      "presentation": "Lidocaine Hydrochloride, Preservative Free, Injection, 10 mg/1 mL (NDC 0143-9595-25)",
+      "company_name": "Hikma Pharmaceuticals USA, Inc.",
+      "status": "Current"
+    },
+    {
+      "discontinued_date": "06/30/2026",
+      "update_type": "New",
+      "initial_posting_date": "06/30/2026",
+      "package_ndc": "57884-3151-1",
+      "generic_name": "Daptomycin Injection",
+      "contact_info": "609-395-8625 ext. 203",
+      "related_info": "Discontinuation of the manufacture of the drug",
+      "update_date": "06/30/2026",
+      "therapeutic_category": [
+        "Anti-Infective"
+      ],
+      "dosage_form": "Injection",
+      "presentation": "Daptomycin, Injection, 500 mg/10 mL (NDC 57884-3151-1)",
+      "company_name": "Jiangsu Hengrui Pharmaceuticals Co. (US Agent eVenus Pharmaceutical Laboratories, Inc.)",
+      "status": "To Be Discontinued"
+    },
+    {
+      "update_type": "Reverified",
+      "initial_posting_date": "07/26/2023",
+      "package_ndc": "50458-588-01",
+      "generic_name": "Methylphenidate Hydrochloride Tablet, Extended Release",
+      "contact_info": "800-JANSSEN (1-800-526-7736) Monday through Friday from 9:00 AM to 8:00 PM ET",
+      "availability": "Available",
+      "openfda": {
+        "application_number": [
+          "NDA021121"
+        ],
+        "brand_name": [
+          "CONCERTA"
+        ],
+        "generic_name": [
+          "METHYLPHENIDATE HYDROCHLORIDE"
+        ],
+        "manufacturer_name": [
+          "Janssen Pharmaceuticals, Inc."
+        ],
+        "product_ndc": [
+          "50458-588",
+          "50458-585",
+          "50458-586",
+          "50458-587"
+        ],
+        "product_type": [
+          "HUMAN PRESCRIPTION DRUG"
+        ],
+        "route": [
+          "ORAL"
+        ],
+        "substance_name": [
+          "METHYLPHENIDATE HYDROCHLORIDE"
+        ],
+        "rxcui": [
+          "1091155",
+          "1091157",
+          "1091170",
+          "1091172",
+          "1091185",
+          "1091187",
+          "1091210",
+          "1091212"
+        ],
+        "spl_id": [
+          "64d7c1e1-e7ed-4d74-a44d-13b4da64af9a"
+        ],
+        "spl_set_id": [
+          "1a88218c-5b18-4220-8f56-526de1a276cd"
+        ],
+        "package_ndc": [
+          "50458-585-01",
+          "50458-588-01",
+          "50458-586-01",
+          "50458-587-01"
+        ],
+        "unii": [
+          "4B3SC438HI"
+        ]
+      },
+      "update_date": "12/01/2026",
+      "therapeutic_category": [
+        "Psychiatry"
+      ],
+      "dosage_form": "Tablet",
+      "presentation": "Concerta, Tablet, Extended Release, 27 mg (NDC 50458-588-01)",
+      "company_name": "Janssen Pharmaceuticals",
+      "status": "Current"
+    },
+    {
+      "discontinued_date": "01/12/2026",
+      "update_type": "New",
+      "initial_posting_date": "01/12/2026",
+      "package_ndc": "0378-4615-01",
+      "generic_name": "Doxylamine Succinate and Pyridoxine  Hydrochloride Tablet, Delayed Release",
+      "contact_info": "800-796-9526",
+      "related_info": "A business decision was made to discontinue manufacture of the drug.",
+      "update_date": "01/12/2026",
+      "therapeutic_category": [
+        "Other"
+      ],
+      "dosage_form": "Tablet",
+      "presentation": "Doxylamine Succinate and Pyridoxine  Hydrochloride, Tablet, Delayed Release, 10 mg; 10 mg (NDC 0378-4615-01)",
+      "company_name": "Mylan Pharmaceuticals Inc., a Viatris Company",
+      "status": "To Be Discontinued"
+    },
+    {
+      "update_type": "Revised",
+      "initial_posting_date": "12/18/2020",
+      "package_ndc": "0143-9606-01",
+      "generic_name": "Azacitidine Injection",
+      "contact_info": "1-800-631-2174",
+      "availability": "Unavailable",
+      "related_info": "Product temporarily on backorder.  Additional lots will be available December 2026.",
+      "openfda": {
+        "application_number": [
+          "ANDA209337"
+        ],
+        "brand_name": [
+          "AZACITIDINE"
+        ],
+        "generic_name": [
+          "AZACITIDINE"
+        ],
+        "manufacturer_name": [
+          "Hikma Pharmaceuticals USA Inc."
+        ],
+        "product_ndc": [
+          "0143-9606"
+        ],
+        "product_type": [
+          "HUMAN PRESCRIPTION DRUG"
+        ],
+        "route": [
+          "INTRAVENOUS",
+          "SUBCUTANEOUS"
+        ],
+        "substance_name": [
+          "AZACITIDINE"
+        ],
+        "rxcui": [
+          "485246"
+        ],
+        "spl_id": [
+          "592a688f-2e42-4e91-a3ea-34befe2a4e07"
+        ],
+        "spl_set_id": [
+          "ff73515d-bd55-4eb5-992b-d2138c80887e"
+        ],
+        "package_ndc": [
+          "0143-9606-01"
+        ],
+        "nui": [
+          "N0000000233",
+          "N0000175595"
+        ],
+        "pharm_class_moa": [
+          "Nucleic Acid Synthesis Inhibitors [MoA]"
+        ],
+        "pharm_class_epc": [
+          "Nucleoside Metabolic Inhibitor [EPC]"
+        ],
+        "unii": [
+          "M801H13NRU"
+        ]
+      },
+      "update_date": "12/14/2026",
+      "therapeutic_category": [
+        "Oncology"
+      ],
+      "dosage_form": "Injection",
+      "presentation": "Azacitidine, Injection, 100 mg/ Vial (NDC 0143-9606-01)",
+      "company_name": "Hikma Pharmaceuticals USA, Inc.",
+      "shortage_reason": "Demand increase for the drug",
+      "status": "Current"
+    },
+    {
+      "update_type": "Reverified",
+      "initial_posting_date": "03/21/2023",
+      "package_ndc": "25021-115-02",
+      "generic_name": "Clindamycin Phosphate Injection",
+      "contact_info": "866-625-1618",
+      "availability": "Limited Availability",
+      "related_info": "Selling through remaining short-dated inventory (Dec 2026).",
+      "openfda": {
+        "application_number": [
+          "ANDA090108"
+        ],
+        "brand_name": [
+          "CLINDAMYCIN"
+        ],
+        "generic_name": [
+          "CLINDAMYCIN PHOSPHATE"
+        ],
+        "manufacturer_name": [
+          "Sagent Pharmaceuticals"
+        ],
+        "product_ndc": [
+          "25021-115"
+        ],
+        "product_type": [
+          "HUMAN PRESCRIPTION DRUG"
+        ],
+        "route": [
+          "INTRAMUSCULAR",
+          "INTRAVENOUS"
+        ],
+        "substance_name": [
+          "CLINDAMYCIN PHOSPHATE"
+        ],
+        "rxcui": [
+          "1737244",
+          "1737578",
+          "1737581"
+        ],
+        "spl_id": [
+          "ca8ce6e9-feae-4a33-a380-64061313d704"
+        ],
+        "spl_set_id": [
+          "7a6967b3-5563-4bed-9eee-d400f800e799"
+        ],
+        "package_ndc": [
+          "25021-115-02",
+          "25021-115-04",
+          "25021-115-06"
+        ],
+        "unii": [
+          "EH6D7113I8"
+        ]
+      },
+      "update_date": "11/06/2026",
+      "therapeutic_category": [
+        "Anti-Infective"
+      ],
+      "dosage_form": "Injection",
+      "presentation": "Clindamycin Phosphate, Injection, 150 mg/1 mL (NDC 25021-115-02)",
+      "company_name": "Sagent Pharmaceuticals",
+      "shortage_reason": "Discontinuation of the manufacture of the drug",
+      "status": "Current"
+    },
+    {
+      "update_type": "Reverified",
+      "initial_posting_date": "02/22/2012",
+      "package_ndc": "63323-201-10",
+      "generic_name": "Lidocaine Hydrochloride Injection",
+      "contact_info": "888-386-1300",
+      "availability": "Unavailable",
+      "related_info": "Next release December 2026. Check wholesalers for inventory.",
+      "openfda": {
+        "application_number": [
+          "ANDA088586"
+        ],
+        "brand_name": [
+          "LIDOCAINE"
+        ],
+        "generic_name": [
+          "LIDOCAINE HYDROCHLORIDE"
+        ],
+        "manufacturer_name": [
+          "Fresenius Kabi USA, LLC"
+        ],
+        "product_ndc": [
+          "63323-201",
+          "63323-202"
+        ],
+        "product_type": [
+          "HUMAN PRESCRIPTION DRUG"
+        ],
+        "route": [
+          "INFILTRATION",
+          "PERINEURAL"
+        ],
+        "substance_name": [
+          "LIDOCAINE HYDROCHLORIDE"
+        ],
+        "rxcui": [
+          "1010033",
+          "1737757"
+        ],
+        "spl_id": [
+          "d19c26f4-1214-40f7-9680-43c885613306"
+        ],
+        "spl_set_id": [
+          "cddb2b22-fce3-8967-6e54-dca3df5ac4b3"
+        ],
+        "package_ndc": [
+          "63323-201-01",
+          "63323-201-02",
+          "63323-201-03",
+          "63323-201-10",
+          "63323-202-01",
+          "63323-202-02"
+        ],
+        "unii": [
+          "V13007Z41A"
+        ]
+      },
+      "update_date": "12/15/2026",
+      "therapeutic_category": [
+        "Anesthesia",
+        "Pediatric"
+      ],
+      "dosage_form": "Injection",
+      "presentation": "Lidocaine Hydrochloride, Injection, 10 mg/1 mL (NDC 63323-201-10)",
+      "company_name": "Fresenius Kabi USA, LLC",
+      "shortage_reason": "Demand increase for the drug",
+      "status": "Current"
+    },
+    {
+      "update_type": "Reverified",
+      "initial_posting_date": "04/10/2020",
+      "package_ndc": "0143-9532-25",
+      "generic_name": "Dexmedetomidine Hydrochloride Injection",
+      "contact_info": "800-631-2174",
+      "availability": "Available",
+      "related_info": "Additional product will be made available as it is released.",
+      "openfda": {
+        "application_number": [
+          "ANDA205046"
+        ],
+        "brand_name": [
+          "DEXMEDETOMIDINE HCL"
+        ],
+        "generic_name": [
+          "DEXMEDETOMIDINE HCL"
+        ],
+        "manufacturer_name": [
+          "Hikma Pharmaceuticals USA Inc."
+        ],
+        "product_ndc": [
+          "0143-9532"
+        ],
+        "product_type": [
+          "HUMAN PRESCRIPTION DRUG"
+        ],
+        "route": [
+          "INTRAVENOUS"
+        ],
+        "substance_name": [
+          "DEXMEDETOMIDINE HYDROCHLORIDE"
+        ],
+        "rxcui": [
+          "309710"
+        ],
+        "spl_id": [
+          "09161c32-f8f5-4846-b9b0-55a712fe7743"
+        ],
+        "spl_set_id": [
+          "de6f01a2-9f2d-4c68-9c02-06643704acb1"
+        ],
+        "package_ndc": [
+          "0143-9532-01",
+          "0143-9532-25"
+        ],
+        "unii": [
+          "1018WH7F9I"
+        ]
+      },
+      "update_date": "12/14/2026",
+      "therapeutic_category": [
+        "Anesthesia"
+      ],
+      "dosage_form": "Injection",
+      "presentation": "Dexmedetomidine Hydrochloride, Injection, 100 ug/1 mL (NDC 0143-9532-25)",
+      "company_name": "Hikma Pharmaceuticals USA, Inc.",
+      "status": "Current"
+    },
+    {
+      "update_type": "Reverified",
+      "initial_posting_date": "07/26/2023",
+      "package_ndc": "68025-088-30",
+      "generic_name": "Methylphenidate Hydrochloride Tablet, Extended Release",
+      "contact_info": "800-541-4802",
+      "availability": "Available",
+      "openfda": {
+        "application_number": [
+          "NDA216117"
+        ],
+        "brand_name": [
+          "RELEXXII"
+        ],
+        "generic_name": [
+          "METHYLPHENIDATE HYDROCHLORIDE"
+        ],
+        "manufacturer_name": [
+          "Vertical Pharmaceuticals, LLC"
+        ],
+        "product_ndc": [
+          "68025-088",
+          "68025-089",
+          "68025-095",
+          "68025-096",
+          "68025-097",
+          "68025-084",
+          "68025-098"
+        ],
+        "product_type": [
+          "HUMAN PRESCRIPTION DRUG"
+        ],
+        "route": [
+          "ORAL"
+        ],
+        "substance_name": [
+          "METHYLPHENIDATE HYDROCHLORIDE"
+        ],
+        "rxcui": [
+          "1091155",
+          "1091170",
+          "1091185",
+          "1091210",
+          "1995461",
+          "2052826",
+          "2605796",
+          "2605798",
+          "2605943",
+          "2605946",
+          "2668496",
+          "2668499",
+          "2668502",
+          "2668505"
+        ],
+        "spl_id": [
+          "86f477e9-07fc-466b-913e-1a4434c91df4"
+        ],
+        "spl_set_id": [
+          "22d5fa47-b5b9-4fd9-980c-4eb88e95ae5d"
+        ],
+        "package_ndc": [
+          "68025-088-30",
+          "68025-089-30",
+          "68025-095-10",
+          "68025-095-30",
+          "68025-096-10",
+          "68025-096-30",
+          "68025-097-10",
+          "68025-097-30",
+          "68025-084-30",
+          "68025-098-10",
+          "68025-098-30"
+        ],
+        "unii": [
+          "4B3SC438HI"
+        ]
+      },
+      "update_date": "12/16/2026",
+      "therapeutic_category": [
+        "Psychiatry"
+      ],
+      "dosage_form": "Tablet",
+      "presentation": "Relexxii, Tablet, Extended Release, 45 mg (NDC 68025-088-30)",
+      "company_name": "Vertical Pharmaceuticals, LLC",
+      "status": "Current"
+    },
+    {
+      "discontinued_date": "10/20/2026",
+      "update_type": "New",
+      "initial_posting_date": "10/20/2026",
+      "package_ndc": "0075-8016-10",
+      "generic_name": "Enoxaparin Sodium Injection",
+      "contact_info": "800-631-1610",
+      "related_info": "Discontinuation of the manufacture of the drug for the U.S. market. This decision is not related to product safety or quality concerns. FDA-approved generic enoxaparin products and other treatment options are available. Remaining inventory may continue to be available through wholesalers and other distribution channels until existing supplies are depleted. Availability may vary by presentation with last lot expected to expire in March 2029.",
+      "openfda": {
+        "application_number": [
+          "NDA020164"
+        ],
+        "brand_name": [
+          "LOVENOX"
+        ],
+        "generic_name": [
+          "ENOXAPARIN SODIUM"
+        ],
+        "manufacturer_name": [
+          "Sanofi-Aventis U.S. LLC"
+        ],
+        "product_ndc": [
+          "0075-8016",
+          "0075-8013",
+          "0075-8014",
+          "0075-8018",
+          "0075-8020",
+          "0075-8030",
+          "0075-8022",
+          "0075-8025"
+        ],
+        "product_type": [
+          "HUMAN PRESCRIPTION DRUG"
+        ],
+        "route": [
+          "SUBCUTANEOUS"
+        ],
+        "substance_name": [
+          "ENOXAPARIN SODIUM"
+        ],
+        "rxcui": [
+          "854228",
+          "854232",
+          "854235",
+          "854236",
+          "854238",
+          "854239",
+          "854241",
+          "854242",
+          "854245",
+          "854247",
+          "854248",
+          "854249",
+          "854252",
+          "854253",
+          "854255",
+          "854256"
+        ],
+        "spl_id": [
+          "006561fa-e16d-4129-9dde-89c109b51d8f"
+        ],
+        "spl_set_id": [
+          "de6fb917-a94a-41ea-9d7d-937d4080ffcd"
+        ],
+        "package_ndc": [
+          "0075-8013-01",
+          "0075-8013-10",
+          "0075-8014-01",
+          "0075-8014-10",
+          "0075-8016-01",
+          "0075-8016-10",
+          "0075-8018-01",
+          "0075-8018-10",
+          "0075-8020-01",
+          "0075-8020-10",
+          "0075-8030-01",
+          "0075-8022-01",
+          "0075-8022-10",
+          "0075-8025-01",
+          "0075-8025-10"
+        ],
+        "unii": [
+          "8NZ41MIK1O"
+        ]
+      },
+      "update_date": "10/20/2026",
+      "therapeutic_category": [
+        "Hematology"
+      ],
+      "dosage_form": "Injection",
+      "presentation": "Lovenox, Injection, 60 mg/.6 mL (NDC 0075-8016-10)",
+      "company_name": "Sanofi-Aventis U.S. LLC",
+      "status": "To Be Discontinued"
+    },
+    {
+      "update_type": "Reverified",
+      "initial_posting_date": "12/22/2021",
+      "package_ndc": "42806-801-30",
+      "generic_name": "Rifampin Capsule",
+      "contact_info": "(718) 276-8600 ext. 3",
+      "availability": "Available",
+      "openfda": {
+        "application_number": [
+          "ANDA064150"
+        ],
+        "brand_name": [
+          "RIFAMPIN"
+        ],
+        "generic_name": [
+          "RIFAMPIN"
+        ],
+        "manufacturer_name": [
+          "EPIC PHARMA, LLC"
+        ],
+        "product_ndc": [
+          "42806-801",
+          "42806-799"
+        ],
+        "product_type": [
+          "HUMAN PRESCRIPTION DRUG"
+        ],
+        "route": [
+          "ORAL"
+        ],
+        "substance_name": [
+          "RIFAMPIN"
+        ],
+        "rxcui": [
+          "198201",
+          "198202"
+        ],
+        "spl_id": [
+          "a4ac02e8-68ac-4e79-8ca5-0939dd002c87"
+        ],
+        "spl_set_id": [
+          "0391f1e1-70d4-4b15-8b58-055bb6a385b8"
+        ],
+        "package_ndc": [
+          "42806-801-30",
+          "42806-801-01",
+          "42806-799-30",
+          "42806-799-60",
+          "42806-799-01",
+          "42806-799-05"
+        ],
+        "nui": [
+          "N0000175500",
+          "M0019113"
+        ],
+        "pharm_class_epc": [
+          "Rifamycin Antibacterial [EPC]"
+        ],
+        "pharm_class_cs": [
+          "Rifamycins [CS]"
+        ],
+        "unii": [
+          "VJT6J7R4TR"
+        ]
+      },
+      "update_date": "12/15/2026",
+      "therapeutic_category": [
+        "Anti-Infective"
+      ],
+      "dosage_form": "Capsule",
+      "presentation": "Rifampin, Capsule, 150 mg (NDC 42806-801-30)",
+      "company_name": "Epic Pharma, LLC",
+      "status": "Current"
+    },
+    {
+      "discontinued_date": "03/27/2026",
+      "update_type": "New",
+      "initial_posting_date": "03/27/2026",
+      "package_ndc": "69238-1627-6",
+      "generic_name": "Dapsone Gel",
+      "contact_info": "866-525-7270",
+      "related_info": "Discontinuation of the manufacture of the drug",
+      "openfda": {
+        "application_number": [
+          "ANDA212701"
+        ],
+        "brand_name": [
+          "DAPSONE"
+        ],
+        "generic_name": [
+          "DASPONE"
+        ],
+        "manufacturer_name": [
+          "Amneal Pharmaceuticals NY LLC"
+        ],
+        "product_ndc": [
+          "69238-1627"
+        ],
+        "product_type": [
+          "HUMAN PRESCRIPTION DRUG"
+        ],
+        "route": [
+          "TOPICAL"
+        ],
+        "substance_name": [
+          "DAPSONE"
+        ],
+        "rxcui": [
+          "1741905"
+        ],
+        "spl_id": [
+          "0622cdcc-1196-4a2f-8c85-6f34f0f97f9d"
+        ],
+        "spl_set_id": [
+          "fba0b181-077a-4667-bde1-cf9592f120c2"
+        ],
+        "package_ndc": [
+          "69238-1627-6",
+          "69238-1627-9"
+        ],
+        "nui": [
+          "N0000175881",
+          "M0020791"
+        ],
+        "pharm_class_epc": [
+          "Sulfone [EPC]"
+        ],
+        "pharm_class_cs": [
+          "Sulfones [CS]"
+        ],
+        "unii": [
+          "8W5C518302"
+        ]
+      },
+      "update_date": "03/27/2026",
+      "therapeutic_category": [
+        "Dermatology"
+      ],
+      "dosage_form": "Gel",
+      "presentation": "Dapsone, Gel, 7.5% (NDC 69238-1627-6)",
+      "company_name": "Amneal Pharmaceuticals",
+      "status": "To Be Discontinued"
+    },
+    {
+      "update_type": "Reverified",
+      "initial_posting_date": "03/13/2023",
+      "package_ndc": "61703-350-38",
+      "generic_name": "Methotrexate Sodium Injection",
+      "contact_info": "844-646-4398",
+      "availability": "Available",
+      "openfda": {
+        "application_number": [
+          "NDA011719"
+        ],
+        "brand_name": [
+          "METHOTREXATE"
+        ],
+        "generic_name": [
+          "METHOTREXATE"
+        ],
+        "manufacturer_name": [
+          "Hospira, Inc."
+        ],
+        "product_ndc": [
+          "61703-350",
+          "61703-408"
+        ],
+        "product_type": [
+          "HUMAN PRESCRIPTION DRUG"
+        ],
+        "route": [
+          "INTRAMUSCULAR",
+          "INTRAVENOUS",
+          "SUBCUTANEOUS"
+        ],
+        "substance_name": [
+          "METHOTREXATE SODIUM"
+        ],
+        "rxcui": [
+          "1655956",
+          "1946772"
+        ],
+        "spl_id": [
+          "6d38984b-4deb-42c3-bf1d-4e0b0c8887e6",
+          "db79ea57-58c9-4bd4-86df-9a23f3294ac8"
+        ],
+        "spl_set_id": [
+          "0d63ba29-b692-41b4-87e8-351265c8273f",
+          "0e30eaef-5a09-4104-8a11-c32933eadeab"
+        ],
+        "package_ndc": [
+          "61703-350-37",
+          "61703-350-38",
+          "61703-408-41",
+          "61703-350-09",
+          "61703-350-10",
+          "61703-408-25"
+        ],
+        "unii": [
+          "3IG1E710ZN"
+        ]
+      },
+      "update_date": "12/07/2026",
+      "therapeutic_category": [
+        "Rheumatology",
+        "Oncology"
+      ],
+      "dosage_form": "Injection",
+      "presentation": "Methotrexate Sodium, Injection, 50 mg/2 mL (25 mg/mL) (NDC 61703-350-38)",
+      "company_name": "Hospira, Inc., a Pfizer Company",
+      "status": "Current"
+    },
+    {
+      "discontinued_date": "08/13/2026",
+      "update_type": "New",
+      "initial_posting_date": "08/13/2026",
+      "package_ndc": "0228-2550-96",
+      "generic_name": "Diclofenac Sodium Tablet, Delayed Release",
+      "contact_info": "800-545-8800",
+      "related_info": "A business decision was made to discontinue manufacture of the drug.",
+      "openfda": {
+        "application_number": [
+          "ANDA074514"
+        ],
+        "brand_name": [
+          "DICLOFENAC SODIUM"
+        ],
+        "generic_name": [
+          "DICLOFENAC SODIUM"
+        ],
+        "manufacturer_name": [
+          "Actavis Pharma, Inc."
+        ],
+        "product_ndc": [
+          "0228-2550",
+          "0228-2551"
+        ],
+        "product_type": [
+          "HUMAN PRESCRIPTION DRUG"
+        ],
+        "route": [
+          "ORAL"
+        ],
+        "substance_name": [
+          "DICLOFENAC SODIUM"
+        ],
+        "rxcui": [
+          "855906",
+          "855926"
+        ],
+        "spl_id": [
+          "a1fbc994-b8a6-4759-be76-1cfd98275ca6"
+        ],
+        "spl_set_id": [
+          "a57b897e-0cbe-4ac3-969f-b00357a0cfa8"
+        ],
+        "package_ndc": [
+          "0228-2550-06",
+          "0228-2550-11",
+          "0228-2550-96",
+          "0228-2551-06",
+          "0228-2551-11",
+          "0228-2551-96"
+        ],
+        "unii": [
+          "QTG126297Q"
+        ]
+      },
+      "update_date": "08/13/2026",
+      "therapeutic_category": [
+        "Musculoskeletal",
+        "Rheumatology"
+      ],
+      "dosage_form": "Tablet",
+      "presentation": "Diclofenac Sodium, Tablet, Delayed Release, 50 mg (NDC 0228-2550-96)",
+      "company_name": "Teva Pharmaceuticals USA, Inc.",
+      "status": "To Be Discontinued"
+    },
+    {
+      "discontinued_date": "04/14/2026",
+      "update_type": "New",
+      "initial_posting_date": "04/14/2026",
+      "package_ndc": "58914-301-80",
+      "generic_name": "Nitroglycerin Ointment",
+      "contact_info": "800-678-1605",
+      "related_info": "Discontinuation of the manufacture of the drug",
+      "openfda": {
+        "application_number": [
+          "NDA021359"
+        ],
+        "brand_name": [
+          "RECTIV"
+        ],
+        "generic_name": [
+          "NITROGLYCERIN"
+        ],
+        "manufacturer_name": [
+          "Allergan, Inc."
+        ],
+        "product_ndc": [
+          "58914-301"
+        ],
+        "product_type": [
+          "HUMAN PRESCRIPTION DRUG"
+        ],
+        "route": [
+          "RECTAL"
+        ],
+        "substance_name": [
+          "NITROGLYCERIN"
+        ],
+        "rxcui": [
+          "1114466",
+          "1114470"
+        ],
+        "spl_id": [
+          "5af7594b-3ed9-ce68-e063-6394a90a006e"
+        ],
+        "spl_set_id": [
+          "603aa9ed-54c4-4a35-ade4-690fa44850e4"
+        ],
+        "package_ndc": [
+          "58914-301-80",
+          "58914-301-85"
+        ],
+        "nui": [
+          "N0000175415",
+          "M0014874",
+          "N0000009909"
+        ],
+        "pharm_class_epc": [
+          "Nitrate Vasodilator [EPC]"
+        ],
+        "pharm_class_cs": [
+          "Nitrates [CS]"
+        ],
+        "pharm_class_pe": [
+          "Vasodilation [PE]"
+        ],
+        "unii": [
+          "G59M7S0WS3"
+        ]
+      },
+      "update_date": "04/14/2026",
+      "therapeutic_category": [
+        "Analgesia/Addiction"
+      ],
+      "dosage_form": "Ointment",
+      "presentation": "Rectiv, Ointment, 0.4% (NDC 58914-301-80)",
+      "company_name": "AbbVie Inc.",
+      "status": "To Be Discontinued"
+    },
+    {
+      "update_type": "Reverified",
+      "initial_posting_date": "06/12/2026",
+      "package_ndc": "0338-3991-01",
+      "generic_name": "Ifosfamide Injection",
+      "contact_info": "888-229-0001",
+      "availability": "Available",
+      "openfda": {
+        "application_number": [
+          "NDA019763"
+        ],
+        "brand_name": [
+          "IFEX"
+        ],
+        "generic_name": [
+          "IFOSFAMIDE"
+        ],
+        "manufacturer_name": [
+          "Baxter Healthcare Corporation"
+        ],
+        "product_ndc": [
+          "0338-3991",
+          "0338-3993"
+        ],
+        "product_type": [
+          "HUMAN PRESCRIPTION DRUG"
+        ],
+        "route": [
+          "INTRAVENOUS"
+        ],
+        "substance_name": [
+          "IFOSFAMIDE"
+        ],
+        "rxcui": [
+          "1791588",
+          "1791591",
+          "1791593",
+          "1791595"
+        ],
+        "spl_id": [
+          "cf10cfa3-8614-4f9c-a0b4-f4fd4474d6ac"
+        ],
+        "spl_set_id": [
+          "b7241707-7538-4d1a-91e7-3a25a91e0b9a"
+        ],
+        "package_ndc": [
+          "0338-3991-01",
+          "0338-3993-01"
+        ],
+        "nui": [
+          "N0000000236",
+          "N0000175558"
+        ],
+        "pharm_class_moa": [
+          "Alkylating Activity [MoA]"
+        ],
+        "pharm_class_epc": [
+          "Alkylating Drug [EPC]"
+        ],
+        "unii": [
+          "UM20QQM95Y"
+        ]
+      },
+      "update_date": "12/03/2026",
+      "therapeutic_category": [
+        "Oncology",
+        "Pediatric"
+      ],
+      "dosage_form": "Injection",
+      "presentation": "IFEX, Injection, 1 g/20 mL (NDC 0338-3991-01)",
+      "company_name": "Baxter Healthcare",
+      "status": "Current"
+    },
+    {
+      "update_type": "Revised",
+      "initial_posting_date": "02/22/2012",
+      "package_ndc": "0409-3182-02",
+      "generic_name": "Epinephrine Bitartrate, Lidocaine Hydrochloride Injection",
+      "contact_info": "844-646-4398",
+      "availability": "Unavailable",
+      "related_info": "Next Delivery: July 2027; Estimated Recovery: September 2027; Shortage per Manufacturer: Manufacturing Delay",
+      "openfda": {
+        "application_number": [
+          "ANDA089646"
+        ],
+        "brand_name": [
+          "LIDOCAINE HYDROCHLORIDE AND EPINEPHRINE"
+        ],
+        "generic_name": [
+          "LIDOCAINE HYDROCHLORIDE AND EPINEPHRINE"
+        ],
+        "manufacturer_name": [
+          "Hospira, Inc."
+        ],
+        "product_ndc": [
+          "0409-3182",
+          "0409-1209",
+          "0409-3177",
+          "0409-3178",
+          "0409-3181",
+          "0409-3183",
+          "0409-0007",
+          "0409-0147"
+        ],
+        "product_type": [
+          "HUMAN PRESCRIPTION DRUG"
+        ],
+        "route": [
+          "INFILTRATION",
+          "PERINEURAL"
+        ],
+        "substance_name": [
+          "LIDOCAINE HYDROCHLORIDE",
+          "EPINEPHRINE"
+        ],
+        "rxcui": [
+          "1010688",
+          "1010745",
+          "1010751",
+          "1010759",
+          "1867996",
+          "1867998"
+        ],
+        "spl_id": [
+          "2bf70cff-3f29-4938-8728-b3bb31f04475"
+        ],
+        "spl_set_id": [
+          "2f94f711-14c4-48ec-c5a3-c5ec4b8e8729"
+        ],
+        "package_ndc": [
+          "0409-1209-10",
+          "0409-1209-01",
+          "0409-1209-05",
+          "0409-1209-70",
+          "0409-1209-65",
+          "0409-3177-16",
+          "0409-3177-01",
+          "0409-3178-16",
+          "0409-3178-01",
+          "0409-3178-17",
+          "0409-3178-02",
+          "0409-3178-18",
+          "0409-3178-03",
+          "0409-3181-11",
+          "0409-3181-01",
+          "0409-3182-11",
+          "0409-3182-01",
+          "0409-3182-21",
+          "0409-3182-02",
+          "0409-3182-31",
+          "0409-3182-03",
+          "0409-3183-11",
+          "0409-3183-01",
+          "0409-0007-01",
+          "0409-0007-10",
+          "0409-0147-01",
+          "0409-0147-10"
+        ],
+        "nui": [
+          "N0000000209",
+          "N0000000245",
+          "N0000175552",
+          "N0000175555",
+          "N0000175570",
+          "M0003647"
+        ],
+        "pharm_class_moa": [
+          "Adrenergic alpha-Agonists [MoA]",
+          "Adrenergic beta-Agonists [MoA]"
+        ],
+        "pharm_class_epc": [
+          "alpha-Adrenergic Agonist [EPC]",
+          "beta-Adrenergic Agonist [EPC]",
+          "Catecholamine [EPC]"
+        ],
+        "pharm_class_cs": [
+          "Catecholamines [CS]"
+        ],
+        "unii": [
+          "V13007Z41A",
+          "YKH834O4BH"
+        ]
+      },
+      "update_date": "12/07/2026",
+      "therapeutic_category": [
+        "Anesthesia",
+        "Pediatric"
+      ],
+      "dosage_form": "Injection",
+      "presentation": "Lidocaine Hydrochloride and Epinephrine, Injection, 600 mg/30 mL (2%; 1:100,000) (NDC 0409-3182-02)",
+      "company_name": "Hospira, Inc., a Pfizer Company",
+      "shortage_reason": "Other",
+      "status": "Current"
+    },
+    {
+      "update_type": "Reverified",
+      "initial_posting_date": "02/20/2018",
+      "package_ndc": "0409-1160-01",
+      "generic_name": "Bupivacaine Hydrochloride Injection",
+      "contact_info": "844-646-4398",
+      "availability": "Available",
+      "openfda": {
+        "application_number": [
+          "ANDA070590"
+        ],
+        "brand_name": [
+          "BUPIVACAINE HYDROCHLORIDE"
+        ],
+        "generic_name": [
+          "BUPIVACAINE HYDROCHLORIDE"
+        ],
+        "manufacturer_name": [
+          "Hospira, Inc."
+        ],
+        "product_ndc": [
+          "0409-1160",
+          "0409-1159",
+          "0409-1162",
+          "0409-1163",
+          "0409-1165",
+          "0409-9043",
+          "0409-9046",
+          "0409-9045",
+          "0409-9042"
+        ],
+        "product_type": [
+          "HUMAN PRESCRIPTION DRUG"
+        ],
+        "route": [
+          "INFILTRATION",
+          "PERINEURAL"
+        ],
+        "substance_name": [
+          "BUPIVACAINE HYDROCHLORIDE"
+        ],
+        "rxcui": [
+          "1012377",
+          "1012384",
+          "1012396",
+          "1012404",
+          "1672917",
+          "1672919",
+          "1724786",
+          "1724787",
+          "1724880",
+          "1724884",
+          "1725078",
+          "1725082",
+          "1867594",
+          "1867596"
+        ],
+        "spl_id": [
+          "6e442bfd-d3da-4913-8585-ce3485644364"
+        ],
+        "spl_set_id": [
+          "02a845c3-4521-4926-e397-25ab536e7cf6"
+        ],
+        "package_ndc": [
+          "0409-1159-18",
+          "0409-1159-01",
+          "0409-1159-19",
+          "0409-1159-02",
+          "0409-1160-18",
+          "0409-1160-01",
+          "0409-1162-18",
+          "0409-1162-01",
+          "0409-1162-19",
+          "0409-1162-02",
+          "0409-1163-18",
+          "0409-1163-01",
+          "0409-1165-18",
+          "0409-1165-01",
+          "0409-1165-19",
+          "0409-1165-02",
+          "0409-9043-11",
+          "0409-9043-01",
+          "0409-9046-11",
+          "0409-9046-01",
+          "0409-9045-11",
+          "0409-9045-01",
+          "0409-9045-16",
+          "0409-9045-17",
+          "0409-9042-11",
+          "0409-9042-01",
+          "0409-9042-16",
+          "0409-9042-17"
+        ],
+        "unii": [
+          "30Q7KI53AK",
+          "7TQO7W3VT8"
+        ]
+      },
+      "update_date": "12/07/2026",
+      "therapeutic_category": [
+        "Anesthesia"
+      ],
+      "dosage_form": "Injection",
+      "presentation": "Bupivacaine Hydrochloride, Injection, 125 mg/50 mL (2.5 mg/mL) (NDC 0409-1160-01)",
+      "company_name": "Hospira, Inc., a Pfizer Company",
+      "status": "Current"
+    },
+    {
+      "update_type": "Reverified",
+      "initial_posting_date": "07/14/2023",
+      "package_ndc": "47781-568-01",
+      "generic_name": "Lisdexamfetamine Dimesylate Capsule",
+      "contact_info": "844-842-8672 and email: CustomerService-US@alvogen.com",
+      "availability": "Available",
+      "openfda": {
+        "application_number": [
+          "ANDA214547"
+        ],
+        "brand_name": [
+          "LISDEXAMFETAMINE DIMESYLATE"
+        ],
+        "generic_name": [
+          "LISDEXAMFETAMINE DIMESYLATE"
+        ],
+        "manufacturer_name": [
+          "Alvogen Inc."
+        ],
+        "product_ndc": [
+          "47781-568",
+          "47781-562",
+          "47781-563",
+          "47781-564",
+          "47781-565",
+          "47781-566",
+          "47781-567"
+        ],
+        "product_type": [
+          "HUMAN PRESCRIPTION DRUG"
+        ],
+        "route": [
+          "ORAL"
+        ],
+        "substance_name": [
+          "LISDEXAMFETAMINE DIMESYLATE"
+        ],
+        "rxcui": [
+          "854830",
+          "854834",
+          "854838",
+          "854842",
+          "854846",
+          "854850",
+          "1593856"
+        ],
+        "spl_id": [
+          "db02ec6b-f17f-ab22-b671-e1ddb90e017c"
+        ],
+        "spl_set_id": [
+          "7f2dd6ee-3363-c87c-9693-ed838942556c"
+        ],
+        "package_ndc": [
+          "47781-562-01",
+          "47781-563-01",
+          "47781-564-01",
+          "47781-565-01",
+          "47781-566-01",
+          "47781-567-01",
+          "47781-568-01"
+        ],
+        "unii": [
+          "SJT761GEGS"
+        ]
+      },
+      "update_date": "12/16/2026",
+      "therapeutic_category": [
+        "Psychiatry"
+      ],
+      "dosage_form": "Capsule",
+      "presentation": "Lisdexamfetamine Dimesylate, Capsule, 70 mg (NDC 47781-568-01)",
+      "company_name": "Alvogen",
+      "status": "Current"
+    },
+    {
+      "update_type": "Reverified",
+      "initial_posting_date": "03/01/2022",
+      "package_ndc": "63323-824-74",
+      "generic_name": "Dextrose Monohydrate 10% Injection",
+      "contact_info": "888-386-1300",
+      "availability": "Available",
+      "related_info": "Check wholesalers for inventory",
+      "openfda": {
+        "application_number": [
+          "ANDA209448"
+        ],
+        "brand_name": [
+          "DEXTROSE"
+        ],
+        "generic_name": [
+          "DEXTROSE MONOHYDRATE"
+        ],
+        "manufacturer_name": [
+          "Fresenius Kabi USA, LLC"
+        ],
+        "product_ndc": [
+          "63323-824"
+        ],
+        "product_type": [
+          "HUMAN PRESCRIPTION DRUG"
+        ],
+        "route": [
+          "INTRAVENOUS"
+        ],
+        "substance_name": [
+          "DEXTROSE MONOHYDRATE"
+        ],
+        "rxcui": [
+          "1795477",
+          "1795480",
+          "1795481"
+        ],
+        "spl_id": [
+          "0591ab74-99a6-40ee-af96-80bc2ef423dc"
+        ],
+        "spl_set_id": [
+          "3b8f2692-4371-4f1a-95af-b41842131fdd"
+        ],
+        "package_ndc": [
+          "63323-824-24",
+          "63323-824-74",
+          "63323-824-25",
+          "63323-824-75",
+          "63323-824-26",
+          "63323-824-76"
+        ],
+        "unii": [
+          "LX22YL083G"
+        ]
+      },
+      "update_date": "12/15/2026",
+      "therapeutic_category": [
+        "Endocrinology/Metabolism",
+        "Gastroenterology",
+        "Other",
+        "Pediatric"
+      ],
+      "dosage_form": "Injection",
+      "presentation": "Dextrose 10% In Plastic Container, Injection, 100 mg/1 mL (NDC 63323-824-74)",
+      "company_name": "Fresenius Kabi USA, LLC",
+      "shortage_reason": "Demand increase for the drug",
+      "status": "Current"
+    },
+    {
+      "update_type": "Reverified",
+      "initial_posting_date": "04/02/2020",
+      "package_ndc": "25021-655-02",
+      "generic_name": "Midazolam Hydrochloride Injection",
+      "contact_info": "Avet Pharmaceuticals, Inc.: 855-228-9470; Sagent Pharmaceuticals: 866-625-1618",
+      "availability": "Unavailable",
+      "related_info": "Estimated recovery: TBD; Distributed by Sagent Pharmaceuticals",
+      "openfda": {
+        "application_number": [
+          "ANDA090696"
+        ],
+        "brand_name": [
+          "MIDAZOLAM"
+        ],
+        "generic_name": [
+          "MIDAZOLAM HYDROCHLORIDE"
+        ],
+        "manufacturer_name": [
+          "Sagent Pharmaceuticals"
+        ],
+        "product_ndc": [
+          "25021-655"
+        ],
+        "product_type": [
+          "HUMAN PRESCRIPTION DRUG"
+        ],
+        "route": [
+          "INTRAMUSCULAR",
+          "INTRAVENOUS"
+        ],
+        "substance_name": [
+          "MIDAZOLAM HYDROCHLORIDE"
+        ],
+        "spl_id": [
+          "4abdc71f-df4d-4992-8ff4-6b01ff71eb82"
+        ],
+        "spl_set_id": [
+          "e22611dd-1830-40af-9139-7cdb07f5a426"
+        ],
+        "package_ndc": [
+          "25021-655-02"
+        ],
+        "unii": [
+          "W7TTW573JJ"
+        ]
+      },
+      "update_date": "12/10/2026",
+      "therapeutic_category": [
+        "Anesthesia",
+        "Neurology"
+      ],
+      "dosage_form": "Injection",
+      "presentation": "Midazolam Hydrochloride, Injection, 1 mg/1 mL (NDC 25021-655-02)",
+      "company_name": "Gland Pharma Limited",
+      "shortage_reason": "Other",
+      "status": "Current"
+    },
+    {
+      "discontinued_date": "03/02/2026",
+      "update_type": "New",
+      "initial_posting_date": "03/02/2026",
+      "package_ndc": "0093-7767-24",
+      "generic_name": "Everolimus Tablet",
+      "contact_info": "800-545-8800",
+      "related_info": "Discontinuation of the manufacture of the drug",
+      "update_date": "03/02/2026",
+      "therapeutic_category": [
+        "Transplant"
+      ],
+      "dosage_form": "Tablet",
+      "presentation": "Everolimus, Tablet, 5 mg (NDC 0093-7767-24)",
+      "company_name": "Teva Pharmaceuticals USA, Inc.",
+      "status": "To Be Discontinued"
+    },
+    {
+      "discontinued_date": "08/13/2026",
+      "update_type": "New",
+      "initial_posting_date": "08/13/2026",
+      "package_ndc": "0228-2551-11",
+      "generic_name": "Diclofenac Sodium Tablet, Delayed Release",
+      "contact_info": "800-545-8800",
+      "related_info": "A business decision was made to discontinue manufacture of the drug.",
+      "openfda": {
+        "application_number": [
+          "ANDA074514"
+        ],
+        "brand_name": [
+          "DICLOFENAC SODIUM"
+        ],
+        "generic_name": [
+          "DICLOFENAC SODIUM"
+        ],
+        "manufacturer_name": [
+          "Actavis Pharma, Inc."
+        ],
+        "product_ndc": [
+          "0228-2551",
+          "0228-2550"
+        ],
+        "product_type": [
+          "HUMAN PRESCRIPTION DRUG"
+        ],
+        "route": [
+          "ORAL"
+        ],
+        "substance_name": [
+          "DICLOFENAC SODIUM"
+        ],
+        "rxcui": [
+          "855906",
+          "855926"
+        ],
+        "spl_id": [
+          "a1fbc994-b8a6-4759-be76-1cfd98275ca6"
+        ],
+        "spl_set_id": [
+          "a57b897e-0cbe-4ac3-969f-b00357a0cfa8"
+        ],
+        "package_ndc": [
+          "0228-2550-06",
+          "0228-2550-11",
+          "0228-2550-96",
+          "0228-2551-06",
+          "0228-2551-11",
+          "0228-2551-96"
+        ],
+        "unii": [
+          "QTG126297Q"
+        ]
+      },
+      "update_date": "08/13/2026",
+      "therapeutic_category": [
+        "Musculoskeletal",
+        "Rheumatology"
+      ],
+      "dosage_form": "Tablet",
+      "presentation": "Diclofenac Sodium, Tablet, Delayed Release, 75 mg (NDC 0228-2551-11)",
+      "company_name": "Teva Pharmaceuticals USA, Inc.",
+      "status": "To Be Discontinued"
+    },
+    {
+      "update_type": "Reverified",
+      "initial_posting_date": "03/01/2017",
+      "package_ndc": "0409-6625-14",
+      "generic_name": "Sodium Bicarbonate Injection",
+      "contact_info": "844-646-4398",
+      "availability": "Available",
+      "openfda": {
+        "application_number": [
+          "ANDA202432"
+        ],
+        "brand_name": [
+          "SODIUM BICARBONATE"
+        ],
+        "generic_name": [
+          "SODIUM BICARBONATE"
+        ],
+        "manufacturer_name": [
+          "Hospira, Inc."
+        ],
+        "product_ndc": [
+          "0409-6625"
+        ],
+        "product_type": [
+          "HUMAN PRESCRIPTION DRUG"
+        ],
+        "route": [
+          "INTRAVENOUS"
+        ],
+        "substance_name": [
+          "SODIUM BICARBONATE"
+        ],
+        "rxcui": [
+          "1868486"
+        ],
+        "spl_id": [
+          "dcc55d90-d55e-4e1a-9e48-5703cbc74a52",
+          "c39c0ef6-4140-4c6c-91c4-e43d67872b05"
+        ],
+        "spl_set_id": [
+          "8664c7ce-707b-4c6c-9ce4-7160b5f877f8",
+          "084f5572-8c1f-4802-b179-ca0cc838fc68"
+        ],
+        "package_ndc": [
+          "0409-6625-30",
+          "0409-6625-35",
+          "0409-6625-22",
+          "0409-6625-14"
+        ],
+        "unii": [
+          "8MDF5V39QO"
+        ]
+      },
+      "update_date": "12/07/2026",
+      "therapeutic_category": [
+        "Endocrinology/Metabolism",
+        "Gastroenterology",
+        "Pediatric"
+      ],
+      "dosage_form": "Injection",
+      "presentation": "Sodium Bicarbonate, Injection, 50 mEq/50 mL (8.4%, 1 mEq/mL) (NDC 0409-6625-14)",
+      "company_name": "Hospira, Inc., a Pfizer Company",
+      "status": "Current"
+    },
+    {
+      "update_type": "Reverified",
+      "initial_posting_date": "07/14/2023",
+      "package_ndc": "43547-607-10",
+      "generic_name": "Lisdexamfetamine Dimesylate Capsule",
+      "contact_info": "866-931-9829",
+      "availability": "Limited Availability",
+      "related_info": "On allocation",
+      "openfda": {
+        "application_number": [
+          "ANDA216266"
+        ],
+        "brand_name": [
+          "LISDEXAMFETAMINE DIMESYLATE"
+        ],
+        "generic_name": [
+          "LISDEXAMFETAMINE DIMESYLATE CAPSULES"
+        ],
+        "manufacturer_name": [
+          "Solco Healthcare US,LLC"
+        ],
+        "product_ndc": [
+          "43547-607",
+          "43547-602",
+          "43547-603",
+          "43547-604",
+          "43547-605",
+          "43547-606",
+          "43547-608"
+        ],
+        "product_type": [
+          "HUMAN PRESCRIPTION DRUG"
+        ],
+        "route": [
+          "ORAL"
+        ],
+        "substance_name": [
+          "LISDEXAMFETAMINE DIMESYLATE"
+        ],
+        "rxcui": [
+          "854830",
+          "854834",
+          "854838",
+          "854842",
+          "854846",
+          "854850",
+          "1593856"
+        ],
+        "spl_id": [
+          "d6435613-e052-4b4f-8bf7-4acb7458d8df"
+        ],
+        "spl_set_id": [
+          "68b10d9f-ca3e-493d-a309-45f1d7e08061"
+        ],
+        "package_ndc": [
+          "43547-602-10",
+          "43547-603-10",
+          "43547-604-10",
+          "43547-605-10",
+          "43547-606-10",
+          "43547-607-10",
+          "43547-608-10"
+        ],
+        "unii": [
+          "SJT761GEGS"
+        ]
+      },
+      "update_date": "06/29/2026",
+      "therapeutic_category": [
+        "Psychiatry"
+      ],
+      "dosage_form": "Capsule",
+      "presentation": "Lisdexamfetamine Dimesylate, Capsule, 60 mg (NDC 43547-607-10)",
+      "company_name": "Solco Healthcare US, LLC",
+      "shortage_reason": "Shortage of an active ingredient",
+      "status": "Current"
+    },
+    {
+      "update_type": "Reverified",
+      "initial_posting_date": "02/14/2022",
+      "package_ndc": "0990-7922-55",
+      "generic_name": "Dextrose Monohydrate 5% Injection",
+      "contact_info": "1-866-829-9025 or ProductAvailability@icumed.com",
+      "availability": "Available",
+      "related_info": "This product is distributed by ICU Medical. For questions regarding this product, please contact ICU Medical.",
+      "openfda": {
+        "application_number": [
+          "NDA016367"
+        ],
+        "brand_name": [
+          "DEXTROSE"
+        ],
+        "generic_name": [
+          "DEXTROSE MONOHYDRATE"
+        ],
+        "manufacturer_name": [
+          "ICU Medical, Inc."
+        ],
+        "product_ndc": [
+          "0990-7922",
+          "0990-7923",
+          "0990-7930"
+        ],
+        "product_type": [
+          "HUMAN PRESCRIPTION DRUG"
+        ],
+        "route": [
+          "INTRAVENOUS"
+        ],
+        "substance_name": [
+          "DEXTROSE MONOHYDRATE"
+        ],
+        "rxcui": [
+          "1795477",
+          "1795480",
+          "1795481",
+          "1795607",
+          "1795609",
+          "1795610",
+          "1795612",
+          "1795616",
+          "1795618",
+          "1795621"
+        ],
+        "spl_id": [
+          "06e4d957-1a56-4adb-a42b-fe0773b2fa97"
+        ],
+        "spl_set_id": [
+          "8b25b7e0-703e-4b43-a4eb-52863511602d"
+        ],
+        "package_ndc": [
+          "0990-7923-20",
+          "0990-7923-23",
+          "0990-7923-36",
+          "0990-7923-37",
+          "0990-7923-13",
+          "0990-7922-02",
+          "0990-7922-03",
+          "0990-7922-09",
+          "0990-7922-53",
+          "0990-7922-55",
+          "0990-7922-61",
+          "0990-7930-02",
+          "0990-7930-03",
+          "0990-7930-09"
+        ],
+        "unii": [
+          "LX22YL083G"
+        ]
+      },
+      "update_date": "12/15/2026",
+      "therapeutic_category": [
+        "Endocrinology/Metabolism",
+        "Gastroenterology",
+        "Other",
+        "Pediatric"
+      ],
+      "dosage_form": "Injection",
+      "presentation": "Dextrose 5% In Plastic Container, Injection, 5 g/100 mL (NDC 0990-7922-55)",
+      "company_name": "Otsuka ICU Medical LLC",
+      "status": "Current"
+    },
+    {
+      "update_type": "Revised",
+      "initial_posting_date": "10/31/2017",
+      "package_ndc": "76045-004-11",
+      "generic_name": "Morphine Sulfate Injection",
+      "contact_info": "888-386-1300",
+      "availability": "Unavailable",
+      "related_info": "Next release February 2027. Check wholesalers for inventory.",
+      "openfda": {
+        "application_number": [
+          "NDA204223"
+        ],
+        "brand_name": [
+          "MORPHINE SULFATE"
+        ],
+        "generic_name": [
+          "MORPHINE SULFATE"
+        ],
+        "manufacturer_name": [
+          "Fresenius Kabi, USA LLC"
+        ],
+        "product_ndc": [
+          "76045-004",
+          "76045-238",
+          "76045-005",
+          "76045-006",
+          "76045-007",
+          "76045-008"
+        ],
+        "product_type": [
+          "HUMAN PRESCRIPTION DRUG"
+        ],
+        "route": [
+          "INTRAMUSCULAR",
+          "INTRAVENOUS"
+        ],
+        "substance_name": [
+          "MORPHINE SULFATE"
+        ],
+        "rxcui": [
+          "894912",
+          "894914",
+          "998212",
+          "998213",
+          "1442790",
+          "2752697"
+        ],
+        "spl_id": [
+          "e61f6eb4-cc71-47d3-b2f6-5e689c773779"
+        ],
+        "spl_set_id": [
+          "1f53de80-efc8-4930-b3e3-fba0d026af05"
+        ],
+        "package_ndc": [
+          "76045-238-01",
+          "76045-238-10",
+          "76045-004-01",
+          "76045-004-11",
+          "76045-005-01",
+          "76045-005-11",
+          "76045-006-01",
+          "76045-006-11",
+          "76045-007-01",
+          "76045-007-11",
+          "76045-008-01",
+          "76045-008-11"
+        ],
+        "unii": [
+          "X3P646A2J0"
+        ]
+      },
+      "update_date": "12/15/2026",
+      "therapeutic_category": [
+        "Analgesia/Addiction"
+      ],
+      "dosage_form": "Injection",
+      "presentation": "Morphine Sulfate, Injection, 2 mg/1 mL (NDC 76045-004-11)",
+      "company_name": "Fresenius Kabi USA, LLC",
+      "shortage_reason": "Other",
+      "status": "Current"
+    },
+    {
+      "update_type": "Reverified",
+      "initial_posting_date": "12/20/2023",
+      "package_ndc": "0641-6026-05",
+      "generic_name": "Fentanyl Citrate Injection",
+      "contact_info": "800-631-2174",
+      "availability": "Unavailable",
+      "related_info": "Inventory available in vial presentations.",
+      "update_date": "12/14/2026",
+      "therapeutic_category": [
+        "Analgesia/Addiction",
+        "Pediatric"
+      ],
+      "dosage_form": "Injection",
+      "presentation": "Fentanyl Citrate, Injection, 50 ug/1 mL (NDC 0641-6026-05)",
+      "company_name": "Hikma Pharmaceuticals USA, Inc.",
+      "shortage_reason": "Other",
+      "status": "Current"
+    },
+    {
+      "update_type": "Reverified",
+      "initial_posting_date": "10/12/2022",
+      "package_ndc": "11534-196-01",
+      "generic_name": "Amphetamine Aspartate Monohydrate, Amphetamine Sulfate, Dextroamphetamine Saccharate, Dextroamphetamine Sulfate Tablet",
+      "contact_info": "732-382-6085 Monday to Friday 9 am to 3:45 pm",
+      "availability": "Available",
+      "openfda": {
+        "application_number": [
+          "ANDA209799"
+        ],
+        "brand_name": [
+          "DEXTROAMPHETAMINE SACCHARATE, AMPHETAMINE ASPARTATE, DEXTROAMPHETAMINE SULFATE AND AMPHETAMINE SULFATE"
+        ],
+        "generic_name": [
+          "DEXTROAMPHETAMINE SACCHARATE, AMPHETAMINE ASPARTATE, DEXTROAMPHETAMINE SULFATE AND AMPHETAMINE SULFATE"
+        ],
+        "manufacturer_name": [
+          "SUNRISE PHARMACEUTICAL, INC."
+        ],
+        "product_ndc": [
+          "11534-196",
+          "11534-190",
+          "11534-191",
+          "11534-192",
+          "11534-193",
+          "11534-194",
+          "11534-195"
+        ],
+        "product_type": [
+          "HUMAN PRESCRIPTION DRUG"
+        ],
+        "route": [
+          "ORAL"
+        ],
+        "substance_name": [
+          "DEXTROAMPHETAMINE SACCHARATE",
+          "AMPHETAMINE ASPARTATE MONOHYDRATE",
+          "DEXTROAMPHETAMINE SULFATE",
+          "AMPHETAMINE SULFATE"
+        ],
+        "rxcui": [
+          "541363",
+          "541878",
+          "541892",
+          "577957",
+          "577961",
+          "687043",
+          "1009145"
+        ],
+        "spl_id": [
+          "60dcfbf6-d07a-4010-ae77-8a9ae4529828"
+        ],
+        "spl_set_id": [
+          "ac102599-3a5b-4154-899e-6ff262be7ff7"
+        ],
+        "package_ndc": [
+          "11534-190-01",
+          "11534-190-03",
+          "11534-191-01",
+          "11534-191-03",
+          "11534-192-01",
+          "11534-192-03",
+          "11534-193-01",
+          "11534-193-03",
+          "11534-194-01",
+          "11534-194-03",
+          "11534-195-01",
+          "11534-195-03",
+          "11534-196-01",
+          "11534-196-03"
+        ],
+        "unii": [
+          "G83415V073",
+          "6DPV8NK46S",
+          "O1ZPV620O4",
+          "JJ768O327N"
+        ]
+      },
+      "update_date": "12/16/2026",
+      "therapeutic_category": [
+        "Psychiatry"
+      ],
+      "dosage_form": "Tablet",
+      "presentation": "Amphetamine Aspartate Monohydrate, Amphetamine Sulfate, Dextroamphetamine Saccharate, Dextroamphetamine Sulfate, Tablet, 7.5 mg; 7.5 mg; 7.5 mg; 7.5 mg (NDC 11534-196-01)",
+      "company_name": "Sunrise Pharmaceutical, Inc.",
+      "status": "Current"
+    },
+    {
+      "update_type": "Reverified",
+      "initial_posting_date": "11/23/2021",
+      "package_ndc": "0409-4887-50",
+      "generic_name": "Sterile Water Injection",
+      "contact_info": "844-646-4398",
+      "availability": "Available",
+      "openfda": {
+        "application_number": [
+          "NDA018801"
+        ],
+        "brand_name": [
+          "STERILE WATER"
+        ],
+        "generic_name": [
+          "WATER"
+        ],
+        "manufacturer_name": [
+          "Hospira, Inc."
+        ],
+        "product_ndc": [
+          "0409-4887"
+        ],
+        "product_type": [
+          "HUMAN PRESCRIPTION DRUG"
+        ],
+        "route": [
+          "INTRAMUSCULAR",
+          "INTRAVENOUS",
+          "SUBCUTANEOUS"
+        ],
+        "substance_name": [
+          "WATER"
+        ],
+        "spl_id": [
+          "055437a7-5be5-414a-a97a-946e2730fe12"
+        ],
+        "spl_set_id": [
+          "2b9ea23a-f9e9-48a8-25b7-519e3bbd6828"
+        ],
+        "package_ndc": [
+          "0409-4887-25",
+          "0409-4887-99",
+          "0409-4887-31",
+          "0409-4887-05",
+          "0409-4887-17",
+          "0409-4887-10",
+          "0409-4887-32",
+          "0409-4887-34",
+          "0409-4887-23",
+          "0409-4887-20",
+          "0409-4887-24",
+          "0409-4887-50"
+        ],
+        "unii": [
+          "059QF0KO0R"
+        ]
+      },
+      "update_date": "12/07/2026",
+      "therapeutic_category": [
+        "Other"
+      ],
+      "dosage_form": "Injection",
+      "presentation": "Sterile Water, Injection, 1 mL/1 mL (NDC 0409-4887-50)",
+      "company_name": "Hospira, Inc., a Pfizer Company",
+      "status": "Current"
+    },
+    {
+      "update_type": "Reverified",
+      "initial_posting_date": "07/14/2023",
+      "package_ndc": "59417-106-10",
+      "generic_name": "Lisdexamfetamine Dimesylate Capsule",
+      "contact_info": "877-TAKEDA-7 (1-877-825-3327)",
+      "availability": "Available",
+      "openfda": {
+        "application_number": [
+          "NDA021977"
+        ],
+        "brand_name": [
+          "VYVANSE"
+        ],
+        "generic_name": [
+          "LISDEXAMFETAMINE DIMESYLATE"
+        ],
+        "manufacturer_name": [
+          "Takeda Pharmaceuticals America, Inc."
+        ],
+        "product_ndc": [
+          "59417-106",
+          "59417-101",
+          "59417-102",
+          "59417-103",
+          "59417-104",
+          "59417-105",
+          "59417-107",
+          "59417-115",
+          "59417-116",
+          "59417-117",
+          "59417-118",
+          "59417-119",
+          "59417-120"
+        ],
+        "product_type": [
+          "HUMAN PRESCRIPTION DRUG"
+        ],
+        "route": [
+          "ORAL"
+        ],
+        "substance_name": [
+          "LISDEXAMFETAMINE DIMESYLATE"
+        ],
+        "rxcui": [
+          "854830",
+          "854832",
+          "854834",
+          "854836",
+          "854838",
+          "854840",
+          "854842",
+          "854844",
+          "854846",
+          "854848",
+          "854850",
+          "854852",
+          "1593856",
+          "1593858",
+          "1871456",
+          "1871459",
+          "1871460",
+          "1871461",
+          "1871462",
+          "1871463",
+          "1871464",
+          "1871465",
+          "1871466",
+          "1871467",
+          "1871468",
+          "1871469"
+        ],
+        "spl_id": [
+          "81d087b6-4cb4-466a-9693-679edeb062e2"
+        ],
+        "spl_set_id": [
+          "704e4378-ca83-445c-8b45-3cfa51c1ecad"
+        ],
+        "package_ndc": [
+          "59417-101-10",
+          "59417-102-10",
+          "59417-103-10",
+          "59417-104-10",
+          "59417-105-10",
+          "59417-106-10",
+          "59417-107-10",
+          "59417-115-01",
+          "59417-116-01",
+          "59417-117-01",
+          "59417-118-01",
+          "59417-119-01",
+          "59417-120-01"
+        ],
+        "unii": [
+          "SJT761GEGS"
+        ]
+      },
+      "update_date": "12/01/2026",
+      "therapeutic_category": [
+        "Psychiatry"
+      ],
+      "dosage_form": "Capsule",
+      "presentation": "Vyvanse, Capsule, 60 mg (NDC 59417-106-10)",
+      "company_name": "Takeda Pharmaceuticals USA Inc.",
+      "status": "Current"
+    },
+    {
+      "update_type": "Reverified",
+      "initial_posting_date": "10/12/2022",
+      "package_ndc": "11534-194-01",
+      "generic_name": "Amphetamine Aspartate Monohydrate, Amphetamine Sulfate, Dextroamphetamine Saccharate, Dextroamphetamine Sulfate Tablet",
+      "contact_info": "732-382-6085 Monday to Friday 9 am to 3:45 pm",
+      "availability": "Available",
+      "openfda": {
+        "application_number": [
+          "ANDA209799"
+        ],
+        "brand_name": [
+          "DEXTROAMPHETAMINE SACCHARATE, AMPHETAMINE ASPARTATE, DEXTROAMPHETAMINE SULFATE AND AMPHETAMINE SULFATE"
+        ],
+        "generic_name": [
+          "DEXTROAMPHETAMINE SACCHARATE, AMPHETAMINE ASPARTATE, DEXTROAMPHETAMINE SULFATE AND AMPHETAMINE SULFATE"
+        ],
+        "manufacturer_name": [
+          "SUNRISE PHARMACEUTICAL, INC."
+        ],
+        "product_ndc": [
+          "11534-194",
+          "11534-190",
+          "11534-191",
+          "11534-192",
+          "11534-193",
+          "11534-195",
+          "11534-196"
+        ],
+        "product_type": [
+          "HUMAN PRESCRIPTION DRUG"
+        ],
+        "route": [
+          "ORAL"
+        ],
+        "substance_name": [
+          "DEXTROAMPHETAMINE SACCHARATE",
+          "AMPHETAMINE ASPARTATE MONOHYDRATE",
+          "DEXTROAMPHETAMINE SULFATE",
+          "AMPHETAMINE SULFATE"
+        ],
+        "rxcui": [
+          "541363",
+          "541878",
+          "541892",
+          "577957",
+          "577961",
+          "687043",
+          "1009145"
+        ],
+        "spl_id": [
+          "60dcfbf6-d07a-4010-ae77-8a9ae4529828"
+        ],
+        "spl_set_id": [
+          "ac102599-3a5b-4154-899e-6ff262be7ff7"
+        ],
+        "package_ndc": [
+          "11534-190-01",
+          "11534-190-03",
+          "11534-191-01",
+          "11534-191-03",
+          "11534-192-01",
+          "11534-192-03",
+          "11534-193-01",
+          "11534-193-03",
+          "11534-194-01",
+          "11534-194-03",
+          "11534-195-01",
+          "11534-195-03",
+          "11534-196-01",
+          "11534-196-03"
+        ],
+        "unii": [
+          "G83415V073",
+          "6DPV8NK46S",
+          "O1ZPV620O4",
+          "JJ768O327N"
+        ]
+      },
+      "update_date": "12/16/2026",
+      "therapeutic_category": [
+        "Psychiatry"
+      ],
+      "dosage_form": "Tablet",
+      "presentation": "Amphetamine Aspartate Monohydrate, Amphetamine Sulfate, Dextroamphetamine Saccharate, Dextroamphetamine Sulfate, Tablet, 3.75 mg; 3.75 mg; 3.75 mg; 3.75 mg (NDC 11534-194-01)",
+      "company_name": "Sunrise Pharmaceutical, Inc.",
+      "status": "Current"
+    },
+    {
+      "discontinued_date": "03/25/2026",
+      "update_type": "New",
+      "initial_posting_date": "03/25/2026",
+      "package_ndc": "13668-354-01",
+      "generic_name": "Nebivolol Hydrochloride Tablet",
+      "contact_info": "908-280-3333",
+      "related_info": "Discontinuation of the manufacture of the drug",
+      "update_date": "03/25/2026",
+      "therapeutic_category": [
+        "Cardiovascular"
+      ],
+      "dosage_form": "Tablet",
+      "presentation": "Nebivolol Hydrochloride, Tablet, 5 mg (NDC 13668-354-01)",
+      "company_name": "Torrent Pharmaceuticals Limited",
+      "status": "To Be Discontinued"
+    },
+    {
+      "update_type": "Revised",
+      "initial_posting_date": "04/07/2020",
+      "package_ndc": "0409-6102-04",
+      "generic_name": "Furosemide Injection",
+      "contact_info": "844-646-4398",
+      "availability": "Limited Availability",
+      "related_info": "Limited Supply Available. Next Delivery and Estimated Recovery: December 2026; Shortage per Manufacturer: Manufacturing Delay",
+      "openfda": {
+        "application_number": [
+          "NDA018667"
+        ],
+        "brand_name": [
+          "FUROSEMIDE"
+        ],
+        "generic_name": [
+          "FUROSEMIDE"
+        ],
+        "manufacturer_name": [
+          "Hospira, Inc."
+        ],
+        "product_ndc": [
+          "0409-6102"
+        ],
+        "product_type": [
+          "HUMAN PRESCRIPTION DRUG"
+        ],
+        "route": [
+          "INTRAMUSCULAR",
+          "INTRAVENOUS"
+        ],
+        "substance_name": [
+          "FUROSEMIDE"
+        ],
+        "rxcui": [
+          "1719286",
+          "1719290",
+          "1719291"
+        ],
+        "spl_id": [
+          "e598e8a6-c854-48f5-a412-fb6a6783774a",
+          "981d5143-60cd-4987-9b47-dec24c10de42"
+        ],
+        "spl_set_id": [
+          "aaced7a8-c3d7-4d66-8c07-aa407b8b3f35",
+          "39fd32f2-6bb7-4a65-d298-e48d26bc80c7"
+        ],
+        "package_ndc": [
+          "0409-6102-35",
+          "0409-6102-25",
+          "0409-6102-36",
+          "0409-6102-26",
+          "0409-6102-37",
+          "0409-6102-27",
+          "0409-6102-19",
+          "0409-6102-02",
+          "0409-6102-18",
+          "0409-6102-04",
+          "0409-6102-20",
+          "0409-6102-10"
+        ],
+        "nui": [
+          "N0000175366",
+          "N0000175590"
+        ],
+        "pharm_class_pe": [
+          "Increased Diuresis at Loop of Henle [PE]"
+        ],
+        "pharm_class_epc": [
+          "Loop Diuretic [EPC]"
+        ],
+        "unii": [
+          "7LXU5N7ZO5"
+        ]
+      },
+      "update_date": "12/07/2026",
+      "therapeutic_category": [
+        "Cardiovascular"
+      ],
+      "dosage_form": "Injection",
+      "presentation": "Furosemide, Injection, 40 mg/4 mL (10 mg/1 mL) (NDC 0409-6102-04)",
+      "company_name": "Hospira, Inc., a Pfizer Company",
+      "shortage_reason": "Other",
+      "status": "Current"
+    },
+    {
+      "update_type": "Reverified",
+      "initial_posting_date": "11/06/2017",
+      "package_ndc": "0409-0042-12",
+      "generic_name": "Dopamine Hydrochloride Injection",
+      "contact_info": "844-646-4398",
+      "availability": "Available",
+      "openfda": {
+        "application_number": [
+          "NDA018826"
+        ],
+        "brand_name": [
+          "DOPAMINE HYDROCHLORIDE IN DEXTROSE"
+        ],
+        "generic_name": [
+          "DOPAMINE HYDROCHLORIDE IN DEXTROSE"
+        ],
+        "manufacturer_name": [
+          "Hospira, Inc."
+        ],
+        "product_ndc": [
+          "0409-0042",
+          "0409-7809",
+          "0409-7810",
+          "0409-1858"
+        ],
+        "product_type": [
+          "HUMAN PRESCRIPTION DRUG"
+        ],
+        "route": [
+          "INTRAVENOUS"
+        ],
+        "substance_name": [
+          "DOPAMINE HYDROCHLORIDE"
+        ],
+        "rxcui": [
+          "1292887",
+          "1743877",
+          "1743879"
+        ],
+        "spl_id": [
+          "12a614df-d706-42a2-9020-5397700cc2e9"
+        ],
+        "spl_set_id": [
+          "08f23f6e-150d-45ea-098e-f2edf64c21a1"
+        ],
+        "package_ndc": [
+          "0409-7809-11",
+          "0409-7809-22",
+          "0409-7809-31",
+          "0409-7809-24",
+          "0409-7810-11",
+          "0409-7810-22",
+          "0409-0042-01",
+          "0409-0042-12",
+          "0409-1858-01",
+          "0409-1858-12"
+        ],
+        "unii": [
+          "7L3E358N9L"
+        ]
+      },
+      "update_date": "12/07/2026",
+      "therapeutic_category": [
+        "Cardiovascular"
+      ],
+      "dosage_form": "Injection",
+      "presentation": "Dopamine Hydrochloride In Dextrose 5% In Plastic Container, Injection, 400 mg/250 mL (1.6 mg/1 mL) (NDC 0409-0042-12)",
+      "company_name": "Hospira, Inc., a Pfizer Company",
+      "status": "Current"
+    },
+    {
+      "discontinued_date": "12/07/2026",
+      "update_type": "New",
+      "initial_posting_date": "12/07/2026",
+      "package_ndc": "45963-607-55",
+      "generic_name": "Vinorelbine Tartrate Injection",
+      "contact_info": "800-545-8800",
+      "related_info": "Discontinuation of the manufacture of the drug",
+      "openfda": {
+        "application_number": [
+          "ANDA078011"
+        ],
+        "brand_name": [
+          "VINORELBINE"
+        ],
+        "generic_name": [
+          "VINORELBINE"
+        ],
+        "manufacturer_name": [
+          "Actavis Pharma, Inc."
+        ],
+        "product_ndc": [
+          "45963-607"
+        ],
+        "product_type": [
+          "HUMAN PRESCRIPTION DRUG"
+        ],
+        "route": [
+          "INTRAVENOUS"
+        ],
+        "substance_name": [
+          "VINORELBINE TARTRATE"
+        ],
+        "rxcui": [
+          "1729418",
+          "1729422"
+        ],
+        "spl_id": [
+          "1a467892-817b-4ff8-a58e-b69e0c3462cc"
+        ],
+        "spl_set_id": [
+          "dd3dcc9a-e40c-4677-9ee6-f318e7c7d835"
+        ],
+        "package_ndc": [
+          "45963-607-55",
+          "45963-607-56"
+        ],
+        "unii": [
+          "253GQW851Q"
+        ]
+      },
+      "update_date": "12/07/2026",
+      "therapeutic_category": [
+        "Oncology"
+      ],
+      "dosage_form": "Injection",
+      "presentation": "Vinorelbine Tartrate, Injection, 10 mg/1 mL (NDC 45963-607-55)",
+      "company_name": "Teva Pharmaceuticals USA, Inc.",
+      "status": "To Be Discontinued"
+    },
+    {
+      "discontinued_date": "12/22/2025",
+      "update_type": "New",
+      "initial_posting_date": "12/22/2025",
+      "package_ndc": "0832-0274-11",
+      "generic_name": "Morphine Sulfate Tablet",
+      "contact_info": "763-315-2000",
+      "related_info": "Discontinuation of the manufacture of the drug",
+      "openfda": {
+        "application_number": [
+          "ANDA210610"
+        ],
+        "brand_name": [
+          "MORPHINE SULFATE"
+        ],
+        "generic_name": [
+          "MORPHINE SULFATE"
+        ],
+        "manufacturer_name": [
+          "Upsher-Smith Laboratories, LLC"
+        ],
+        "product_ndc": [
+          "0832-0274",
+          "0832-0273"
+        ],
+        "product_type": [
+          "HUMAN PRESCRIPTION DRUG"
+        ],
+        "route": [
+          "ORAL"
+        ],
+        "substance_name": [
+          "MORPHINE SULFATE"
+        ],
+        "rxcui": [
+          "892582",
+          "892672"
+        ],
+        "spl_id": [
+          "46a682fc-0430-5a66-e063-6294a90a6179"
+        ],
+        "spl_set_id": [
+          "5ceb3205-2f8d-4ba3-9f27-dc328bab4fa1"
+        ],
+        "package_ndc": [
+          "0832-0273-11",
+          "0832-0274-11"
+        ],
+        "unii": [
+          "X3P646A2J0"
+        ]
+      },
+      "update_date": "12/22/2025",
+      "therapeutic_category": [
+        "Analgesia/Addiction"
+      ],
+      "dosage_form": "Tablet",
+      "presentation": "Morphine Sulfate, Tablet, 30 mg (NDC 0832-0274-11)",
+      "company_name": "Upsher-Smith Laboratories, LLC",
+      "status": "To Be Discontinued"
+    },
+    {
+      "discontinued_date": "12/17/2026",
+      "update_type": "New",
+      "initial_posting_date": "12/17/2026",
+      "package_ndc": "0781-3476-95",
+      "generic_name": "Fondaparinux Sodium Injection",
+      "contact_info": "Sandoz: 800-525-8747",
+      "related_info": "Marketed by Sandoz Inc.; Discontinuation of the manufacture of the drug",
+      "openfda": {
+        "application_number": [
+          "ANDA206812"
+        ],
+        "brand_name": [
+          "FONDAPARINUX SODIUM"
+        ],
+        "generic_name": [
+          "FONDAPARINUX SODIUM"
+        ],
+        "manufacturer_name": [
+          "Sandoz Inc."
+        ],
+        "product_ndc": [
+          "0781-3476",
+          "0781-3443",
+          "0781-3454",
+          "0781-3465"
+        ],
+        "product_type": [
+          "HUMAN PRESCRIPTION DRUG"
+        ],
+        "route": [
+          "SUBCUTANEOUS"
+        ],
+        "substance_name": [
+          "FONDAPARINUX SODIUM"
+        ],
+        "rxcui": [
+          "861356",
+          "861360",
+          "861363",
+          "861365"
+        ],
+        "spl_id": [
+          "3d5a4b69-462b-7e51-e063-6294a90a0721"
+        ],
+        "spl_set_id": [
+          "baa50757-a927-4d56-a933-5d7798fe6ab0"
+        ],
+        "package_ndc": [
+          "0781-3443-94",
+          "0781-3443-12",
+          "0781-3443-95",
+          "0781-3454-94",
+          "0781-3454-12",
+          "0781-3454-95",
+          "0781-3465-94",
+          "0781-3465-12",
+          "0781-3465-95",
+          "0781-3476-94",
+          "0781-3476-12",
+          "0781-3476-95"
+        ],
+        "unii": [
+          "X0Q6N9USOZ"
+        ]
+      },
+      "update_date": "12/17/2026",
+      "therapeutic_category": [
+        "Hematology"
+      ],
+      "dosage_form": "Injection",
+      "presentation": "Fondaparinux Sodium, Injection, 10 mg/.8 mL (NDC 0781-3476-95)",
+      "company_name": "Jiangsu Hengrui Pharmaceuticals Co., Ltd.",
+      "status": "To Be Discontinued"
+    }
+  ]
+}
