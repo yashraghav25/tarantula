@@ -7,7 +7,7 @@
  * links to; a page without `products` (the index) has no products.
  */
 import { z } from "zod";
-import type { FetchedPage } from "../contract.ts";
+import type { FetchedPage, Row } from "../contract.ts";
 
 export const PriceDimensionSchema = z.looseObject({
   unit: z.string(),
@@ -30,6 +30,18 @@ export const OfferProductSchema = z.looseObject({
   productFamily: z.string().optional(),
   attributes: z.looseObject({}),
 });
+
+export const OfferAttributesSchema = z.looseObject({
+  servicename: z.string().optional(),
+  servicecode: z.string().optional(),
+  regionCode: z.string().optional(),
+  usagetype: z.string().optional(),
+});
+
+function nonEmpty(value: string | undefined): string | undefined {
+  const trimmed = value?.trim();
+  return trimmed === undefined || trimmed === "" ? undefined : trimmed;
+}
 
 /** One product of an offer file with its on-demand price dimensions and the URL of the page it came from. */
 export type OfferProduct = {
@@ -71,4 +83,40 @@ export function offerProducts(pages: readonly FetchedPage[]): OfferProduct[] {
     }
   }
   return products;
+}
+
+/**
+ * One row per offer product and on-demand price dimension, with the common AWS price list fields.
+ * Products or dimensions missing any required field or a finite USD price are left out.
+ */
+export function offerPriceRows(pages: readonly FetchedPage[], seenDate: string): Row[] {
+  const rows: Row[] = [];
+  for (const product of offerProducts(pages)) {
+    const parsed = OfferAttributesSchema.safeParse(product.attributes);
+    if (!parsed.success) continue;
+    const attributes = parsed.data;
+    const service = nonEmpty(attributes.servicename) ?? nonEmpty(attributes.servicecode);
+    const region = nonEmpty(attributes.regionCode);
+    const usageType = nonEmpty(attributes.usagetype);
+    const sku = nonEmpty(product.sku);
+    if (service === undefined || region === undefined || usageType === undefined || sku === undefined) continue;
+    for (const dimension of product.dimensions) {
+      const unit = nonEmpty(dimension.unit);
+      const description = nonEmpty(dimension.description);
+      const price = usdPerUnit(dimension);
+      if (unit === undefined || description === undefined || price === null) continue;
+      rows.push({
+        service,
+        sku,
+        region,
+        usage_type: usageType,
+        unit,
+        description,
+        price_usd: price,
+        source_url: product.sourceUrl,
+        seen_date: seenDate,
+      });
+    }
+  }
+  return rows;
 }
