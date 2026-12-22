@@ -7,7 +7,7 @@ import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { shipBranch, type ShipDeps, type ShipOutcome } from "../builder/ship.ts";
-import { prepareWorktree, writeFiles } from "../builder/worktree.ts";
+import { prepareWorktree, worktreePath, writeFiles } from "../builder/worktree.ts";
 import type { Target } from "../targets.ts";
 import type { ShiftPlan } from "./plan.ts";
 
@@ -31,7 +31,8 @@ export async function publishData(deps: ShipDeps & { stateDir: string }, plan: S
   const files = await deps.steps<string[]>(`data:${plan.id}:files`, () => shiftDataFiles(deps.stateDir, targets, plan.night));
   if (files.length === 0) return { status: "skipped", reason: "no rows were saved this shift", branch: null, pr: null };
   const worktree = await deps.steps<string>(`data:${plan.id}:worktree`, async () => {
-    const path = await prepareWorktree({ exec: deps.exec, repoDir: deps.repoDir }, deps.stateDir, branch);
+    await prepareWorktree({ exec: deps.exec, repoDir: deps.repoDir }, deps.stateDir, branch);
+    const path = worktreePath(deps.stateDir, branch);
     const contents: Record<string, string> = {};
     for (const file of files) contents[file] = await readFile(join(deps.stateDir, file), "utf8");
     await writeFiles(path, contents);

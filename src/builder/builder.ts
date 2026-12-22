@@ -22,7 +22,7 @@ import type { GitHub } from "./github.ts";
 import { buildPrompt } from "./prompt.ts";
 import { shipBranch, type ShipOutcome, type ShipStatus } from "./ship.ts";
 import type { TirionBuilds } from "./tirion-build.ts";
-import { crewBranch, prepareWorktree, writeFiles } from "./worktree.ts";
+import { crewBranch, prepareWorktree, worktreePath, writeFiles } from "./worktree.ts";
 
 export const EXTRACTOR_SCOPE = ["src/extractors/", "test/"] as const;
 
@@ -107,7 +107,8 @@ class Build {
 
   private async prepare(plan: Plan): Promise<string> {
     const { target, pages, evidence, kind } = this.request;
-    const worktree = await prepareWorktree({ exec: this.deps.exec, repoDir: this.deps.repoDir }, this.deps.stateDir, plan.branch);
+    await prepareWorktree({ exec: this.deps.exec, repoDir: this.deps.repoDir }, this.deps.stateDir, plan.branch);
+    const worktree = worktreePath(this.deps.stateDir, plan.branch);
     const fixtureFiles = pages.map((_, i) => `test/fixtures/${target.id}/page-${i + 1}.json`);
     const files: Record<string, string> = { [`test/fixtures/${target.id}/urls.json`]: `${JSON.stringify(pages.map((p) => p.url))}\n` };
     pages.forEach((page, i) => {

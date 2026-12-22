@@ -35,16 +35,18 @@ export function worktreePath(stateDir: string, branch: string): string {
   return resolve(stateDir, "worktrees", branch.slice("crew/".length));
 }
 
-/** A worktree for the branch, made from local main; an existing one (after a restart) is reused. */
-export async function prepareWorktree(ctx: GitContext, stateDir: string, branch: string): Promise<string> {
+/**
+ * Makes the branch's worktree at `worktreePath(stateDir, branch)` from local main; an existing one (after a
+ * restart) is reused.
+ */
+export async function prepareWorktree(ctx: GitContext, stateDir: string, branch: string): Promise<void> {
   const path = worktreePath(stateDir, branch);
-  if (existsSync(join(path, ".git"))) return path;
+  if (existsSync(join(path, ".git"))) return;
   await mkdir(dirname(path), { recursive: true });
   const branchExists = (await git(ctx, ctx.repoDir, ["rev-parse", "--verify", "--quiet", `refs/heads/${branch}`])).code === 0;
   const args = branchExists ? ["worktree", "add", path, branch] : ["worktree", "add", "-b", branch, path, "main"];
   await gitOk(ctx, ctx.repoDir, args);
   await linkNodeModules(ctx.repoDir, path);
-  return path;
 }
 
 /** The worktree shares the checkout's node_modules through a junction, so its tests run without an install. */
