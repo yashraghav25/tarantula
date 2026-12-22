@@ -352,6 +352,28 @@ describe("Builder", () => {
     expect(gh.counts.merge).toBe(0);
   });
 
+  it("runs only test/extractors in the worktree, on the first try and the fix attempt; the whole suite is left to the required check", async () => {
+    const { gh, deps } = await setup();
+    const two = twoTries();
+    const rest: BuilderDeps = { ...deps };
+    delete rest.testCommand;
+    const vitestRuns: { args: readonly string[]; cwd: string }[] = [];
+    const exec: typeof deps.exec = async (request) => {
+      if (!request.args.includes("node_modules/vitest/vitest.mjs")) return deps.exec(request);
+      vitestRuns.push({ args: request.args, cwd: request.cwd });
+      return { code: vitestRuns.length === 1 ? 1 : 0, stdout: vitestRuns.length === 1 ? "1 failed" : "passed", stderr: "" };
+    };
+
+    const outcome = await buildExtractor({ ...rest, exec, tirion: two.tirion }, request);
+
+    expect(outcome).toMatchObject({ status: "merged", fix_attempt: "tests" });
+    expect(vitestRuns.map((r) => [r.args.join(" "), r.cwd.split(/[\\/]/).at(-1)])).toEqual([
+      ["node_modules/vitest/vitest.mjs run test/extractors", "demo-20261222-0130"],
+      ["node_modules/vitest/vitest.mjs run test/extractors", "demo-20261222-0130"],
+    ]);
+    expect(gh.counts.merge).toBe(1);
+  });
+
   it("pushes nothing when the tests fail in the worktree", async () => {
     const { gh, deps } = await setup();
     const outcome = await buildExtractor({ ...deps, testCommand: { command: process.execPath, args: ["-e", "process.exit(1)"] } }, request);

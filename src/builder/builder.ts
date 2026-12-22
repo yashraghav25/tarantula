@@ -34,6 +34,14 @@ import { crewBranch, prepareWorktree, worktreePath, writeFiles } from "./worktre
 
 export const EXTRACTOR_SCOPE = ["src/extractors/", "test/"] as const;
 
+/**
+ * The Builder's own test run in the worktree, first try and fix attempt: test/extractors only (the extractor
+ * tests and src/extractors/shared/'s), seconds instead of the whole suite's 2 to 3 minutes. A build can change only
+ * src/extractors/ and test/, and nothing merges until the required `tests` check has run the whole suite on the
+ * PR's head commit.
+ */
+export const WORKTREE_TEST_COMMAND = { command: process.execPath, args: ["node_modules/vitest/vitest.mjs", "run", "test/extractors"] } as const;
+
 export interface BuilderDeps {
   repoDir: string;
   stateDir: string;
@@ -44,7 +52,7 @@ export interface BuilderDeps {
   steps: StepRunner;
   log: RunLog;
   now: () => Date;
-  /** How the worktree's tests are run; `node node_modules/vitest/vitest.mjs run` by default. */
+  /** How the worktree's tests are run; WORKTREE_TEST_COMMAND by default. */
   testCommand?: { command: string; args: readonly string[] };
   /** No fix attempt starts at or after this time (ms); the shift sets it 40 minutes before its end. */
   fixDeadline?: number;
@@ -243,7 +251,7 @@ class Build {
     const { target } = this.request;
     return this.step<{ passed: boolean; output: string }>(name, async () => {
       if (!existsSync(join(worktree, "src", "extractors", `${target.id}.ts`))) return { passed: false, output: `Tirion did not write src/extractors/${target.id}.ts` };
-      const command = this.deps.testCommand ?? { command: process.execPath, args: ["node_modules/vitest/vitest.mjs", "run"] };
+      const command = this.deps.testCommand ?? WORKTREE_TEST_COMMAND;
       const run = await this.deps.exec({ command: command.command, args: command.args, cwd: worktree, timeoutMs: 900_000 });
       const output = tail(`${run.stdout}\n${run.stderr}`, 40);
       await this.note("test", run.code === 0 ? "passed" : "failed", { branch: plan.branch, exit_code: run.code, output, attempt: name === "test" ? "first" : "fix" });
