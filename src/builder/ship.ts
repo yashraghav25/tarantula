@@ -59,6 +59,12 @@ const noter = (deps: ShipDeps, req: ShipRequest) => (name: string, outcome: stri
   deps.log({ agent: req.agent, step: name, target: req.target, outcome, detail: { branch: req.branch, ...detail }, cost_usd: 0 });
 const gitOf = (deps: ShipDeps) => ({ exec: deps.exec, repoDir: deps.repoDir, retryWaitMs: deps.github.retryWaitMs });
 
+/** Removes the branch's worktree; a worktree left in place is logged with the reason, never thrown. */
+async function cleanUp(deps: ShipDeps, req: ShipRequest): Promise<void> {
+  const removal = await removeWorktree(gitOf(deps), req.worktree);
+  if (!removal.removed) await noter(deps, req)("worktree", "left", { worktree: req.worktree, reason: removal.reason });
+}
+
 export async function shipBranch(deps: ShipDeps, req: ShipRequest): Promise<ShipOutcome> {
   const review = await pushForReview(deps, req);
   return review.kind === "done" ? review.outcome : settle(deps, req, review);
@@ -79,7 +85,7 @@ export async function pushForReview(
 
   const sha = await step<string | null>("commit", () => commitAll(git, req.worktree, req.message));
   if (sha === null && req.skipWhenUnchanged !== undefined) {
-    await removeWorktree(git, req.worktree);
+    await cleanUp(deps, req);
     return { kind: "done", outcome: { status: "skipped", reason: req.skipWhenUnchanged, branch: req.branch, pr: null } };
   }
   if (sha === null || sha === options.unchangedFrom) return { kind: "done", outcome: { status: "failed", reason: "nothing changed in the worktree", branch: req.branch, pr: null } };
@@ -124,7 +130,7 @@ export async function settle(deps: ShipDeps, req: ShipRequest, review: Review, r
     return true;
   });
   const main = await step<{ ok: boolean; detail: string }>("main", () => fastForwardMain(git));
-  await removeWorktree(git, req.worktree);
+  await cleanUp(deps, req);
   const reason = main.ok ? "merged; local main is up to date" : `merged, but local main could not fast-forward: ${main.detail}`;
   return { status: "merged", reason, branch: req.branch, pr, main_updated: main.ok };
 }

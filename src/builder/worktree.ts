@@ -2,7 +2,7 @@
  * Git work for the Builder: one worktree per crew branch, under <state>/worktrees/, never main itself.
  */
 import { existsSync } from "node:fs";
-import { mkdir, symlink, writeFile } from "node:fs/promises";
+import { lstat, mkdir, symlink, unlink, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { tail, type Exec } from "../crew/exec.ts";
 import { execRetryingConnection } from "./retry.ts";
@@ -96,6 +96,41 @@ export async function fastForwardMain(ctx: GitContext): Promise<{ ok: boolean; d
   return { ok: merged.code === 0, detail: tail(merged.stderr || merged.stdout, 6) };
 }
 
-export async function removeWorktree(ctx: GitContext, worktree: string): Promise<void> {
-  await git(ctx, ctx.repoDir, ["worktree", "remove", "--force", worktree]);
+/** What removing a worktree did: removed it, or left it where it is, with the reason. */
+export type WorktreeRemoval = { removed: true } | { removed: false; reason: string };
+
+/** Whether `path` itself is a link (a junction or symlink), never following it; null when nothing is there. */
+async function isLink(path: string): Promise<boolean | null> {
+  try {
+    return (await lstat(path)).isSymbolicLink();
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+    throw error;
+  }
+}
+
+const errorText = (error: unknown): string => (error instanceof Error ? error.message : String(error));
+
+/**
+ * Removes a crew worktree. Its node_modules is a junction to the checkout's (linkNodeModules), and Git for
+ * Windows follows it on `git worktree remove --force` and deletes the checkout's real packages. So the link
+ * alone is removed first (`unlink`, never a recursive delete) and checked gone; only then does git remove the
+ * worktree. When the link cannot be removed, git is not run: the worktree stays (a leftover folder is
+ * harmless) and the reason comes back for the caller to log. `unlinkLink` is for tests.
+ */
+export async function removeWorktree(ctx: GitContext, worktree: string, unlinkLink: (path: string) => Promise<void> = unlink): Promise<WorktreeRemoval> {
+  const link = join(worktree, "node_modules");
+  try {
+    const found = await isLink(link);
+    if (found === false) return { removed: false, reason: `${link} is a real folder, not a link to the checkout's node_modules; the worktree was left in place` };
+    if (found === true) {
+      await unlinkLink(link);
+      if ((await isLink(link)) !== null) return { removed: false, reason: `${link} is still there after removing the link; the worktree was left in place` };
+    }
+  } catch (error) {
+    return { removed: false, reason: `could not remove the node_modules link ${link}: ${errorText(error)}; the worktree was left in place` };
+  }
+  const result = await git(ctx, ctx.repoDir, ["worktree", "remove", "--force", worktree]);
+  if (result.code !== 0) return { removed: false, reason: `git worktree remove exited ${result.code}: ${tail(result.stderr || result.stdout, 4)}` };
+  return { removed: true };
 }
