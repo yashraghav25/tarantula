@@ -177,7 +177,7 @@ export function fakeGh(repo: string): FakeGh {
 }
 
 /** A Tirion that writes the given files into the worktree and answers like `--format result-json`. */
-export function fakeTirion(files: Readonly<Record<string, string>>, exitCode = 0) {
+export function fakeTirion(files: Readonly<Record<string, string>>, exitCode = 0, classification = exitCode === 0 ? "success" : "failure") {
   const calls: TirionBuildCall[] = [];
   const prompts: string[] = [];
   const tirion: TirionBuilds = {
@@ -188,7 +188,7 @@ export function fakeTirion(files: Readonly<Record<string, string>>, exitCode = 0
         await mkdir(dirname(join(call.worktree, path)), { recursive: true });
         await writeFile(join(call.worktree, path), contents);
       }
-      const result = { session_id: call.sessionId, exit_code: exitCode, exit_classification: exitCode === 0 ? "success" : "failure", model_steps: 3, usage: { session: { cost_usd: 0.01 } } };
+      const result = { session_id: call.sessionId, exit_code: exitCode, exit_classification: classification, model_steps: 3, usage: { session: { cost_usd: 0.01 } } };
       return { exitCode, result, sessionArgs: call.continuing ? ["--resume", call.sessionId] : ["--session-id", call.sessionId] };
     },
     dispose: () => undefined,

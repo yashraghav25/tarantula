@@ -71,7 +71,12 @@ export type BuildStatus = ShipStatus;
 export type BuildOutcome = ShipOutcome;
 
 type Plan = { branch: string; sessionId: string };
-type TirionStep = { kind: "budget_reached" } | { kind: "ran"; exitCode: number; sessionId: string; classification: string | null; error: string | null; route: string };
+/** `carryOn`: Tirion exited `incomplete` after writing the extractor and its test, so the Builder's own tests decide. */
+type TirionStep =
+  | { kind: "budget_reached" }
+  | { kind: "ran"; exitCode: number; sessionId: string; classification: string | null; error: string | null; route: string; carryOn: boolean };
+
+const INCOMPLETE = "incomplete";
 /** One Tirion run of a build: the first try, or the fix attempt. */
 type Attempt = { step: string; sessionId: string; prompt: string; marker: string };
 /** What the one fix attempt answered: Tirion ran, or why it did not. */
@@ -119,7 +124,7 @@ class Build {
     const first: Attempt = { step: "tirion", sessionId: plan.sessionId, prompt: join(worktree, ".crew", "prompt.md"), marker: join(worktree, ".crew", "tirion-started") };
     const ran = await this.tirion(first, worktree);
     if (ran.kind === "budget_reached") stop("budget_reached", "the shift's model budget is spent", plan);
-    else if (ran.exitCode !== 0) stop("failed", tirionFailure(ran), plan);
+    else if (!wroteWork(ran)) stop("failed", tirionFailure(ran), plan);
 
     const tested = await this.test(plan, worktree, "test");
     if (!tested.passed) {
@@ -203,7 +208,7 @@ class Build {
     const ran = await this.tirion({ step: "fix:tirion", sessionId, prompt, marker: join(worktree, ".crew", "fix-started") }, worktree);
     if (ran.kind === "budget_reached") return { ran: false, why: "the shift's model budget is spent" };
     this.fix = kind;
-    if (ran.exitCode !== 0) return { ran: false, why: `Tirion's fix attempt failed: ${tirionFailure(ran)}` };
+    if (!wroteWork(ran)) return { ran: false, why: `Tirion's fix attempt failed: ${tirionFailure(ran)}` };
     return { ran: true };
   }
 
@@ -241,10 +246,18 @@ class Build {
       if (guarded.kind === "budget_reached") return { kind: "budget_reached" };
       const { exitCode, result, sessionArgs } = guarded.value;
       const outcome = callOutcome(exitCode, result);
-      const detail = { session_id: result?.session_id ?? attempt.sessionId, exit_code: exitCode, exit_classification: result?.exit_classification ?? null, session_args: sessionArgs.join(" "), route: guarded.route, attempt: attempt.step === "tirion" ? "first" : "fix" };
-      await this.note("tirion", exitCode === 0 ? "finished" : "failed", detail, outcome.cost);
-      return { kind: "ran", exitCode, sessionId: attempt.sessionId, classification: result?.exit_classification ?? null, error: result?.error ?? null, route: guarded.route };
+      const classification = result?.exit_classification ?? null;
+      const carryOn = exitCode !== 0 && classification === INCOMPLETE && this.filesWritten(worktree);
+      const detail = { session_id: result?.session_id ?? attempt.sessionId, exit_code: exitCode, exit_classification: classification, session_args: sessionArgs.join(" "), route: guarded.route, attempt: attempt.step === "tirion" ? "first" : "fix" };
+      await this.note("tirion", tirionOutcome(exitCode, carryOn), detail, outcome.cost);
+      return { kind: "ran", exitCode, sessionId: attempt.sessionId, classification, error: result?.error ?? null, route: guarded.route, carryOn };
     });
+  }
+
+  /** Whether the target's extractor and its test file are both in the worktree. */
+  private filesWritten(worktree: string): boolean {
+    const { id } = this.request.target;
+    return existsSync(join(worktree, "src", "extractors", `${id}.ts`)) && existsSync(join(worktree, "test", "extractors", `${id}.test.ts`));
   }
 
   private test(plan: Plan, worktree: string, name: string): Promise<{ passed: boolean; output: string }> {
@@ -258,6 +271,14 @@ class Build {
       return { passed: run.code === 0, output };
     });
   }
+}
+
+/** Whether a Tirion run left work for the Builder's tests to judge: it finished, or carries on after `incomplete`. */
+const wroteWork = (ran: Extract<TirionStep, { kind: "ran" }>): boolean => ran.exitCode === 0 || ran.carryOn;
+
+function tirionOutcome(exitCode: number, carryOn: boolean): string {
+  if (exitCode === 0) return "finished";
+  return carryOn ? INCOMPLETE : "failed";
 }
 
 const tirionFailure = (ran: Extract<TirionStep, { kind: "ran" }>): string => `Tirion exited ${ran.exitCode} (${ran.classification ?? "unknown"}): ${ran.error ?? "no error text"}`;

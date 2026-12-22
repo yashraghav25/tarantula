@@ -68,6 +68,6 @@ export function buildPrompt({ target, kind, fixtureFiles, pages, evidence }: Bui
   if (evidence !== null) {
     lines.push("", "## What failed", `- ${evidence.kind}: ${evidence.message}`, ...evidence.details.slice(0, 10).map((d) => `  - ${d}`));
   }
-  lines.push("", "## Done means", `\`${testCommand(test)}\` passes, and the test checks real rows from the fixture. Run it exactly like that: it writes nothing outside the sandbox.`, "");
+  lines.push("", "## Done means", `\`${testCommand(test)}\` passes, and the test checks real rows from the fixture. Run it exactly like that: it writes nothing outside the sandbox.`, "Run only that command: never `npm test` or the whole suite. The crew and GitHub run the rest.", "");
   return lines.join("\n");
 }

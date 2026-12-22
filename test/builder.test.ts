@@ -113,6 +113,7 @@ describe("Builder", () => {
     expect(prompts[0]).toContain("`test/fixtures/demo/page-1.json` from https://a.example/prices");
     expect(prompts[0]).toContain("`npx vitest run --configLoader native test/extractors/demo.test.ts` passes");
     expect(prompts[0]).toContain("Work inside the shell sandbox. Never ask to run a command outside it.");
+    expect(prompts[0]).toContain("Run only that command: never `npm test` or the whole suite. The crew and GitHub run the rest.");
     expect(prompts[0]).toContain("Look in `src/extractors/shared/` and at the existing extractors in `src/extractors/` first.");
     expect(prompts[0]).toContain("Use a shared helper instead of copying code.");
     expect(prompts[0]).toContain("may also add or extend a file in `src/extractors/shared/`");
@@ -426,6 +427,41 @@ describe("Builder", () => {
     expect(calls).toEqual([]);
     expect(gh.prs).toEqual([]);
     expect(existsSync(join(root, "state", "worktrees", "demo-20261222-0130"))).toBe(true);
+  });
+});
+
+describe("Builder after Tirion ends a run incomplete", () => {
+  it("goes on to its own tests when both files are written, and logs the Tirion step as incomplete", async () => {
+    const { gh, deps, lines } = await setup();
+    const { tirion } = fakeTirion(GOOD, 1, "incomplete");
+
+    expect(await buildExtractor({ ...deps, tirion }, request)).toMatchObject({ status: "merged", fix_attempt: null });
+    expect(lines().filter((l) => l.step === "tirion" || l.step === "test").map((l) => [l.step, l.outcome])).toEqual([["tirion", "incomplete"], ["test", "passed"]]);
+    expect(gh.counts.merge).toBe(1);
+  });
+
+  it("goes on after an incomplete fix attempt too", async () => {
+    const { deps, lines } = await setup();
+    const first = fakeTirion(GOOD);
+    const second = fakeTirion({ ...GOOD, "src/extractors/demo.ts": FIXED }, 1, "incomplete");
+    const tirion: TirionBuilds = { run: (call) => (first.calls.length === 0 ? first.tirion : second.tirion).run(call), dispose: () => undefined };
+    const fixedOnly = { command: process.execPath, args: ["-e", "process.exit(require('fs').readFileSync('src/extractors/demo.ts','utf8').includes('fixed') ? 0 : 1)"] };
+
+    expect(await buildExtractor({ ...deps, tirion, testCommand: fixedOnly }, request)).toMatchObject({ status: "merged", fix_attempt: "tests" });
+    expect(lines().filter((l) => l.step === "tirion").map((l) => l.outcome)).toEqual(["finished", "incomplete"]);
+  });
+
+  it.each([
+    ["the test file is missing", { "src/extractors/demo.ts": GOOD["src/extractors/demo.ts"] }, "incomplete"],
+    ["the extractor is missing", { "test/extractors/demo.test.ts": GOOD["test/extractors/demo.test.ts"] }, "incomplete"],
+    ["another classification ends the run", GOOD, "recovery_exhausted"],
+  ])("fails the build without its tests when %s", async (_label, files, classification) => {
+    const { gh, deps, lines } = await setup();
+    const { tirion } = fakeTirion(files, 1, classification);
+
+    expect(await buildExtractor({ ...deps, tirion }, request)).toMatchObject({ status: "failed", reason: `Tirion exited 1 (${classification}): no error text` });
+    expect(lines().filter((l) => l.step === "tirion" || l.step === "test").map((l) => [l.step, l.outcome])).toEqual([["tirion", "failed"]]);
+    expect(gh.prs).toEqual([]);
   });
 });
 
