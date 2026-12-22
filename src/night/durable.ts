@@ -5,11 +5,14 @@
  *    claims it; if the process dies, the run stays `running`, and the next worker recovers it once its
  *    heartbeat is stale (`recoverStaleAfterMs`) and runs it again (Omega cookbook 40).
  * 2. A durable run restarts its agent run from the top, not mid-graph, so the agent's one tool,
- *    run_night_workflow, runs the Gatekeeper graph with AgentWorkflowRunner and saves every workflow
- *    checkpoint onto the durable run record before the next step starts (cookbook 39). On restart it
- *    resumes from the newest checkpoint. Every tool node is journaled in a
- *    FileOmegaDurableTaskJournalStore (state/night/journal.jsonl): a node that finished before a kill
- *    is replayed from the journal and not run again, even when the kill landed before the checkpoint.
+ *    run_night_workflow, runs the Gatekeeper graph with AgentWorkflowRunner and saves each workflow
+ *    checkpoint before the next step starts (cookbook 39). Only the newest is kept, in a file of its own
+ *    (state/night/checkpoint-<night>.json, replaced atomically); the durable run record holds a small entry
+ *    (night, workflow run id, superstep), never the checkpoint itself, so neither file grows with the square
+ *    of the number of targets. On restart the graph resumes from that checkpoint; when the file is missing or
+ *    unreadable it starts again. Every tool node is journaled in a FileOmegaDurableTaskJournalStore
+ *    (state/night/journal.jsonl): a node that finished before a kill is replayed from the journal and not
+ *    run again, even when the kill landed before the checkpoint or the checkpoint was lost.
  *
  * The durable run's agent is driven by a small deterministic provider, not a language model: it calls
  * run_night_workflow once and returns the tool's summary. No model call is made or paid for here.
@@ -37,6 +40,7 @@ import {
   type ModelResponse,
   type ToolDefinition,
 } from "@future-agi/omega-core";
+import { readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { z } from "zod";
 import type { RunLog } from "../runlog.ts";
@@ -59,7 +63,7 @@ export type NightSummary = z.infer<typeof NightSummarySchema>;
 
 const NightInputSchema = z.object({ night: z.string() });
 
-/** What a workflow checkpoint saved on the durable run record looks like (checked before resuming). */
+/** What the night's checkpoint file holds (checked before resuming). */
 const SavedCheckpointSchema = z.object({
   night: z.string(),
   workflowRunId: z.string(),
@@ -77,6 +81,8 @@ export type SavedWorkflowCheckpoint = { workflowRunId: string; checkpoint: Agent
 export interface NightStores {
   runs: FileDurableRunStore;
   journal: FileOmegaDurableTaskJournalStore;
+  /** state/night/, which also holds each night's newest workflow checkpoint (checkpointPath). */
+  dir: string;
 }
 
 export function openNightStores(stateDir: string): NightStores {
@@ -84,7 +90,16 @@ export function openNightStores(stateDir: string): NightStores {
   return {
     runs: new FileDurableRunStore(join(dir, "runs.json")),
     journal: new FileOmegaDurableTaskJournalStore(join(dir, "journal.jsonl")),
+    dir,
   };
+}
+
+const NIGHT_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+/** state/night/checkpoint-<night>.json: the night's newest workflow checkpoint, and nothing older. */
+export function checkpointPath(nightDir: string, night: string): string {
+  if (!NIGHT_PATTERN.test(night)) throw new Error(`invalid night ${JSON.stringify(night)}`);
+  return join(nightDir, `checkpoint-${night}.json`);
 }
 
 /** Everything the night needs except the night itself, which comes from the durable run's input. */
@@ -137,25 +152,55 @@ export function nightDispatcher(): ModelProvider {
   return { id: NIGHT_MODEL_ID, supports: ["text"], generate: async (request) => dispatch(request) };
 }
 
-/** The newest workflow checkpoint saved for this night, across every durable run of it. */
-export function latestWorkflowCheckpoint(records: readonly DurableRunRecord[]): SavedWorkflowCheckpoint | null {
-  const saved = records
-    .flatMap((record) => record.checkpoints)
-    .map((checkpoint) => ({ at: checkpoint.createdAt, parsed: SavedCheckpointSchema.safeParse(checkpoint.metadata) }))
-    .filter((entry) => entry.parsed.success)
-    .sort((a, b) => a.at.localeCompare(b.at))
-    .at(-1)?.parsed.data;
-  if (saved === undefined) return null;
-  return { workflowRunId: saved.workflowRunId, checkpoint: saved.workflowCheckpoint as unknown as AgentWorkflowCheckpoint };
+/** The night's newest workflow checkpoint, or none; `problem` says why a file that is there could not be used. */
+export type CheckpointRead = { saved: SavedWorkflowCheckpoint | null; problem: string | null };
+
+/** Reads the night's checkpoint file. A missing file is no checkpoint; an unreadable one is no checkpoint plus the reason. */
+export async function readWorkflowCheckpoint(nightDir: string, night: string): Promise<CheckpointRead> {
+  let text: string;
+  try {
+    text = await readFile(checkpointPath(nightDir, night), "utf8");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return { saved: null, problem: null };
+    return { saved: null, problem: error instanceof Error ? error.message : String(error) };
+  }
+  let json: unknown;
+  try {
+    json = JSON.parse(text);
+  } catch (error) {
+    return { saved: null, problem: `not valid JSON: ${error instanceof Error ? error.message : String(error)}` };
+  }
+  const parsed = SavedCheckpointSchema.safeParse(json);
+  if (!parsed.success) return { saved: null, problem: `not a workflow checkpoint: ${parsed.error.issues[0]?.message ?? "unknown"}` };
+  if (parsed.data.night !== night) return { saved: null, problem: `it is the checkpoint of night ${parsed.data.night}` };
+  return { saved: { workflowRunId: parsed.data.workflowRunId, checkpoint: parsed.data.workflowCheckpoint as unknown as AgentWorkflowCheckpoint }, problem: null };
 }
 
-async function saveCheckpoint(store: DurableRunStore, recordId: string, night: string, workflowRunId: string, checkpoint: AgentWorkflowCheckpoint): Promise<void> {
-  const workflowCheckpoint = JSON.parse(JSON.stringify(checkpoint)) as JsonObject;
-  await store.checkpoint(recordId, {
-    status: "running",
-    reason: `workflow ${checkpoint.phase} at superstep ${checkpoint.superstep}`,
-    metadata: { night, workflowRunId, workflowCheckpoint },
-  });
+/**
+ * How often, at most, the durable run record's small entry follows the checkpoints. It is a note of progress;
+ * the checkpoint file is what a resume reads. Rewriting the (encrypted) run store after every one of a fast
+ * pass's 170 steps cost seconds, so between checkpoints less than this apart only the file is written. A
+ * checkpoint that ends the run (finished, failed or waiting) is always noted.
+ */
+export const RECORD_ENTRY_EVERY_MS = 1_000;
+
+/**
+ * Saves each workflow checkpoint: the file is written beside the old one and renamed over it, so a kill at any
+ * moment leaves the last complete checkpoint. The durable run record gets only a small entry.
+ */
+function checkpointSaver(stores: NightStores, recordId: string, night: string) {
+  const path = checkpointPath(stores.dir, night);
+  let notedAt = Number.NEGATIVE_INFINITY;
+  return async (workflowRunId: string, checkpoint: AgentWorkflowCheckpoint): Promise<void> => {
+    const temporary = `${path}.${process.pid}.tmp`;
+    await writeFile(temporary, JSON.stringify({ night, workflowRunId, workflowCheckpoint: checkpoint }), "utf8");
+    await rename(temporary, path);
+    const ends = checkpoint.phase !== "after_superstep";
+    if (!ends && Date.now() - notedAt < RECORD_ENTRY_EVERY_MS) return;
+    notedAt = Date.now();
+    const workflow = { night, workflowRunId, superstep: checkpoint.superstep, phase: checkpoint.phase };
+    await stores.runs.update(recordId, { metadata: { workflow } });
+  };
 }
 
 /** Room above the graph's own steps (4 per target, plus its input and output) before the run fails. */
@@ -179,16 +224,47 @@ export function workflowFailure(run: AgentWorkflowRunOutput, eventError?: string
 /** The error of the last `workflow.failed` or `workflow.step.failed` event of a run. */
 type FailureSeen = { error?: string };
 
-function createWorkflowRunner(ctx: NightContext, night: string, recordId: string, workflow: AgentWorkflow, seen: FailureSeen): AgentWorkflowRunner {
+/**
+ * The tool journal's lineage for a night's graph. Omega keys each journaled tool step by the lineage a run keeps
+ * in its checkpoints (with the node and superstep), and gives every fresh run a new one. The night's graph always
+ * starts from a checkpoint carrying this lineage instead, so a start without a usable checkpoint file replays
+ * from the journal every step that finished before, rather than fetching or asking again.
+ */
+export const nightJournalLineage = (night: string): string => `workflow_lineage_night_${night}`;
+
+function gatekeeperRuntime(ctx: NightContext, night: string): OmegaRuntime {
   const tools = new ToolRegistry();
   for (const definition of createGatekeeperTools({ ...ctx.base, night })) tools.register(definition);
+  return new OmegaRuntime({ tools });
+}
+
+/**
+ * The checkpoint a night's graph starts from: Omega's own initial checkpoint (an entry breakpoint: input applied,
+ * no node run, superstep -1), with the night's journal lineage. Resuming it runs the graph from its first step.
+ */
+async function startCheckpoint(ctx: NightContext, night: string, workflow: AgentWorkflow): Promise<AgentWorkflowCheckpoint> {
+  const entry = workflow.entryNodeIds?.[0] ?? workflow.nodes[0]?.id;
+  if (entry === undefined) throw new Error("the night's graph has no entry node");
+  const runner = new AgentWorkflowRunner({
+    runtime: gatekeeperRuntime(ctx, night),
+    journal: { store: ctx.stores.journal, runId: workflowJournalRunId(night) },
+    breakpoints: { before: [entry] },
+  });
+  const paused = await runner.run(workflow, { input: { night } });
+  const checkpoint = paused.checkpoints.at(-1);
+  if (paused.status !== "waiting" || checkpoint === undefined) throw new Error(`the night's graph did not pause at its entry (${paused.status})`);
+  return { ...checkpoint, state: { ...checkpoint.state, toolJournalRunId: nightJournalLineage(night) } };
+}
+
+function createWorkflowRunner(ctx: NightContext, night: string, recordId: string, workflow: AgentWorkflow, seen: FailureSeen): AgentWorkflowRunner {
   const { onStepFinished } = ctx;
+  const save = checkpointSaver(ctx.stores, recordId, night);
   return new AgentWorkflowRunner({
-    runtime: new OmegaRuntime({ tools }),
+    runtime: gatekeeperRuntime(ctx, night),
     journal: { store: ctx.stores.journal, runId: workflowJournalRunId(night) },
     durability: "sync",
     maxSupersteps: nightStepLimit(workflow),
-    onCheckpoint: (checkpoint, context) => saveCheckpoint(ctx.stores.runs, recordId, night, context.workflowRunId, checkpoint),
+    onCheckpoint: (checkpoint, context) => save(context.workflowRunId, checkpoint),
     onEvent: async (event) => {
       if ((event.kind === "workflow.failed" || event.kind === "workflow.step.failed") && event.error !== undefined) seen.error = event.error;
       if (event.kind === "workflow.step.finished" && event.nodeId !== undefined) await onStepFinished?.(event.nodeId);
@@ -196,10 +272,17 @@ function createWorkflowRunner(ctx: NightContext, night: string, recordId: string
   });
 }
 
-async function startOrResume(runner: AgentWorkflowRunner, workflow: AgentWorkflow, saved: SavedWorkflowCheckpoint | null, night: string, log: RunLog) {
+async function startOrResume(ctx: NightContext, runner: AgentWorkflowRunner, workflow: AgentWorkflow, read: CheckpointRead, night: string) {
+  const { log } = ctx.base;
+  const { saved, problem } = read;
   if (saved === null) {
+    if (problem !== null) {
+      const detail = { night, problem, then: "the graph starts again; the tool journal replays every step that finished" };
+      await log({ agent: "night", step: "checkpoint", target: null, outcome: "unreadable", detail, cost_usd: 0 });
+    }
     await log({ agent: "night", step: "start", target: null, outcome: "started", detail: { night }, cost_usd: 0 });
-    return { resumed: false, run: await runner.run(workflow, { input: { night } }) };
+    const checkpoint = await startCheckpoint(ctx, night, workflow);
+    return { resumed: false, run: await runner.resume(workflow, { input: { night } }, { checkpoint }) };
   }
   const { checkpoint, workflowRunId } = saved;
   await log({
@@ -226,8 +309,8 @@ async function driveNight(ctx: NightContext, night: string): Promise<NightSummar
   const workflow = nightWorkflow(ctx.base.targets);
   const seen: FailureSeen = {};
   const runner = createWorkflowRunner(ctx, night, active.id, workflow, seen);
-  const saved = latestWorkflowCheckpoint(records);
-  const { resumed, run } = await startOrResume(runner, workflow, saved, night, ctx.base.log);
+  const read = await readWorkflowCheckpoint(ctx.stores.dir, night);
+  const { resumed, run } = await startOrResume(ctx, runner, workflow, read, night);
   if (run.status !== "succeeded") throw new Error(`${NIGHT_FAILED} ${run.status}: ${workflowFailure(run, seen.error)}`);
   return summarize(night, resumed, run, ctx);
 }

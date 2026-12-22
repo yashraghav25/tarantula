@@ -1,13 +1,13 @@
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
-import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, unlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { FileDurableRunStore, FileOmegaDurableTaskJournalStore, type AgentWorkflowRunOutput } from "@future-agi/omega-core";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { nodeIds, runNight, type NightOptions } from "../src/night.ts";
-import { STEP_LIMIT_MARGIN, nightStepLimit, workflowFailure } from "../src/night/durable.ts";
+import { STEP_LIMIT_MARGIN, nightStepLimit, readWorkflowCheckpoint, workflowFailure } from "../src/night/durable.ts";
 import { nightWorkflow } from "../src/night/workflow.ts";
 import { createRunLog, type RunLogLine } from "../src/runlog.ts";
 import { loadTargets } from "../src/targets.ts";
@@ -255,4 +255,45 @@ describe("night run", () => {
     await expectOneDurableRun(dir);
     await expectNoToolCallRanTwice(dir);
   }, 30_000);
+
+  it.each([
+    ["unreadable", true],
+    ["missing", false],
+  ])("starts the graph again when the checkpoint file is %s, and the journal replays every step that finished", async (_label, unreadable) => {
+    const dir = await mkdtemp(join(tmpdir(), "tarantula-night-"));
+    await killChildAt(dir, "after-terms");
+    const file = join(dir, "state", "night", `checkpoint-${localDate(AT)}.json`);
+    if (unreadable) await writeFile(file, '{"night": "2026-12-21", "workflowRunId": ');
+    else await unlink(file);
+
+    const resumedWeb = fakeWeb();
+    const result = await runNight(options(dir, resumedWeb.get));
+
+    expect(result.status).toBe("succeeded");
+    expect(Object.keys(result.decisions)).toEqual(["alpha", "beta", "gamma"]);
+    expect(resumedWeb.requests.map((r) => r.url)).toEqual(["https://gamma.example/robots.txt", "https://gamma.example/terms"]);
+    const lines = await logLines(dir);
+    expect(steps(lines)).toEqual([
+      "queue:-", "start:-",
+      "robots:alpha", "terms:alpha", "decide:alpha", "robots:beta", "terms:beta",
+      "recover:-", ...(unreadable ? ["checkpoint:-"] : []), "start:-",
+      "decide:beta", "robots:gamma", "terms:gamma", "decide:gamma",
+      "finish:-",
+    ]);
+    if (unreadable) expect(lines.find((l) => l.step === "checkpoint")).toMatchObject({ outcome: "unreadable", detail: { problem: expect.stringMatching(/^not valid JSON/) } });
+    await expectOneDurableRun(dir);
+    await expectNoToolCallRanTwice(dir);
+  }, 30_000);
+
+  it("keeps only the newest workflow checkpoint, in a file of its own, and a small entry on the durable run record", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "tarantula-night-"));
+    await runNight(options(dir, fakeWeb().get));
+
+    const [record] = await new FileDurableRunStore(join(dir, "state", "night", "runs.json")).list();
+    expect(JSON.stringify(record)).not.toContain("completedNodeIds");
+    const saved = await readWorkflowCheckpoint(join(dir, "state", "night"), localDate(AT));
+    expect(saved).toMatchObject({ problem: null, saved: { checkpoint: { phase: "finished" } } });
+    expect(record?.metadata?.workflow).toEqual({ night: localDate(AT), workflowRunId: saved.saved?.workflowRunId, superstep: saved.saved?.checkpoint.superstep, phase: "finished" });
+    expect((await readdir(join(dir, "state", "night"))).filter((name) => name.startsWith("checkpoint-"))).toEqual([`checkpoint-${localDate(AT)}.json`]);
+  });
 });
