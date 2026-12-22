@@ -6,6 +6,7 @@
 {"timestamp":"2026-12-22T23:00:07.000+05:30","agent":"gatekeeper","step":"decide","target":"beta","outcome":"cleared","detail":{"reason":"the terms allow it"},"cost_usd":0}
 {"timestamp":"2026-12-22T23:00:08.000+05:30","agent":"gatekeeper","step":"decide","target":"gamma","outcome":"cleared","detail":{"reason":"the terms allow it"},"cost_usd":0}
 {"timestamp":"2026-12-22T23:00:09.000+05:30","agent":"gatekeeper","step":"decide","target":"kappa","outcome":"cleared","detail":{"reason":"the terms allow it"},"cost_usd":0}
+{"timestamp":"2026-12-22T23:00:09.500+05:30","agent":"gatekeeper","step":"decide","target":"epsilon","outcome":"cleared","detail":{"reason":"the terms allow it"},"cost_usd":0}
 {"timestamp":"2026-12-22T23:00:10.000+05:30","agent":"gatekeeper","step":"decide","target":"openai-pricing-page","outcome":"blocked","detail":{"reason":"terms forbid it: \"You may not automatically or programmatically extract data.\""},"cost_usd":0}
 {"timestamp":"2026-12-22T23:00:11.000+05:30","agent":"gatekeeper","step":"decide","target":"reddit","outcome":"blocked","detail":{"reason":"robots.txt: robots.txt disallows this URL for our user agent"},"cost_usd":0}
 {"timestamp":"2026-12-22T23:00:12.000+05:30","agent":"gatekeeper","step":"decide","target":"delta","outcome":"needs_approval","detail":{"reason":"the model found the terms unclear; skipped tonight unless a person approves these terms"},"cost_usd":0}
@@ -31,6 +32,9 @@
 {"timestamp":"2026-12-23T00:20:00.000+05:30","agent":"builder","step":"tirion","target":"beta","outcome":"finished","detail":{},"cost_usd":0.1}
 {"timestamp":"2026-12-23T00:22:00.000+05:30","agent":"builder","step":"build","target":"beta","outcome":"failed","detail":{"kind":"repair","status":"failed","reason":"the tests failed again after the fix attempt: 1 failed","branch":"crew/beta-20261223-0020","pr":null,"fix_attempt":"tests"},"cost_usd":0}
 {"timestamp":"2026-12-23T00:22:01.000+05:30","agent":"shift","step":"report","target":"beta","outcome":"for_morning_report","detail":{"why":"repair extractor failed: the tests failed again after the fix attempt: 1 failed"},"cost_usd":0}
+{"timestamp":"2026-12-23T00:21:00.000+05:30","agent":"builder","step":"pr","target":"epsilon","outcome":"opened","detail":{"pr":6,"url":"https://github.com/yashraghav25/tarantula/pull/6"},"cost_usd":0}
+{"timestamp":"2026-12-23T00:21:30.000+05:30","agent":"builder","step":"build","target":"epsilon","outcome":"needs_human","detail":{"kind":"new","status":"needs_human","reason":"check \"tests\" did not pass (fail)","branch":"crew/epsilon-20261223-0016","pr":6,"fix_attempt":"checks"},"cost_usd":0}
+{"timestamp":"2026-12-23T00:21:31.000+05:30","agent":"shift","step":"report","target":"epsilon","outcome":"for_morning_report","detail":{"why":"new extractor needs_human: check \"tests\" did not pass (fail)"},"cost_usd":0}
 {"timestamp":"2026-12-23T00:22:02.000+05:30","agent":"shift","step":"round","target":null,"outcome":"done","detail":{"round":"20261222-2300-r001"},"cost_usd":0}
 {"timestamp":"2026-12-23T00:50:00.000+05:30","agent":"shift","step":"heartbeat","target":null,"outcome":"alive","detail":{"shift":"20261222-2300","phase":"waiting for 20261222-2300-r002"},"cost_usd":0}
 {"timestamp":"2026-12-23T01:00:00.000+05:30","agent":"keeper","step":"round","target":"alpha","outcome":"quiet","detail":{"round":"20261222-2300-r002","rows":2,"saved":0,"changes":[]},"cost_usd":0}

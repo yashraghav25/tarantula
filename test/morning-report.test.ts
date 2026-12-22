@@ -31,9 +31,9 @@ describe("morning report", () => {
     expect(intro).toBe(
       [
         "The shift ran 7.0 hours, from 2026-12-22 23:00 to 2026-12-23 06:00 (planned: 7.0 hours).",
-        "It checked 7 sources: 4 cleared, 2 refused by robots.txt or their terms, 1 skipped.",
+        "It checked 8 sources: 5 cleared, 2 refused by robots.txt or their terms, 1 skipped.",
         "1 source refused our requests during the night.",
-        "The Builder finished 3 builds and merged 2 (1 after a fix attempt).",
+        "The Builder finished 4 builds and merged 2 (1 after a fix attempt).",
         "The Keeper ran 3 rounds and collected 10 rows from 3 sources.",
         "Model calls cost $0.40.",
         "It was killed and resumed once (see below).",
@@ -41,21 +41,25 @@ describe("morning report", () => {
     );
   });
 
-  it("lists what needs a person, what was built and how, and what was refused, with the reason", async () => {
+  it("lists what needs a person once per target, with a waiting PR's link and reason, then what was built and how", async () => {
     const report = morningReport(plan, await readLogLines(LOG_DIR), journal);
 
     expect(sectionOf(report, "Needs you")).toEqual([
       "- kappa: refused us (https://kappa.example/x refused us: HTTP 403); not fetched again this shift",
       "- beta: repair extractor failed: the tests failed again after the fix attempt: 1 failed",
+      '- epsilon: [PR #6](https://github.com/yashraghav25/tarantula/pull/6) is waiting for you: check "tests" did not pass (fail)',
       "- Skipped until a person approves their terms (`npm run inbox`): delta",
     ]);
+    expect(report.match(/epsilon/g)).toHaveLength(1);
     expect(sectionOf(report, "Built tonight")).toEqual([
       "- beta: [PR #4](https://github.com/yashraghav25/tarantula/pull/4), first try",
       "- gamma: [PR #5](https://github.com/yashraghav25/tarantula/pull/5), fixed after a failed check",
     ]);
-    expect(sectionOf(report, "Refused")).toEqual([
+    expect(sectionOf(report, "Refused")).toEqual([]);
+    expect(sectionOf(report, "Refused or skipped")).toEqual([
       '- openai-pricing-page: terms forbid it: "You may not automatically or programmatically extract data."',
       "- reddit: robots.txt: robots.txt disallows this URL for our user agent",
+      "- delta: skipped: the model found the terms unclear; skipped tonight unless a person approves these terms",
       "- kappa: refused our request (https://kappa.example/x refused us: HTTP 403); not fetched again that shift",
     ]);
   });

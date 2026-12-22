@@ -82,6 +82,32 @@ const prText = (b: Build): string => {
   return b.url === null ? `PR #${b.pr}` : `[PR #${b.pr}](${b.url})`;
 };
 
+/** The shift's own line for a build left to a person; the build's line, with its PR link, says it instead. */
+const NEEDS_HUMAN_REPORT = /^(new|repair) extractor needs_human: /;
+
+/**
+ * One bullet per target: what the shift logged for a person, with a PR left for a person given once, with
+ * its link and the reason, where the shift first reported it.
+ */
+function needsYou(lines: readonly RunLogLine[], allBuilds: readonly Build[]): string[] {
+  const byTarget = new Map<string, string[]>();
+  const add = (target: string, text: string) => {
+    const texts = byTarget.get(target) ?? [];
+    if (!texts.includes(text)) texts.push(text);
+    byTarget.set(target, texts);
+  };
+  const waitingPrs = allBuilds.filter((b) => b.status === "needs_human");
+  const prLine = (b: Build) => `${prText(b)} is waiting for you: ${b.reason}`;
+  for (const l of lines.filter((line) => line.outcome === "for_morning_report")) {
+    const target = l.target ?? "shift";
+    const why = str(detailOf(l).why) ?? "see the run log";
+    const build = NEEDS_HUMAN_REPORT.test(why) ? waitingPrs.find((b) => b.target === target) : undefined;
+    add(target, build === undefined ? why : prLine(build));
+  }
+  for (const b of waitingPrs) add(b.target, prLine(b));
+  return [...byTarget].map(([target, texts]) => `- ${target}: ${texts.join("; ")}`);
+}
+
 type Resume = { at: string; lastHeartbeat: string | null; replayed: number; rerun: string[] };
 
 /** Each recovery of a killed shift: when, and what the journal shows was replayed or run again. */
@@ -148,8 +174,7 @@ export function morningReport(plan: ShiftPlan, all: readonly RunLogLine[], journ
   if (recovered.length > 0) intro.push(`It was killed and resumed ${recovered.length === 1 ? "once" : `${recovered.length} times`} (see below).`);
 
   // Needs you: everything the shift logged for a person, and targets waiting for an approval.
-  const needs = lines.filter((l) => l.outcome === "for_morning_report").map((l) => `- ${l.target ?? "shift"}: ${str(detailOf(l).why) ?? "see the run log"}`);
-  for (const b of allBuilds.filter((build) => build.status === "needs_human")) needs.push(`- ${b.target}: ${prText(b)} is waiting for you: ${b.reason}`);
+  const needs = needsYou(lines, allBuilds);
   const waiting = [...decided].filter(([, d]) => d.outcome === "needs_approval").map(([id]) => id);
   if (waiting.length > 0) needs.push(`- Skipped until a person approves their terms (\`npm run inbox\`): ${waiting.join(", ")}`);
   const data = str(summary?.data);
@@ -158,6 +183,9 @@ export function morningReport(plan: ShiftPlan, all: readonly RunLogLine[], journ
   const built = merged.map((b) => `- ${b.target}${b.kind === "repair" ? " (repair)" : ""}: ${prText(b)}, ${howBuilt(b)}`);
 
   const refused = [...decided].filter(([, d]) => d.outcome === "blocked").map(([id, d]) => `- ${id}: ${d.reason}`);
+  for (const [id, d] of decided) {
+    if (d.outcome === "needs_approval" || d.outcome === "paused") refused.push(`- ${id}: skipped: ${d.reason}`);
+  }
   for (const l of refusedByServer) refused.push(`- ${l.target}: refused our request (${str(detailOf(l).message) ?? "refused"}); not fetched again that shift`);
 
   const changed: string[] = [...rowsBySource].filter(([, n]) => n > 0).map(([id, n]) => `- ${id}: ${plural(n, "row")} added`);
@@ -203,7 +231,7 @@ export function morningReport(plan: ShiftPlan, all: readonly RunLogLine[], journ
     "",
     ...section("Needs you", needs),
     ...section("Built tonight", built),
-    ...section("Refused", refused),
+    ...section("Refused or skipped", refused),
     ...section("What changed in the data", changed),
     ...section("What broke and how it ended", broke),
     ...section("Quiet time", quiet),
