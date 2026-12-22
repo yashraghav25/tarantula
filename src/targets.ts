@@ -29,9 +29,15 @@ export type Follow = z.infer<typeof FollowSchema>;
  * - `number_fields`: names from `fields` whose values must be finite numbers (default none). `_usd_per_1m`
  *   fields keep their own rule whether listed or not; every other field is a non-empty string.
  */
+/** Names in src/extractors/ that are not a target's extractor, so no target may take them as its id. */
+export const RESERVED_TARGET_IDS: readonly string[] = ["contract", "shared"];
+
 export const TargetSchema = z
   .strictObject({
-    id: z.string().regex(TARGET_ID_PATTERN, "id must be 1 to 64 lowercase letters, digits and hyphens, starting with a letter or digit"),
+    id: z
+      .string()
+      .regex(TARGET_ID_PATTERN, "id must be 1 to 64 lowercase letters, digits and hyphens, starting with a letter or digit")
+      .refine((id) => !RESERVED_TARGET_IDS.includes(id), { message: "id is reserved: src/extractors/contract.ts and src/extractors/shared/ are not a target's extractor" }),
     kind: z.enum(["api", "page"]),
     url: z.url({ protocol: /^https$/ }),
     terms_url: z.url({ protocol: /^https$/ }),

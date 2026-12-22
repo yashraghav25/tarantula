@@ -42,6 +42,8 @@ describe("targets.yaml", () => {
     expect(() => parseTargets(`targets:\n${row("a", "feed")}`)).toThrow();
     expect(() => parseTargets(`targets:\n${row("a", "api", "http://a.example/x")}`)).toThrow();
     expect(() => parseTargets(`targets:\n${row("a")}${row("a")}`)).toThrow(/unique/);
+    expect(() => parseTargets(`targets:\n${row("shared")}`)).toThrow(/reserved/);
+    expect(() => parseTargets(`targets:\n${row("contract")}`)).toThrow(/reserved/);
   });
 });
 

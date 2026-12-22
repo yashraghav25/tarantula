@@ -56,6 +56,12 @@ describe("Builder", () => {
     expect(prompts[0]).toContain("`test/fixtures/demo/page-1.json` from https://a.example/prices");
     expect(prompts[0]).toContain("`npx vitest run --configLoader native test/extractors/demo.test.ts` passes");
     expect(prompts[0]).toContain("Work inside the shell sandbox. Never ask to run a command outside it.");
+    expect(prompts[0]).toContain("Look in `src/extractors/shared/` and at the existing extractors in `src/extractors/` first.");
+    expect(prompts[0]).toContain("Use a shared helper instead of copying code.");
+    expect(prompts[0]).toContain("may also add or extend a file in `src/extractors/shared/`");
+    expect(prompts[0]).toContain("as long as every existing test still passes");
+    expect(prompts[0]).toContain("Your test must not copy blocks from other tests either");
+    expect(prompts[0]).toContain("A record with no value for one of the fields is left out. Never invent a value");
     expect(gh.prs[0]).toMatchObject({ head: "crew/demo-20261222-0130", labels: ["night-crew"], state: "MERGED" });
     expect(await mainHas(repo, "src/extractors/demo.ts")).toBe(true);
     expect(await mainHas(repo, "test/fixtures/demo/page-1.json")).toBe(true);

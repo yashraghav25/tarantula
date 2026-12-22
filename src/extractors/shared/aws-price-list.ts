@@ -1,0 +1,74 @@
+/**
+ * What any AWS Price List offer file needs, shared by the extractors of every AWS price list target.
+ * Not a target's extractor: nothing in src/extractors/shared/ is loaded by the Keeper.
+ *
+ * An offer file holds `products` (SKU, product family, attributes) and `terms.OnDemand`, which gives each
+ * SKU's on-demand price dimensions. The Keeper passes the region index first and then the region files it
+ * links to; a page without `products` (the index) has no products.
+ */
+import { z } from "zod";
+import type { FetchedPage } from "../contract.ts";
+
+export const PriceDimensionSchema = z.looseObject({
+  unit: z.string(),
+  description: z.string().optional(),
+  pricePerUnit: z.looseObject({ USD: z.string().optional() }),
+});
+export type PriceDimension = z.infer<typeof PriceDimensionSchema>;
+
+export const OfferTermSchema = z.looseObject({ priceDimensions: z.record(z.string(), PriceDimensionSchema) });
+
+export const OfferSchema = z.looseObject({
+  products: z.record(z.string(), z.unknown()),
+  terms: z.looseObject({ OnDemand: z.record(z.string(), z.record(z.string(), OfferTermSchema)).optional() }),
+});
+export type Offer = z.infer<typeof OfferSchema>;
+
+/** The part of a product every offer file has; each extractor reads its own attributes from `attributes`. */
+export const OfferProductSchema = z.looseObject({
+  sku: z.string(),
+  productFamily: z.string().optional(),
+  attributes: z.looseObject({}),
+});
+
+/** One product of an offer file with its on-demand price dimensions and the URL of the page it came from. */
+export type OfferProduct = {
+  sku: string;
+  productFamily: string | undefined;
+  attributes: Record<string, unknown>;
+  dimensions: PriceDimension[];
+  sourceUrl: string;
+};
+
+/** Every on-demand price dimension of a SKU, across all its on-demand terms. */
+export function onDemandDimensions(offer: Offer, sku: string): PriceDimension[] {
+  const terms = Object.values(offer.terms.OnDemand?.[sku] ?? {});
+  return terms.flatMap((term) => Object.values(term.priceDimensions));
+}
+
+/** A dimension's USD price per unit, or null when it has none or it is not a finite number. */
+export function usdPerUnit(dimension: PriceDimension): number | null {
+  const raw = dimension.pricePerUnit.USD;
+  if (raw === undefined || raw.trim() === "") return null;
+  const usd = Number(raw);
+  return Number.isFinite(usd) ? usd : null;
+}
+
+/**
+ * Every product of every offer page, in page and file order, with its on-demand price dimensions. Pages
+ * that are not offer files (the region index) and products without a SKU and attributes are skipped.
+ */
+export function offerProducts(pages: readonly FetchedPage[]): OfferProduct[] {
+  const products: OfferProduct[] = [];
+  for (const page of pages) {
+    const offer = OfferSchema.safeParse(JSON.parse(page.body));
+    if (!offer.success) continue;
+    for (const raw of Object.values(offer.data.products)) {
+      const product = OfferProductSchema.safeParse(raw);
+      if (!product.success) continue;
+      const { sku, productFamily, attributes } = product.data;
+      products.push({ sku, productFamily, attributes, dimensions: onDemandDimensions(offer.data, sku), sourceUrl: page.url });
+    }
+  }
+  return products;
+}
