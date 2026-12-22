@@ -51,11 +51,31 @@ export interface FakeGh {
   prs: FakePr[];
   counts: { create: number; merge: number };
   checks: { name: string; bucket: string }[];
+  /** Calls made, keyed like "git push" or "pr create". */
+  calls: Record<string, number>;
+  /**
+   * Makes the next `times` calls of `key` fail to connect. With "after", the call reaches GitHub (its
+   * effect happens) and only the answer is lost.
+   */
+  drop: (key: string, times: number, when?: "before" | "after") => void;
 }
+
+const DROPPED_GIT = "fatal: unable to access 'https://github.com/yashraghav25/tarantula.git/': Failed to connect to github.com port 443 after 21040 ms: Could not connect to server";
+const DROPPED_GH = "error connecting to api.github.com\ncheck your internet connection or https://githubstatus.com";
 
 /** `gh` in memory; every other program (git) really runs. */
 export function fakeGh(repo: string): FakeGh {
-  const state: FakeGh = { exec: execCommand, prs: [], counts: { create: 0, merge: 0 }, checks: [{ name: "SonarCloud Code Analysis", bucket: "pass" }, { name: "tests", bucket: "pass" }] };
+  const drops = new Map<string, { times: number; when: "before" | "after" }>();
+  const state: FakeGh = {
+    exec: execCommand,
+    prs: [],
+    counts: { create: 0, merge: 0 },
+    checks: [{ name: "SonarCloud Code Analysis", bucket: "pass" }, { name: "tests", bucket: "pass" }],
+    calls: {},
+    drop: (key, times, when = "before") => {
+      drops.set(key, { times, when });
+    },
+  };
   const out = (stdout: string, code = 0) => ({ code, stdout, stderr: "" });
   const prOf = (n: string | undefined) => state.prs.find((p) => p.number === Number(n));
   const handlers: Record<string, (args: readonly string[]) => Promise<{ code: number; stdout: string; stderr: string }>> = {
@@ -90,11 +110,20 @@ export function fakeGh(repo: string): FakeGh {
       return out("");
     },
   };
-  state.exec = async (request: ExecRequest) => {
+  const run = async (request: ExecRequest) => {
     if (request.command === "git") return (await originGit(repo, request)) ?? execCommand(request);
     if (request.command !== "gh") return execCommand(request);
     const handler = handlers[`${request.args[0]} ${request.args[1]}`];
     return handler === undefined ? out(`unknown gh ${request.args.join(" ")}`, 1) : handler(request.args);
+  };
+  state.exec = async (request: ExecRequest) => {
+    const key = request.command === "git" ? `git ${request.args[0]}` : `${request.args[0]} ${request.args[1]}`;
+    state.calls[key] = (state.calls[key] ?? 0) + 1;
+    const drop = drops.get(key);
+    if (drop === undefined || drop.times === 0) return run(request);
+    drop.times--;
+    if (drop.when === "after") await run(request);
+    return { code: request.command === "git" ? 128 : 1, stdout: "", stderr: request.command === "git" ? DROPPED_GIT : DROPPED_GH };
   };
   return state;
 }

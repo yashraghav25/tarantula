@@ -29,7 +29,7 @@ async function setup(files: Readonly<Record<string, string>> = GOOD) {
     repoDir: repo,
     stateDir,
     exec: gh.exec,
-    github: { exec: gh.exec, repoDir: repo, pollMs: 1, checksTimeoutMs: 50 },
+    github: { exec: gh.exec, repoDir: repo, pollMs: 1, checksTimeoutMs: 2_000, retryWaitMs: 1 },
     tirion,
     models,
     steps: journaledSteps(journal, "shift-1"),
@@ -80,6 +80,86 @@ describe("Builder", () => {
     expect(gh.counts.create).toBe(0);
   });
 
+  it("retries a push that could not reach GitHub", async () => {
+    const { gh, deps } = await setup();
+    gh.drop("git push", 2);
+    expect(await buildExtractor(deps, request)).toMatchObject({ status: "merged" });
+    expect(gh.calls["git push"]).toBe(3);
+  });
+
+  it("stops after three pushes that could not reach GitHub, and opens no PR", async () => {
+    const { gh, deps } = await setup();
+    gh.drop("git push", 3);
+    expect(await buildExtractor(deps, request)).toMatchObject({ status: "failed", reason: expect.stringMatching(/Failed to connect to github\.com/) });
+    expect(gh.calls["git push"]).toBe(3);
+    expect(gh.prs).toEqual([]);
+  });
+
+  it("opens the PR again when the first try never reached GitHub", async () => {
+    const { gh, deps } = await setup();
+    gh.drop("pr create", 1);
+    expect(await buildExtractor(deps, request)).toMatchObject({ status: "merged", pr: 1 });
+    expect(gh.calls["pr create"]).toBe(2);
+    expect(gh.prs).toHaveLength(1);
+  });
+
+  it("finds the PR instead of opening a second one when the answer to opening it was lost", async () => {
+    const { gh, deps } = await setup();
+    gh.drop("pr create", 1, "after");
+    expect(await buildExtractor(deps, request)).toMatchObject({ status: "merged", pr: 1 });
+    expect(gh.calls["pr create"]).toBe(1);
+    expect(gh.prs).toHaveLength(1);
+  });
+
+  it("does not merge again when the answer to the merge was lost", async () => {
+    const { gh, deps } = await setup();
+    gh.drop("pr merge", 1, "after");
+    expect(await buildExtractor(deps, request)).toMatchObject({ status: "merged" });
+    expect(gh.counts.merge).toBe(1);
+    expect(gh.calls["pr merge"]).toBe(1);
+  });
+
+  it("merges again when the first merge never reached GitHub", async () => {
+    const { gh, deps } = await setup();
+    gh.drop("pr merge", 1);
+    expect(await buildExtractor(deps, request)).toMatchObject({ status: "merged" });
+    expect(gh.counts.merge).toBe(1);
+    expect(gh.calls["pr merge"]).toBe(2);
+  });
+
+  it("treats a check poll that cannot reach GitHub as no answer, not a failed check", async () => {
+    const { gh, deps } = await setup();
+    gh.drop("pr checks", 4);
+    expect(await buildExtractor(deps, request)).toMatchObject({ status: "merged" });
+    expect(gh.calls["pr checks"]).toBe(5);
+  });
+
+  it("retries the fetch of main after a merge", async () => {
+    const { gh, deps } = await setup();
+    gh.drop("git fetch", 1);
+    expect(await buildExtractor(deps, request)).toMatchObject({ status: "merged", main_updated: true });
+    expect(gh.calls["git fetch"]).toBe(2);
+  });
+
+  it("does not retry a gh call GitHub answered with an error", async () => {
+    const { gh, deps } = await setup();
+    const answered = deps.github.exec;
+    let creates = 0;
+    const github = {
+      ...deps.github,
+      exec: async (req: Parameters<typeof answered>[0]) => {
+        if (req.args[0] === "pr" && req.args[1] === "create") {
+          creates++;
+          return { code: 1, stdout: "", stderr: "GraphQL: No commits between main and the branch (createPullRequest)" };
+        }
+        return answered(req);
+      },
+    };
+    expect(await buildExtractor({ ...deps, github }, request)).toMatchObject({ status: "failed", reason: expect.stringMatching(/No commits between/) });
+    expect(creates).toBe(1);
+    expect(gh.prs).toEqual([]);
+  });
+
   it("leaves the PR open for a person when a required check fails", async () => {
     const { gh, deps } = await setup();
     gh.checks = [{ name: "SonarCloud Code Analysis", bucket: "fail" }, { name: "tests", bucket: "pass" }];
@@ -93,7 +173,7 @@ describe("Builder", () => {
   it("gives up on checks that never finish, and hands the PR to a person", async () => {
     const { gh, deps } = await setup();
     gh.checks = [{ name: "SonarCloud Code Analysis", bucket: "pending" }];
-    expect(await buildExtractor(deps, request)).toMatchObject({ status: "needs_human", reason: expect.stringMatching(/not finished/) });
+    expect(await buildExtractor({ ...deps, github: { ...deps.github, checksTimeoutMs: 50 } }, request)).toMatchObject({ status: "needs_human", reason: expect.stringMatching(/not finished/) });
   });
 
   it("does not merge a PR that touches files outside src/extractors/ and test/", async () => {

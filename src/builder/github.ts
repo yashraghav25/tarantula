@@ -5,7 +5,8 @@
  */
 import { setTimeout as sleep } from "node:timers/promises";
 import { z } from "zod";
-import { tail, type Exec } from "../crew/exec.ts";
+import { tail, type Exec, type ExecResult } from "../crew/exec.ts";
+import { CONNECT_ATTEMPTS, execRetryingConnection, isConnectionFailure, waitBeforeRetry } from "./retry.ts";
 
 /** The checks a crew PR must pass: SonarQube Cloud, and the test workflow in .github/workflows/tests.yml. */
 export const REQUIRED_CHECKS = ["SonarCloud Code Analysis", "tests"] as const;
@@ -20,6 +21,8 @@ export interface GitHub {
   /** How long to wait for the required checks before giving up on this PR for tonight. */
   checksTimeoutMs: number;
   now?: () => number;
+  /** The first wait before retrying a call that could not reach GitHub (5 s by default). */
+  retryWaitMs?: number | undefined;
 }
 
 export type Pr = { number: number; url: string; state: string };
@@ -38,8 +41,32 @@ function parse<T>(schema: z.ZodType<T>, text: string): T | null {
   }
 }
 
-async function gh(github: GitHub, args: readonly string[]) {
-  return github.exec({ command: "gh", args, cwd: github.repoDir, timeoutMs: 120_000 });
+const ghRequest = (github: GitHub, args: readonly string[]) => ({ command: "gh", args, cwd: github.repoDir, timeoutMs: 120_000 });
+
+/** A gh call that is safe to repeat, retried while it cannot reach GitHub. */
+async function gh(github: GitHub, args: readonly string[]): Promise<ExecResult> {
+  return execRetryingConnection(github.exec, ghRequest(github, args), github.retryWaitMs);
+}
+
+/** A gh call that changes something on GitHub: run once; the caller looks before running it again. */
+async function ghOnce(github: GitHub, args: readonly string[]): Promise<ExecResult> {
+  return github.exec(ghRequest(github, args));
+}
+
+/**
+ * Runs a call that changes something on GitHub. When it fails to connect it may still have landed, so
+ * `landed` looks first; only when it did not is the call made again (up to CONNECT_ATTEMPTS in all).
+ */
+async function changeOnce<T>(github: GitHub, what: string, args: readonly string[], landed: () => Promise<T | null>): Promise<T | null> {
+  for (let attempt = 1; ; attempt++) {
+    const result = await ghOnce(github, args);
+    if (result.code === 0) return null;
+    if (!isConnectionFailure(result)) throw failed(what, result);
+    const found = await landed();
+    if (found !== null) return found;
+    if (attempt >= CONNECT_ATTEMPTS) throw failed(what, result);
+    await waitBeforeRetry(github.retryWaitMs, attempt);
+  }
 }
 
 function failed(what: string, result: { code: number; stderr: string; stdout: string }): Error {
@@ -65,8 +92,9 @@ export async function openPr(github: GitHub, branch: string, title: string, body
   const existing = await findPr(github, branch);
   if (existing !== null) return existing;
   await ensureLabels(github);
-  const created = await gh(github, ["pr", "create", "--base", "main", "--head", branch, "--title", title, "--body", body, "--label", CREW_LABEL]);
-  if (created.code !== 0) throw failed("gh pr create", created);
+  const args = ["pr", "create", "--base", "main", "--head", branch, "--title", title, "--body", body, "--label", CREW_LABEL];
+  const landed = await changeOnce(github, "gh pr create", args, () => findPr(github, branch));
+  if (landed !== null) return landed;
   const pr = await findPr(github, branch);
   if (pr === null) throw new Error(`gh pr create succeeded but no PR is listed for ${branch}`);
   return pr;
@@ -91,7 +119,10 @@ export async function waitForChecks(github: GitHub, pr: number): Promise<ChecksV
     // gh exits 8 while checks are pending; the JSON is printed either way.
     const result = await gh(github, ["pr", "checks", String(pr), "--json", "name,bucket"]);
     const checks = parse(ChecksSchema, result.stdout);
-    if (checks !== null) {
+    if (checks === null) {
+      // A poll that failed (GitHub unreachable, say) is not a failed check: look again next time.
+      seen = `last poll failed: ${tail(result.stderr || result.stdout, 2)}`;
+    } else {
       const verdict = judgeChecks(checks);
       if (verdict !== null) return verdict;
       seen = checks.map((c) => `${c.name}: ${c.bucket}`).join(", ") || seen;
@@ -113,12 +144,14 @@ export function outsideScope(files: readonly string[], allowedPrefixes: readonly
   return files.filter((file) => !allowedPrefixes.some((prefix) => file.startsWith(prefix)));
 }
 
-/** Squash-merges the PR unless it is merged already. */
+async function isMerged(github: GitHub, pr: number): Promise<boolean> {
+  return parse(StateSchema, (await gh(github, ["pr", "view", String(pr), "--json", "state"])).stdout)?.state === "MERGED";
+}
+
+/** Squash-merges the PR unless it is merged already, looking again before retrying a merge that dropped. */
 export async function mergePr(github: GitHub, pr: number): Promise<void> {
-  const state = parse(StateSchema, (await gh(github, ["pr", "view", String(pr), "--json", "state"])).stdout);
-  if (state?.state === "MERGED") return;
-  const merged = await gh(github, ["pr", "merge", String(pr), "--squash", "--delete-branch"]);
-  if (merged.code !== 0) throw failed("gh pr merge", merged);
+  if (await isMerged(github, pr)) return;
+  await changeOnce(github, "gh pr merge", ["pr", "merge", String(pr), "--squash", "--delete-branch"], async () => ((await isMerged(github, pr)) ? true : null));
 }
 
 /** Leaves the PR open for a person: the needs-human label and a comment saying why. */

@@ -47,7 +47,7 @@ export async function shipBranch(deps: ShipDeps, req: ShipRequest): Promise<Ship
   const step = <T extends JsonValue>(name: string, work: () => Promise<T>) => deps.steps(`${req.keyPrefix}:${name}`, work);
   const note = (name: string, outcome: string, detail: Record<string, string | number | boolean | null>) =>
     deps.log({ agent: req.agent, step: name, target: req.target, outcome, detail: { branch: req.branch, ...detail }, cost_usd: 0 });
-  const git = { exec: deps.exec, repoDir: deps.repoDir };
+  const git = { exec: deps.exec, repoDir: deps.repoDir, retryWaitMs: deps.github.retryWaitMs };
 
   const sha = await step<string | null>("commit", () => commitAll(git, req.worktree, req.message));
   if (sha === null) return { status: "failed", reason: "nothing changed in the worktree", branch: req.branch, pr: null };

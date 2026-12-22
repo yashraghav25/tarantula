@@ -5,10 +5,13 @@ import { existsSync } from "node:fs";
 import { mkdir, symlink, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { tail, type Exec } from "../crew/exec.ts";
+import { execRetryingConnection } from "./retry.ts";
 
 export interface GitContext {
   exec: Exec;
   repoDir: string;
+  /** The first wait before retrying a push or fetch that could not reach GitHub. */
+  retryWaitMs?: number | undefined;
 }
 
 const BRANCH_PATTERN = /^crew\/[a-z0-9][a-z0-9-]{0,80}$/;
@@ -77,13 +80,17 @@ export async function commitAll(ctx: GitContext, worktree: string, message: stri
   return gitOk(ctx, worktree, ["rev-parse", "HEAD"]);
 }
 
+/** Pushes the branch, retrying a push that could not reach GitHub. Pushing the same commit again is harmless. */
 export async function pushBranch(ctx: GitContext, worktree: string, branch: string): Promise<void> {
-  await gitOk(ctx, worktree, ["push", "origin", `${branch}:${branch}`], 300_000);
+  const args = ["push", "origin", `${branch}:${branch}`];
+  const result = await execRetryingConnection(ctx.exec, { command: "git", args, cwd: worktree, timeoutMs: 300_000 }, ctx.retryWaitMs);
+  if (result.code !== 0) throw new Error(`git push exited ${result.code}: ${tail(result.stderr || result.stdout, 8)}`);
 }
 
 /** Brings local main up to origin/main after a merge, so the Keeper runs the merged extractor. Fast-forward only. */
 export async function fastForwardMain(ctx: GitContext): Promise<{ ok: boolean; detail: string }> {
-  const fetched = await git(ctx, ctx.repoDir, ["fetch", "origin", "main"], 300_000);
+  const request = { command: "git", args: ["fetch", "origin", "main"], cwd: ctx.repoDir, timeoutMs: 300_000 };
+  const fetched = await execRetryingConnection(ctx.exec, request, ctx.retryWaitMs);
   if (fetched.code !== 0) return { ok: false, detail: tail(fetched.stderr, 6) };
   const merged = await git(ctx, ctx.repoDir, ["merge", "--ff-only", "FETCH_HEAD"]);
   return { ok: merged.code === 0, detail: tail(merged.stderr || merged.stdout, 6) };
