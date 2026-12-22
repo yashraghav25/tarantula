@@ -5,38 +5,36 @@
 import { z } from "zod";
 import type { ExtractInput } from "../contract.ts";
 
-const PageSchema = z.array(z.unknown());
-
-/** A date string, or a source boolean recorded as "true"/"false". */
-const EndOfLifeSchema = z.union([
+/** Trimmed non-empty text; a source boolean is recorded as the string "true"/"false". */
+const text = z.preprocess(
+  (value) => (typeof value === "boolean" ? String(value) : value),
   z.string().trim().min(1),
-  z.boolean().transform((value) => (value ? "true" : "false")),
-]);
+);
 
 const CycleSchema = z.looseObject({
-  cycle: z.string().trim().min(1),
-  releaseDate: z.string().trim().min(1),
-  latest: z.string().trim().min(1),
-  eol: EndOfLifeSchema,
+  cycle: text,
+  releaseDate: text,
+  latest: text,
+  eol: text,
 });
 
 export function extractEndOfLife({ pages, seenDate }: ExtractInput): unknown[] {
-  const rows: unknown[] = [];
-  for (const page of pages) {
-    const body = PageSchema.parse(JSON.parse(page.body));
-    for (const raw of body) {
-      const parsed = CycleSchema.safeParse(raw);
-      if (!parsed.success) continue;
-      const { cycle, releaseDate, latest, eol } = parsed.data;
-      rows.push({
-        cycle,
-        release_date: releaseDate,
-        latest,
-        end_of_life: eol,
-        source_url: page.url,
-        seen_date: seenDate,
-      });
-    }
-  }
-  return rows;
+  return pages.flatMap((page) => {
+    const records = z.array(z.unknown()).parse(JSON.parse(page.body));
+    return records.flatMap((record) => {
+      const parsed = CycleSchema.safeParse(record);
+      if (!parsed.success) return [];
+      const data = parsed.data;
+      return [
+        {
+          cycle: data.cycle,
+          release_date: data.releaseDate,
+          latest: data.latest,
+          end_of_life: data.eol,
+          source_url: page.url,
+          seen_date: seenDate,
+        },
+      ];
+    });
+  });
 }
