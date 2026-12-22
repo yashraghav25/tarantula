@@ -123,8 +123,9 @@ function verdictTool({ targets, stateDir, verdicts }: GatekeeperDeps): ToolDefin
     execute: async (input: JsonObject) => {
       const args = VerdictArgsSchema.parse(input);
       const state = args.terms.terms;
-      // Robots or changed terms decide these without the model: do not pay for a verdict.
-      if (!args.robots.allowed || state.status === "changed" || state.status === "unavailable") {
+      // Robots or unreadable terms decide these without the model: do not pay for a verdict. Terms that
+      // changed since an approval are judged afresh, so they get a verdict too.
+      if (!args.robots.allowed || state.status === "unavailable") {
         return { verdict: null, skipped: "decided without the model" };
       }
       const termsText = await readTermsText(stateDir, args.target_id, state.sha256);

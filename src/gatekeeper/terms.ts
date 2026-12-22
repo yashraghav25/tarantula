@@ -216,7 +216,7 @@ export async function readApproval(approvalsDir: string, targetId: string): Prom
   return { record: parsed.data, problem: null };
 }
 
-/** Compares tonight's hash with the approved one. A different hash pauses the target. */
+/** Compares tonight's hash with the approved one. A different hash is `changed`: tonight's terms are judged afresh. */
 export function termsState(termsUrl: string, fetched: TermsFetch, approval: ApprovalRecord | null): TermsState {
   if (fetched.kind === "unavailable") return { status: "unavailable", terms_url: termsUrl, reason: fetched.reason };
   if (approval === null) return { status: "unapproved", terms_url: termsUrl, sha256: fetched.sha256 };

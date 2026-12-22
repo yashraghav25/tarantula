@@ -28,7 +28,7 @@ export const VerdictSchema = z.object({
 });
 export type Verdict = z.infer<typeof VerdictSchema>;
 
-/** Gatekeeper rule 4: one human approval, kept in approvals/<target id>.json. */
+/** Gatekeeper rule 4: a person's approval of one terms hash, kept in approvals/<target id>.json; it settles an `unclear` verdict. */
 export const ApprovalRecordSchema = z.object({
   target_id: z.string(),
   terms_sha256: Sha256,

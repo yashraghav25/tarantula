@@ -26,18 +26,18 @@ Demo job: keep LLM token prices current (provider, model, region, input/output p
 1. `robots.txt` must allow the exact URL for our user agent. Checked by code.
 2. The target's terms URL is declared in `targets.yaml`. Code fetches it and stores its SHA-256.
 3. Tirion (`--mode ask`, read-only) reads the terms and must return JSON: `{"verdict": "allowed" | "forbidden" | "unclear", "quote": "...", "terms_url": "..."}`. A verdict without a verbatim quote that appears in the fetched terms text is treated as `unclear`.
-4. `forbidden` blocks the target and the quote goes in the report. `unclear` goes to the approval inbox, and a human approval for that exact terms hash settles it. `allowed` still needs one human approval, recorded in `approvals/`, before the first fetch. An approval never overrides robots.txt, changed or unreadable terms, or `forbidden`.
-5. Every night the terms are re-fetched; a changed hash pauses the target until it is checked again.
+4. `forbidden` blocks the target and the quote goes in the report. `allowed`, with its quote found word for word in tonight's terms, clears the target with no approval. `unclear` (or no verdict) is skipped tonight and goes to the approval inbox; a human approval for that exact terms hash settles it. Nothing overrides robots.txt, unreadable terms, or `forbidden`.
+5. Every night the terms are re-fetched; a changed hash is judged afresh, as if there were no approval. Terms that cannot be read pause the target.
 6. Hard limits for every fetch: no login or cookies, no personal data, one request at a time per domain with a minimum delay, an honest user agent naming the project, never retry around a 401/403/429 block.
 
-The model's verdict can block or escalate. It can never approve on its own.
+The Gatekeeper decides alone: an unattended run never waits for or depends on a person. The model can clear a target, but only with an `allowed` verdict whose quote the code finds word for word in tonight's terms, and only after the code has checked robots.txt. Anything not clearly allowed is skipped.
 
 ## Targets for the demo
 
 | Target | Kind | Expected verdict |
 |---|---|---|
-| Azure Retail Prices API (`prices.azure.com/api/retail/prices`) | official public API | allowed (needs approval) |
-| AWS Price List, Amazon Bedrock offer file | official public API | allowed (needs approval) |
+| Azure Retail Prices API (`prices.azure.com/api/retail/prices`) | official public API | allowed |
+| AWS Price List, Amazon Bedrock offer file | official public API | allowed |
 | openai.com pricing page | website | forbidden ("Automatically or programmatically extract data") |
 | LiteLLM `model_prices_and_context_window.json` | MIT-licensed file on GitHub | reference data for the Inspector, not a target |
 

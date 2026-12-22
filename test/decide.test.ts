@@ -21,9 +21,12 @@ describe("decide", () => {
     expect(result).toMatchObject({ outcome: "blocked", reason: expect.stringMatching(/robots/) });
   });
 
-  it("rule 2: changed terms pause the target, even with an allowed verdict and an approval", () => {
+  it("an approval for another terms hash no longer pauses the target: tonight's terms are judged afresh", () => {
     const terms: TermsState = { status: "changed", terms_url: TERMS_URL, sha256: "b".repeat(64), approved_sha256: HASH };
-    expect(decide(input({ terms })).outcome).toBe("paused");
+    expect(decide(input({ terms }))).toMatchObject({ outcome: "cleared", effective_verdict: "allowed", quote_verified: true });
+    expect(decide(input({ terms, verdict: verdict("unclear") })).outcome).toBe("needs_approval");
+    expect(decide(input({ terms, verdict: verdict("allowed", "made up") })).outcome).toBe("needs_approval");
+    expect(decide(input({ terms, verdict: verdict("forbidden", "made up") })).outcome).toBe("blocked");
   });
 
   it("rule 2: terms that could not be read pause the target", () => {
@@ -77,30 +80,38 @@ describe("decide", () => {
     expect(result.reason).toMatch(/approved by yash/);
   });
 
-  it("an approval for tonight's terms never overrides forbidden, robots.txt, changed terms or a missing verdict", () => {
+  it("an approval for tonight's terms never overrides forbidden, robots.txt, unreadable terms or a missing verdict", () => {
     const quote = "automatically or programmatically extract data";
     expect(decide(input({ verdict: verdict("forbidden", quote) })).outcome).toBe("blocked");
     expect(decide(input({ verdict: verdict("unclear"), robots: { ...allowedRobots, allowed: false } })).outcome).toBe("blocked");
-    const changed: TermsState = { status: "changed", terms_url: TERMS_URL, sha256: HASH, approved_sha256: "b".repeat(64) };
-    expect(decide(input({ verdict: verdict("unclear"), terms: changed })).outcome).toBe("paused");
+    const unavailable: TermsState = { status: "unavailable", terms_url: TERMS_URL, reason: "HTTP 500" };
+    expect(decide(input({ verdict: verdict("unclear"), terms: unavailable })).outcome).toBe("paused");
     expect(decide({ robots: allowedRobots, terms: unchanged, termsText: TEXT, approval }).outcome).toBe("needs_approval");
+  });
+
+  it("an allowed verdict never clears past robots.txt or unreadable terms", () => {
+    expect(decide(input({ approval: null, robots: { ...allowedRobots, allowed: false } })).outcome).toBe("blocked");
+    const unavailable: TermsState = { status: "unavailable", terms_url: TERMS_URL, reason: "HTTP 500" };
+    expect(decide(input({ approval: null, terms: unavailable })).outcome).toBe("paused");
   });
 
   it("rule 5: no verdict needs approval", () => {
     expect(decide({ robots: allowedRobots, terms: unchanged, termsText: TEXT, approval })).toMatchObject({ outcome: "needs_approval", effective_verdict: null });
   });
 
-  it("rule 6: allowed without an approval record needs approval", () => {
+  it("rule 8: allowed with its quote verified is cleared without an approval record, and says the terms allow it", () => {
     const terms: TermsState = { status: "unapproved", terms_url: TERMS_URL, sha256: HASH };
-    expect(decide(input({ terms, approval: null }))).toMatchObject({ outcome: "needs_approval", effective_verdict: "allowed" });
+    const result = decide(input({ terms, approval: null }));
+    expect(result).toMatchObject({ outcome: "cleared", effective_verdict: "allowed", quote_verified: true });
+    expect(result.reason).toBe(`the terms allow it: "Prices are public." (found word for word in tonight's terms)`);
   });
 
-  it("rule 6: an approval for a different hash does not count", () => {
+  it("rule 8: an approval for a different hash does not matter to an allowed, verified verdict", () => {
     const terms: TermsState = { status: "unapproved", terms_url: TERMS_URL, sha256: HASH };
-    expect(decide(input({ terms, approval: { ...approval, terms_sha256: "c".repeat(64) } })).outcome).toBe("needs_approval");
+    expect(decide(input({ terms, approval: { ...approval, terms_sha256: "c".repeat(64) } })).outcome).toBe("cleared");
   });
 
-  it("rule 7: allowed, verified and approved is cleared", () => {
+  it("rule 8: allowed, verified and approved is cleared", () => {
     expect(decide(input())).toMatchObject({ outcome: "cleared", effective_verdict: "allowed", quote_verified: true });
   });
 });

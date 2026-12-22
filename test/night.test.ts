@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
-import { mkdtemp, readFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { FileDurableRunStore, FileOmegaDurableTaskJournalStore } from "@future-agi/omega-core";
@@ -123,9 +123,24 @@ describe("night run", () => {
     expect(asked).toEqual(["alpha", "beta"]);
     expect(result.decisions).toEqual({
       alpha: { outcome: "blocked", reason: `terms forbid it: "${quote}"` },
-      beta: { outcome: "needs_approval", reason: "terms look allowed; waiting for one human approval" },
+      beta: { outcome: "cleared", reason: `the terms allow it: "${quote}" (found word for word in tonight's terms)` },
       gamma: { outcome: "blocked", reason: "robots.txt: robots.txt disallows this URL for our user agent" },
     });
+  });
+
+  it("asks for a verdict on terms that changed since an approval, and judges them afresh", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "tarantula-night-"));
+    const quote = "Prices may be read by machines.";
+    await mkdir(join(dir, "approvals"), { recursive: true });
+    const old = { target_id: "beta", terms_sha256: "c".repeat(64), approved_by: "yash", approved_at: "2026-12-01T09:00:00+05:30" };
+    await writeFile(join(dir, "approvals", "beta.json"), JSON.stringify(old));
+    const { verdicts, asked } = fakeVerdicts({ beta: { verdict: "allowed", quote, terms_url: "https://beta.example/terms" } });
+
+    const result = await runNight(options(dir, fakeWeb().get, verdicts));
+
+    expect(asked).toEqual(["alpha", "beta", "gamma"]);
+    expect(result.decisions.beta).toEqual({ outcome: "cleared", reason: `the terms allow it: "${quote}" (found word for word in tonight's terms)` });
+    expect((await logLines(dir)).find((l) => l.step === "terms" && l.target === "beta")?.outcome).toBe("changed");
   });
 
   it("does nothing the second time the same night", async () => {

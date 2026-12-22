@@ -8,7 +8,8 @@
  * Tirion home under state/ (TIRION_HOME) and DEEPSEEK_API_KEY, so it can never use the developer's own
  * sign-in or keys.
  *
- * A verdict can only block or escalate: `decide` still needs a human approval before a target is cleared.
+ * An `allowed` verdict clears a target only when `decide` finds its quote word for word in the terms and
+ * robots.txt allows the URL; anything not clearly allowed is skipped.
  */
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";

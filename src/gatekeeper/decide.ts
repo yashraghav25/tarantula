@@ -42,24 +42,24 @@ function decision(outcome: Outcome, reason: string, verdict: Verdict | undefined
 }
 
 /**
- * The Gatekeeper's decision for one target. Pure: no I/O. Rules, in order:
+ * The Gatekeeper's decision for one target. Pure: no I/O. It decides alone: a run never waits for a person.
+ * Rules, in order:
  * 1. robots.txt disallows the URL: blocked.
- * 2. the terms changed since approval (or could not be read): paused.
- * 3. the model says `forbidden`: blocked.
- * 4. a quote missing from the stored terms (or a verdict about another terms URL) makes the verdict `unclear`.
- * 5. no verdict: needs_approval.
- * 6. `unclear` or `allowed` without an approval record for tonight's exact terms hash: needs_approval.
- * 7. otherwise (`unclear` or `allowed`, approved for tonight's terms hash): cleared.
- * The model can block or escalate; it never clears a target on its own. A person's approval settles an
- * `unclear` verdict, but never overrides robots.txt, changed or unreadable terms, or `forbidden`.
+ * 2. the terms could not be read: paused.
+ * 3. no verdict: needs_approval (skipped tonight).
+ * 4. the model says `forbidden`: blocked.
+ * 5. a quote missing from tonight's terms (or a verdict about another terms URL) makes the verdict `unclear`.
+ * 6. `unclear` without an approval record for tonight's exact terms hash: needs_approval (skipped tonight).
+ * 7. `unclear` approved for tonight's exact terms hash: cleared.
+ * 8. `allowed` with its quote found word for word in tonight's terms: cleared, with no approval needed.
+ * An approval for another terms hash counts for nothing: tonight's terms are judged afresh. The model can
+ * clear a target only by quoting the terms exactly, and the code checks robots.txt and the quote; anything
+ * not clearly allowed is skipped. Nothing overrides robots.txt, unreadable terms or `forbidden`.
  */
 export function decide({ robots, terms, termsText, verdict, approval }: DecideInput): Decision {
   if (!robots.allowed) return decision("blocked", `robots.txt: ${robots.reason}`, verdict, null);
-  if (terms.status === "changed") {
-    return decision("paused", `terms changed: approved ${terms.approved_sha256.slice(0, 12)}, now ${terms.sha256.slice(0, 12)}`, verdict, null);
-  }
   if (terms.status === "unavailable") return decision("paused", `terms could not be checked: ${terms.reason}`, verdict, null);
-  if (verdict === undefined) return decision("needs_approval", "no model verdict on the terms yet", verdict, null);
+  if (verdict === undefined) return decision("needs_approval", "no model verdict on the terms yet; skipped tonight", verdict, null);
 
   const verified = quoteIsVerified(verdict, terms, termsText);
   if (verdict.verdict === "forbidden") {
@@ -70,11 +70,8 @@ export function decide({ robots, terms, termsText, verdict, approval }: DecideIn
   const approved = approval !== null && approval.terms_sha256 === terms.sha256;
   if (effective === "unclear") {
     const why = verified ? "the model found the terms unclear" : "the quote does not appear in the stored terms";
-    if (!approved) return decision("needs_approval", `${why}; a human must decide`, verdict, effective, verified);
+    if (!approved) return decision("needs_approval", `${why}; skipped tonight unless a person approves these terms`, verdict, effective, verified);
     return decision("cleared", `${why}; approved by ${approval.approved_by} for these terms`, verdict, effective, verified);
   }
-  if (!approved) {
-    return decision("needs_approval", "terms look allowed; waiting for one human approval", verdict, effective, verified);
-  }
-  return decision("cleared", `allowed by the terms and approved by ${approval.approved_by}`, verdict, effective, verified);
+  return decision("cleared", `the terms allow it: "${verdict.quote}" (found word for word in tonight's terms)`, verdict, effective, verified);
 }

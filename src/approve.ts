@@ -1,7 +1,7 @@
 /**
- * `npm run approve -- <target id> --by <name>`: the one human approval docs/PLAN.md requires before a
- * target's first fetch. Writes approvals/<target id>.json for the terms hash of the target's last
- * decision. Refuses a target whose last decision was blocked, or that has no decision or terms hash yet.
+ * `npm run approve -- <target id> --by <name>`: a person's approval that settles an `unclear` verdict
+ * (the run itself never waits for one). Writes approvals/<target id>.json for the terms hash of the
+ * target's last decision. Refuses a target whose last decision was blocked, or that has no decision or terms hash yet.
  */
 import { mkdir, rename, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";

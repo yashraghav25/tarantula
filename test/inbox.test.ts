@@ -19,7 +19,7 @@ async function night(dir: string, at: Date) {
   const now = () => at;
   const { verdicts } = fakeVerdicts({
     alpha: { verdict: "forbidden", quote: QUOTE, terms_url: "https://alpha.example/terms" },
-    beta: { verdict: "allowed", quote: QUOTE, terms_url: "https://beta.example/terms" },
+    beta: { verdict: "unclear", quote: QUOTE, terms_url: "https://beta.example/terms" },
   });
   return runNight({
     targets: TARGETS,
@@ -53,7 +53,7 @@ describe("approval inbox", () => {
     const entries = await inboxEntries(join(dir, "state"), TARGETS);
 
     expect(entries.map((e) => [e.target_id, e.verdict?.verdict ?? null, e.quote_verified])).toEqual([
-      ["beta", "allowed", true],
+      ["beta", "unclear", true],
       ["gamma", null, null],
     ]);
     const text = formatInbox(entries);
@@ -75,7 +75,7 @@ describe("approval inbox", () => {
     expect(record.approved_at).toMatch(/^2026-12-21T09:00:00\.000[+-]\d{2}:\d{2}$/);
 
     const next = await night(dir, NIGHT_2);
-    expect(next.decisions.beta).toEqual({ outcome: "cleared", reason: "allowed by the terms and approved by yash" });
+    expect(next.decisions.beta).toEqual({ outcome: "cleared", reason: "the model found the terms unclear; approved by yash for these terms" });
     expect((await inboxEntries(join(dir, "state"), TARGETS)).map((e) => e.target_id)).toEqual(["gamma"]);
   }, 30_000);
 

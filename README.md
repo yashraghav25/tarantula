@@ -9,9 +9,9 @@ The Gatekeeper:
 - `targets.yaml`: the targets, checked against a zod schema (`src/targets.ts`).
 - `src/fetch/polite.ts`: the only code that touches the network. It sends one request at a time per domain with the target's minimum delay, uses an honest user agent, sends no cookies or auth headers, and never retries a 401, 403 or 429.
 - `src/gatekeeper/robots.ts`: robots.txt check per URL. A missing robots.txt counts as allowed; any other failure counts as not allowed.
-- `src/gatekeeper/terms.ts`: fetches the terms page, stores its text under `state/terms/<target>/<sha256>.txt`, and pauses the target when the hash differs from the one approved in `approvals/<target>.json`.
+- `src/gatekeeper/terms.ts`: fetches the terms page, stores its text under `state/terms/<target>/<sha256>.txt`, and marks it `changed` when the hash differs from the one approved in `approvals/<target>.json`. Changed terms are judged afresh, as if there were no approval; only terms that could not be read pause the target.
 - `src/gatekeeper/verdict.ts`: asks Tirion, read-only, whether the stored terms allow automated retrieval. Tirion runs headless as an Omega command-line subagent with the crew's own settings and key. Verdicts are cached by terms hash, so the same terms are never sent to the model twice.
-- `src/gatekeeper/decide.ts`: the pure decision: `blocked`, `needs_approval`, `paused` or `cleared`. The model's verdict can block or escalate, never clear a target on its own: `allowed` and `unclear` both need a human approval for tonight's terms hash (`npm run approve`), and that approval clears them. No approval overrides robots.txt, changed or unreadable terms, or `forbidden`.
+- `src/gatekeeper/decide.ts`: the pure decision: `blocked`, `needs_approval`, `paused` or `cleared`. The Gatekeeper decides alone, so an unattended run never waits for a person. An `allowed` verdict clears the target without an approval, but only after the code has checked that robots.txt allows the URL and that the model's quote appears word for word in tonight's terms. Anything not clearly allowed (`unclear`, a quote not found in the terms, no verdict) is `needs_approval`: the target is skipped tonight and the shift goes on. A person's approval for tonight's exact terms hash (`npm run approve`) still clears an `unclear` target. Nothing overrides robots.txt, unreadable terms, or `forbidden`.
 - `src/night.ts`, `src/night/`: the night as an Omega durable run (see [Durability](#durability)).
 - `src/inbox.ts`, `src/approve.ts`: the approval inbox.
 - `src/runlog.ts`: one JSON line per step in `runs/<YYYY-MM-DD>.jsonl`.
@@ -34,7 +34,7 @@ The Gatekeeper judges each target against one document, its `terms_url` in `targ
 | --- | --- | --- |
 | `azure-retail-prices` | [Microsoft Terms of Use](https://www.microsoft.com/en-us/legal/terms-of-use) | Microsoft publishes no separate terms for the Retail Prices API, which needs no sign-in; these are the terms for its websites and their content. The page prints a per-request trace id, which is left out of the hash. |
 | `aws-bedrock-price-list` | [Using the AWS Price List bulk API](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/using-the-aws-price-list-bulk-api.html) | AWS's own page on downloading Price List files programmatically. It used to be [aws.amazon.com/terms](https://aws.amazon.com/terms/), the terms for people browsing the AWS website, which the model read as forbidding robots; those terms are not about the Price List files. The page says the Price List API operations need IAM permission (`ListPriceLists` lists "price list references that you have permission to view"), while the offer files themselves, such as `region_index.json`, answer without credentials, which is how the crew fetches them. |
-| `aws-bedrock-foundation-models` | [Using the AWS Price List bulk API](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/using-the-aws-price-list-bulk-api.html) | The same kind of offer files as `aws-bedrock-price-list` (the `AmazonBedrockFoundationModels` price list, with the models the `AmazonBedrock` list leaves out, such as OpenAI and Cohere), so the same page governs them. It has no extractor yet: once a person approves it, the Builder writes one during a shift. |
+| `aws-bedrock-foundation-models` | [Using the AWS Price List bulk API](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/using-the-aws-price-list-bulk-api.html) | The same kind of offer files as `aws-bedrock-price-list` (the `AmazonBedrockFoundationModels` price list, with the models the `AmazonBedrock` list leaves out, such as OpenAI and Cohere), so the same page governs them. It has no extractor yet: once the Gatekeeper clears it, the Builder writes one during a shift. |
 | `openai-pricing-page` | [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) | The terms for OpenAI's website and services, which forbid automatically or programmatically extracting data. |
 
 ## Run it
@@ -47,7 +47,7 @@ cp .env.example .env    # set DEEPSEEK_API_KEY
 npm test                # unit tests, including kill-and-resume tests of the night run
 npm run night           # one Gatekeeper pass over targets.yaml; real requests, logs to runs/
 npm run night:dev       # the same, logging to runs-dev/ (git-ignored)
-npm run inbox           # targets waiting for a human approval
+npm run inbox           # targets skipped until a person approves their terms
 npm run approve -- azure-retail-prices --by "your name"
 npm run shift           # the night shift: SHIFT_HOURS (default 7), logs to runs/
 npm run shift:dev       # the same on state-dev/ and runs-dev/
@@ -59,7 +59,7 @@ In PowerShell, quote the separator: `npm run approve '--' azure-retail-prices --
 
 `runs/` and `state/` are for real night shifts only. The log directory comes from `RUN_LOG_DIR` (default `runs/`) and the state directory from `STATE_DIR` (default `state/`). `npm run night:dev` sets them to `runs-dev/` and `state-dev/` through `config/dev.env`, so a daytime dev run never finishes tonight's real shift. The tests use temporary directories. `state/`, `runs-dev/` and `state-dev/` are git-ignored.
 
-`npm run approve` writes `approvals/<target id>.json` for the terms hash of the target's last decision. It refuses a target whose last decision was `blocked`. A changed terms page pauses the target until it is approved again.
+`npm run approve` writes `approvals/<target id>.json` for the terms hash of the target's last decision. It refuses a target whose last decision was `blocked`. An approval only counts for that exact hash: when the terms page changes, the new terms are judged afresh and the old approval counts for nothing.
 
 ## Durability
 
