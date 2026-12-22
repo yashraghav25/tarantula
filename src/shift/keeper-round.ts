@@ -9,7 +9,7 @@ import { dirname, join } from "node:path";
 import { z } from "zod";
 import type { FetchedPage } from "../extractors/contract.ts";
 import type { PoliteGet } from "../fetch/polite.ts";
-import { extractorPath, runExtractorFile } from "../keeper/extract-run.ts";
+import { extractorPath, isMissingPackage, runExtractorFile } from "../keeper/extract-run.ts";
 import {
   checkExtracted,
   fetchPages,
@@ -46,6 +46,8 @@ export type RoundResult =
   | { kind: "quiet" | "changed"; rows: number; saved: number; changes?: ValueChange[] }
   | { kind: "fetch_failed"; reason: string }
   | { kind: "no_extractor" }
+  /** The extractor could not run because of the crew's own setup (a package missing from node_modules): not a breakage. */
+  | { kind: "setup_error"; message: string }
   | { kind: "breakage"; breakage: Breakage };
 
 const pagesPath = (deps: KeeperDeps, name: string, targetId: string): string =>
@@ -92,6 +94,7 @@ async function judgeAndSave(deps: KeeperDeps, target: Target, round: string): Pr
     const input = { target, pages: await savedPages(deps, target, round), seenDate: date };
     const ran = await runExtractorFile(extractorPath(deps.extractorsDir, target.id), input, deps.extractTimeoutMs);
     if (ran.kind === "missing") return { kind: "no_extractor" };
+    if (ran.kind === "error" && isMissingPackage(ran)) return { kind: "setup_error", message: ran.message };
     if (ran.kind === "no_export") return { kind: "breakage", breakage: { kind: "no_extractor_export", message: `src/extractors/${target.id}.ts exports no extract function`, details: [] } };
     const extracted = ran.kind === "rows" ? { rows: ran.rows } : { error: `${ran.name}: ${ran.message}` };
     const checked = checkExtracted(target, extracted, date, await readLastGood(deps.stateDir, target.id));
@@ -111,6 +114,7 @@ const RESULT_DETAIL = (result: RoundResult) => {
   if (result.kind === "breakage") return { breakage: result.breakage.kind, message: result.breakage.message, details: result.breakage.details };
   if (result.kind === "fetch_failed") return { reason: result.reason };
   if (result.kind === "no_extractor") return {};
+  if (result.kind === "setup_error") return { message: result.message };
   return { rows: result.rows, saved: result.saved, changes: result.changes ?? [] };
 };
 

@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { hasExtractorFile, runExtractorFile } from "../src/keeper/extract-run.ts";
+import { hasExtractorFile, isMissingPackage, runExtractorFile } from "../src/keeper/extract-run.ts";
 import type { Target } from "../src/targets.ts";
 
 const SEEN = "2026-12-22";
@@ -64,6 +64,20 @@ describe("running an extractor in its own worker", () => {
     expect(await runExtractorFile(join(dir, "not-array.ts"), input("a"))).toMatchObject({ kind: "error", message: "extract returned number, not an array" });
     expect(await runExtractorFile(join(dir, "no-export.ts"), input("a"))).toEqual({ kind: "no_export" });
     expect(await runExtractorFile(join(dir, "missing.ts"), input("a"))).toEqual({ kind: "missing" });
+  });
+
+  it("tells a package missing from node_modules (the crew's setup) from a missing relative file (the extractor)", async () => {
+    const dir = await extractorsDir({
+      "no-package.ts": 'import { z } from "tarantula-no-such-package";\nexport const extract = () => [z];\n',
+      "no-file.ts": 'import { helper } from "./shared/no-such-helper.ts";\nexport const extract = () => [helper];\n',
+    });
+    const noPackage = await runExtractorFile(join(dir, "no-package.ts"), input("a"));
+    const noFile = await runExtractorFile(join(dir, "no-file.ts"), input("a"));
+
+    expect(noPackage).toMatchObject({ kind: "error", code: "ERR_MODULE_NOT_FOUND", message: expect.stringMatching(/^Cannot find package 'tarantula-no-such-package'/) });
+    expect(isMissingPackage(noPackage)).toBe(true);
+    expect(noFile).toMatchObject({ kind: "error", code: "ERR_MODULE_NOT_FOUND" });
+    expect(isMissingPackage(noFile)).toBe(false);
   });
 
   it("tells whether an extractor exists from its file alone, without importing it", async () => {

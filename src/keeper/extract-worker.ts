@@ -8,10 +8,14 @@ import { parentPort, workerData } from "node:worker_threads";
 import { pathToFileURL } from "node:url";
 
 type Job = { path: string; input: unknown };
-export type WorkerAnswer = { kind: "rows"; rows: unknown[] } | { kind: "error"; name: string; message: string } | { kind: "no_export" };
+/** `code` is the error's own code (such as ERR_MODULE_NOT_FOUND) when it has one. */
+export type WorkerAnswer = { kind: "rows"; rows: unknown[] } | { kind: "error"; name: string; message: string; code?: string } | { kind: "no_export" };
 
-const errorAnswer = (error: unknown): WorkerAnswer =>
-  error instanceof Error ? { kind: "error", name: error.name, message: error.message } : { kind: "error", name: "Error", message: String(error) };
+function errorAnswer(error: unknown): WorkerAnswer {
+  if (!(error instanceof Error)) return { kind: "error", name: "Error", message: String(error) };
+  const { code } = error as { code?: unknown };
+  return typeof code === "string" ? { kind: "error", name: error.name, message: error.message, code } : { kind: "error", name: error.name, message: error.message };
+}
 
 async function run({ path, input }: Job): Promise<WorkerAnswer> {
   try {

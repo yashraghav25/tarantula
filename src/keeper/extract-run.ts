@@ -14,6 +14,13 @@ export const EXTRACT_TIMEOUT_MS = 60_000;
 
 export type ExtractRun = WorkerAnswer | { kind: "missing" };
 
+/**
+ * Whether an extractor failed because of the crew's own setup: Node could not find a package it imports
+ * (ERR_MODULE_NOT_FOUND for a package, not a relative file). The extractor is not broken then.
+ */
+export const isMissingPackage = (run: ExtractRun): boolean =>
+  run.kind === "error" && run.code === "ERR_MODULE_NOT_FOUND" && /^Cannot find package /.test(run.message);
+
 const WORKER = new URL("./extract-worker.ts", import.meta.url);
 
 /** src/extractors/<id>.ts under the extractors folder. */

@@ -185,6 +185,39 @@ describe("the shift", () => {
     expect(gate.urls().some((u) => u.includes("gamma"))).toBe(false);
   }, 60_000);
 
+  it("treats a package missing from node_modules as the crew's setup: no repair, tried again each round, one report line", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "tarantula-shift-"));
+    const alphaExtractor = 'import { z } from "tarantula-no-such-package";\nexport const extract = () => [z];\n';
+    const result = await runShift(await shiftWorld(dir, { roundIntervalMs: ROUND_INTERVAL_MS, rounds: 3, alphaExtractor }));
+
+    expect(result.status).toBe("succeeded");
+    expect(result.summary).toMatchObject({ rounds: 3, builds: { "beta:new": "merged" } });
+    expect(result.summary?.morning_report).toEqual([
+      expect.stringMatching(/^setup: extractors could not run because of the crew's setup, not a broken extractor \(first seen for alpha\): Cannot find package 'tarantula-no-such-package'.*; no repair was started$/),
+    ]);
+    const lines = logLines(dir);
+    expect(steps(lines, "keeper").filter((s) => s.startsWith("round:alpha"))).toEqual(["round:alpha:setup_error", "round:alpha:setup_error", "round:alpha:setup_error"]);
+    expect(recorded<string>(dir, "requests.jsonl").filter((u) => u.includes("alpha"))).toHaveLength(3);
+    expect(recorded<string>(dir, "tirion.jsonl")).toHaveLength(1);
+    expect(lines.filter((l) => l.outcome === "for_morning_report")).toHaveLength(1);
+  }, 60_000);
+
+  it("skips builds while the checkout lacks zod or vitest, with one report line, and keeps collecting", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "tarantula-shift-"));
+    const result = await runShift(await shiftWorld(dir, { roundIntervalMs: ROUND_INTERVAL_MS, rounds: 3, packagesReady: false, alphaFrom: { at: 2, kind: "broken" } }));
+
+    expect(result.status).toBe("succeeded");
+    expect(result.summary).toMatchObject({ rounds: 3, builds: {} });
+    const setupLine = "setup: builds skipped: the checkout's node_modules lacks zod, vitest (run npm install)";
+    expect(result.summary?.morning_report).toEqual([setupLine, "beta: no extractor: builds were skipped because of the crew's setup"]);
+    const lines = logLines(dir);
+    // No fixture for beta, no Tirion call, no repair of the broken alpha; every round still fetched alpha.
+    expect(recorded<string>(dir, "requests.jsonl")).toEqual(prices("alpha", "alpha", "alpha"));
+    expect(recorded<string>(dir, "tirion.jsonl")).toEqual([]);
+    expect(steps(lines, "shift").filter((s) => s.startsWith("setup:"))).toEqual(expect.arrayContaining(["setup:-:builds_skipped", "setup:alpha:repair_skipped"]));
+    expect(lines.filter((l) => l.outcome === "for_morning_report" && l.target === "setup")).toHaveLength(1);
+  }, 60_000);
+
   it("stops a target that refuses us, without a repair or another request", async () => {
     const dir = await mkdtemp(join(tmpdir(), "tarantula-shift-"));
     const result = await runShift(await shiftWorld(dir, { roundIntervalMs: ROUND_INTERVAL_MS, rounds: 3, alphaFrom: { at: 3, kind: "refused" } }));

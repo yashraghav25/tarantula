@@ -16,6 +16,7 @@
 import { buildExtractor, type BuilderDeps } from "../builder/builder.ts";
 import type { ShipOutcome } from "../builder/ship.ts";
 import { readLastDecision } from "../gatekeeper/decisions.ts";
+import { checkoutSetupProblem } from "../builder/setup.ts";
 import { hasExtractorFile } from "../keeper/extract-run.ts";
 import type { RunLog } from "../runlog.ts";
 import { refreshOf, type Target } from "../targets.ts";
@@ -39,6 +40,8 @@ export interface ShiftDeps {
   gatekeeper: () => Promise<string>;
   /** Told what the shift is doing, for the heartbeat. */
   onPhase?: (phase: string) => void;
+  /** What is wrong with the checkout's setup for a build, or null; by default its node_modules must hold zod and vitest. */
+  setupProblem?: () => string | null;
 }
 
 export type ShiftSummary = {
@@ -66,8 +69,8 @@ export const NO_NEW_BUILD_MS = 40 * 60_000;
 type Choice =
   | { kind: "round"; round: number }
   | { kind: "build"; round: number; target: string }
-  | { kind: "wait"; round: number; until: number }
-  | { kind: "end"; round: number; unreached: string[] };
+  | { kind: "wait"; round: number; until: number; setup?: string }
+  | { kind: "end"; round: number; unreached: string[]; setup?: string };
 
 const message = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
@@ -81,6 +84,8 @@ class Shift {
   private nextRound = 0;
   /** A build ended with `budget_reached`: no more builds this shift, first try or repair. */
   private budgetSpent = false;
+  /** The shift's one report line about its own setup was given. */
+  private setupReported = false;
 
   constructor(deps: ShiftDeps) {
     this.deps = deps;
@@ -185,16 +190,32 @@ class Shift {
         this.deps.onPhase?.(`builder ${choice.target}`);
         if (target !== undefined) await this.buildNew(target);
       } else if (choice.kind === "wait") {
+        if (choice.setup !== undefined) await this.reportSetup(`builds skipped: ${choice.setup}`);
         this.deps.onPhase?.(`waiting for ${roundId(plan, choice.round)}`);
         const wait = choice.until - this.deps.now().getTime();
         if (wait > 0) await this.deps.sleep(wait);
       } else {
-        for (const id of choice.unreached) {
-          await this.forMorning(`not-reached:${id}`, id, "no extractor: the shift had no time left to build one (no build starts in the last 40 minutes)");
-        }
+        if (choice.setup !== undefined) await this.reportSetup(`builds skipped: ${choice.setup}`);
+        const why = choice.setup === undefined ? "no extractor: the shift had no time left to build one (no build starts in the last 40 minutes)" : "no extractor: builds were skipped because of the crew's setup";
+        for (const id of choice.unreached) await this.forMorning(`not-reached:${id}`, id, why);
         return;
       }
     }
+  }
+
+  /** What is wrong with the checkout's setup for a build, or null. */
+  private setupProblem(): string | null {
+    return this.deps.setupProblem === undefined ? checkoutSetupProblem(this.deps.builder.repoDir) : this.deps.setupProblem();
+  }
+
+  /**
+   * The shift's one report line about its own setup (a package missing from node_modules), however often it
+   * shows: a missing package for an extractor, or builds skipped. Logged once inside a journaled step.
+   */
+  private async reportSetup(why: string): Promise<void> {
+    if (this.setupReported) return;
+    this.setupReported = true;
+    await this.forMorning("setup", "setup", why);
   }
 
   /** Whether a build, first try or repair, may start at `now`. */
@@ -229,9 +250,13 @@ class Shift {
       // Once the budget is spent, the targets still to build were reported then: none is chosen or reported again.
       const unbuilt = this.budgetSpent ? [] : await this.unbuilt();
       const next = unbuilt[0];
-      if (next !== undefined && this.mayStartBuild(now)) return { kind: "build", round: n, target: next.id };
-      if (due !== null) return { kind: "wait", round: n, until: due };
-      return { kind: "end", round: n, unreached: unbuilt.map((t) => t.id) };
+      // A build whose tests cannot run is not paid for: with the setup broken, this pass builds nothing.
+      const problem = next !== undefined && this.mayStartBuild(now) ? this.setupProblem() : null;
+      if (problem !== null) await this.log("setup", null, "builds_skipped", { problem, next: next?.id ?? null });
+      if (next !== undefined && this.mayStartBuild(now) && problem === null) return { kind: "build", round: n, target: next.id };
+      const setup = problem === null ? {} : { setup: problem };
+      if (due !== null) return { kind: "wait", round: n, until: due, ...setup };
+      return { kind: "end", round: n, unreached: unbuilt.map((t) => t.id), ...setup };
     });
   }
 
@@ -309,6 +334,10 @@ class Shift {
       await this.forMorning(`keeper-error:${round}:${target.id}`, target.id, `the Keeper round ${round} stopped: ${message(error)}`);
       return "error";
     }
+    if (result.kind === "setup_error") {
+      // The crew's own setup, not the extractor: no repair, and the next round tries the target again.
+      await this.reportSetup(`extractors could not run because of the crew's setup, not a broken extractor (first seen for ${target.id}): ${result.message}; no repair was started`);
+    }
     if (result.kind === "breakage") await this.onBreakage(target, round, result);
     return result.kind;
   }
@@ -338,6 +367,16 @@ class Shift {
       state.stopped = true;
       const why = `broke in the last 40 minutes (${result.breakage.kind}: ${result.breakage.message}); no repair started, not kept again this shift`;
       await this.forMorning(`repair-late:${target.id}`, target.id, why);
+      return;
+    }
+    // A repair whose tests cannot run is not paid for either. Decided once and journaled.
+    const setup = await this.deps.steps<string | null>(`repair-setup:${round}:${target.id}`, async () => {
+      const problem = this.setupProblem();
+      if (problem !== null) await this.log("setup", target.id, "repair_skipped", { problem, round });
+      return problem;
+    });
+    if (setup !== null) {
+      await this.reportSetup(`builds skipped: ${setup}`);
       return;
     }
     state.repaired = true;

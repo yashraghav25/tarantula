@@ -97,6 +97,11 @@ export interface WorldOptions {
   extractTimeoutMs?: number;
   /** The Gatekeeper pass (default: a fake that clears alpha and beta and blocks gamma, writing tonight's decisions). */
   gatekeeper?: (night: { plan: ShiftPlan; targets: readonly Target[]; stateDir: string; log: RunLog }) => Promise<string>;
+  /**
+   * Whether the checkout's packages count as installed (default true). The test repository has no
+   * node_modules (a worktree would link it with a junction); false runs the shift's real check against it.
+   */
+  packagesReady?: boolean;
   /** Targets with `refresh: daily`. */
   daily?: readonly string[];
 }
@@ -169,6 +174,7 @@ export async function shiftWorld(dir: string, options: WorldOptions): Promise<Ru
         log,
         now: clock.now,
         sleep: clock.sleep,
+        ...(options.packagesReady === false ? {} : { setupProblem: () => null }),
         keeper: options.extractTimeoutMs === undefined ? { get } : { get, extractTimeoutMs: options.extractTimeoutMs },
         builder: {
           repoDir: repo,
