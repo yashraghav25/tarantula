@@ -95,6 +95,39 @@ describe("the shift", () => {
     expect(alpha[0]?.detail).toMatchObject({ breakage: "extractor_exception", message: expect.stringMatching(message) });
   }, 60_000);
 
+  it("builds nothing more once a build ends with budget_reached, reports the targets not built in one line, and keeps collecting", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "tarantula-shift-"));
+    // $0.20 is less than one build's $0.25 cap: beta's build is refused. Request 3 is alpha in round 1, broken.
+    const result = await runShift(await shiftWorld(dir, { roundIntervalMs: ROUND_INTERVAL_MS, rounds: 3, targetsToBuild: 3, budgetUsd: 0.2, alphaFrom: { at: 3, kind: "broken" } }));
+
+    expect(result.status).toBe("succeeded");
+    expect(result.summary).toMatchObject({ rounds: 3, builds: { "beta:new": "budget_reached" } });
+    expect(result.summary?.morning_report).toEqual([
+      expect.stringMatching(/^beta: new extractor budget_reached/),
+      "builder: the shift's model budget is spent, so no more extractors are built this shift (first try or repair); not built: t02, t03",
+      expect.stringMatching(/^alpha: broke \(extractor_exception: .*\); no repair: the shift's model budget is spent; not kept again this shift$/),
+    ]);
+    // No fixture for t02 or t03, no Tirion call, no worktree; alpha's rounds went on until it broke.
+    expect(recorded<string>(dir, "requests.jsonl")).toEqual(prices("alpha", "beta", "alpha"));
+    expect(recorded<string>(dir, "tirion.jsonl")).toEqual([]);
+    expect(steps(logLines(dir), "shift").filter((s) => s.startsWith("round:-"))).toEqual(["round:-:done", "round:-:done", "round:-:done"]);
+  }, 60_000);
+
+  it("replays the end of building after a kill: the same targets reported once, and still no build", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "tarantula-shift-"));
+    // Requests: 1 alpha in round 0, 2 beta's fixture (its build is refused), 3 alpha in round 1 (hangs).
+    const world = { roundIntervalMs: ROUND_INTERVAL_MS, rounds: 3, targetsToBuild: 3, budgetUsd: 0.2 };
+    await killChildWhenHung(dir, { ...world, hangOnRequest: 3 });
+
+    const result = await runShift(await shiftWorld(dir, world));
+
+    expect(result).toMatchObject({ status: "succeeded", resumed: true, summary: { rounds: 3, builds: { "beta:new": "budget_reached" } } });
+    expect(recorded<string>(dir, "requests.jsonl")).toEqual(prices("alpha", "beta", "alpha", "alpha", "alpha"));
+    expect(recorded<string>(dir, "tirion.jsonl")).toEqual([]);
+    const budgetLines = logLines(dir).filter((l) => l.outcome === "for_morning_report" && l.target === "builder");
+    expect(budgetLines.map((l) => l.detail)).toEqual([{ why: expect.stringMatching(/not built: t02, t03$/) }]);
+  }, 120_000);
+
   it("stops a target that refuses us, without a repair or another request", async () => {
     const dir = await mkdtemp(join(tmpdir(), "tarantula-shift-"));
     const result = await runShift(await shiftWorld(dir, { roundIntervalMs: ROUND_INTERVAL_MS, rounds: 3, alphaFrom: { at: 3, kind: "refused" } }));

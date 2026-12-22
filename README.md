@@ -124,7 +124,7 @@ What goes wrong, and what happens:
 | A target refuses us (401, 403, 429) | Logged as a breakage and the target is not fetched again this shift. It is not sent to the Builder: a server refusing us is not an extractor bug, and the crew never retries around a block. Logged `for_morning_report`. |
 | Any other fetch failure | Logged `fetch_failed`; the next round tries again. |
 | A build fails, or its PR needs a person | Logged `for_morning_report`; the shift goes on. |
-| The model budget (`SHIFT_BUDGET_USD`, default $2) would be exceeded by the next call | No more model calls this shift (verdicts or builds); Keeper rounds go on. |
+| The model budget (`SHIFT_BUDGET_USD`, default $2) would be exceeded by the next call | No more model calls this shift (verdicts or builds); Keeper rounds go on. Once a build ends with `budget_reached`, the shift chooses no more builds, first try or repair: no fixture is fetched and no worktree made only to be refused. The targets not built are logged in one `for_morning_report` line with the reason, and a target that breaks afterwards is stopped instead of repaired. |
 | DeepSeek fails twice in a row with a provider error | The crew's Tirion switches to `OLLAMA_MODEL` for the rest of the shift (profile `crew_ollama` in the crew settings), and the switch is logged. Without `OLLAMA_MODEL` it logs `no_fallback`. |
 | The process is killed | The next `npm run shift` recovers the shift once its heartbeat is a minute old and resumes it: finished fetches, Tirion calls, pushes, PRs and merges are replayed from the journal, not repeated. A build Tirion was in the middle of continues its session with `--resume <session id>`. |
 | The process crashes or is stopped | An `exit` line says how, before it exits. |

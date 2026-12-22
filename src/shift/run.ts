@@ -79,6 +79,8 @@ class Shift {
   /** Targets the Builder already chose this shift, whatever came of it. */
   private readonly tried = new Set<string>();
   private nextRound = 0;
+  /** A build ended with `budget_reached`: no more builds this shift, first try or repair. */
+  private budgetSpent = false;
 
   constructor(deps: ShiftDeps) {
     this.deps = deps;
@@ -194,7 +196,8 @@ class Shift {
       }
       const due = roundDueAt(plan, n);
       if (due !== null && now >= due) return { kind: "round", round: n };
-      const unbuilt = await this.unbuilt();
+      // Once the budget is spent, the targets still to build were reported then: none is chosen or reported again.
+      const unbuilt = this.budgetSpent ? [] : await this.unbuilt();
       const next = unbuilt[0];
       if (next !== undefined && this.mayStartBuild(now)) return { kind: "build", round: n, target: next.id };
       if (due !== null) return { kind: "wait", round: n, until: due };
@@ -225,6 +228,19 @@ class Shift {
   private async afterBuild(target: Target, kind: string, outcome: ShipOutcome): Promise<void> {
     this.summary.builds[`${target.id}:${kind}`] = outcome.status;
     if (outcome.status !== "merged") await this.forMorning(`build:${target.id}:${kind}`, target.id, `${kind} extractor ${outcome.status}: ${outcome.reason}`);
+    if (outcome.status === "budget_reached" && !this.budgetSpent) await this.stopBuilding();
+  }
+
+  /**
+   * The budget is spent: no more builds this shift. The targets still waiting for one are listed once, in one
+   * line, inside a journaled step, so a replay after a kill reports the same targets and takes the same path.
+   */
+  private async stopBuilding(): Promise<void> {
+    this.budgetSpent = true;
+    const unbuilt = await this.deps.steps<string[]>("budget-spent", async () => (await this.unbuilt()).map((t) => t.id));
+    if (unbuilt.length === 0) return;
+    const why = `the shift's model budget is spent, so no more extractors are built this shift (first try or repair); not built: ${unbuilt.join(", ")}`;
+    await this.forMorning("budget-spent", "builder", why);
   }
 
   private async round(round: string): Promise<void> {
@@ -278,6 +294,12 @@ class Shift {
     if (state.repaired) {
       state.stopped = true;
       await this.forMorning(`second-breakage:${target.id}`, target.id, `broke again after tonight's repair attempt (${result.breakage.kind}: ${result.breakage.message}); not kept again this shift`);
+      return;
+    }
+    if (this.budgetSpent) {
+      state.stopped = true;
+      const why = `broke (${result.breakage.kind}: ${result.breakage.message}); no repair: the shift's model budget is spent; not kept again this shift`;
+      await this.forMorning(`repair-budget:${target.id}`, target.id, why);
       return;
     }
     // Decided once and journaled, like every choice of the loop.
