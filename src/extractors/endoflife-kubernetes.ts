@@ -1,10 +1,11 @@
 /**
- * endoflife.date API for Kubernetes: one row per release cycle with its release date, latest patch
- * and end-of-life date. Pages come from the Keeper; this never fetches.
+ * Kubernetes release cycles from the endoflife.date JSON API: one row per cycle with its release date,
+ * latest patch and end-of-life date. The Keeper supplies the fetched pages; this module never fetches.
  */
-import type { ExtractInput } from "./contract.ts";
 import { endOfLifeRows } from "./shared/endoflife.ts";
+import type { ExtractInput } from "./contract.ts";
 
-export function extract(input: ExtractInput): unknown[] {
-  return endOfLifeRows(input.pages, input.seenDate);
+/** Maps the Keeper's Kubernetes API pages onto the contract row shape. */
+export function extract({ pages, seenDate }: ExtractInput): unknown[] {
+  return endOfLifeRows(pages, seenDate);
 }
