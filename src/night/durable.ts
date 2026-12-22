@@ -44,6 +44,8 @@ import { DecisionSummarySchema, createGatekeeperTools, decisionsOf, nightWorkflo
 
 export const NIGHT_MODEL_ID = "tarantula-night-dispatcher";
 const RUN_TOOL = "run_night_workflow";
+/** How the error of a night workflow that did not succeed begins; the night's finish line reads the reason after it. */
+export const NIGHT_FAILED = "night workflow";
 /** Journal run id of the workflow's tool nodes; one per night, the same across restarts. */
 export const workflowJournalRunId = (night: string): string => `night-${night}`;
 
@@ -156,7 +158,28 @@ async function saveCheckpoint(store: DurableRunStore, recordId: string, night: s
   });
 }
 
-function createWorkflowRunner(ctx: NightContext, night: string, recordId: string): AgentWorkflowRunner {
+/** Room above the graph's own steps (4 per target, plus its input and output) before the run fails. */
+export const STEP_LIMIT_MARGIN = 8;
+
+/**
+ * The night's step limit: every node of the sequential graph runs in a superstep of its own, so the limit
+ * follows the number of nodes and grows with targets.yaml. Omega's default of 64 stopped a pass at 15 targets.
+ */
+export const nightStepLimit = (workflow: AgentWorkflow): number => workflow.nodes.length + STEP_LIMIT_MARGIN;
+
+/**
+ * Why a workflow run did not succeed, in Omega's own words: the step limit, a failed step's error, the
+ * error of the run's last failure event, or its status reason.
+ */
+export function workflowFailure(run: AgentWorkflowRunOutput, eventError?: string): string {
+  const failedStep = run.steps.findLast((step) => step.status === "failed" && step.error !== undefined);
+  return run.stopReason?.message ?? failedStep?.error ?? eventError ?? run.statusReason ?? `the workflow ended ${run.status} without a reason`;
+}
+
+/** The error of the last `workflow.failed` or `workflow.step.failed` event of a run. */
+type FailureSeen = { error?: string };
+
+function createWorkflowRunner(ctx: NightContext, night: string, recordId: string, workflow: AgentWorkflow, seen: FailureSeen): AgentWorkflowRunner {
   const tools = new ToolRegistry();
   for (const definition of createGatekeeperTools({ ...ctx.base, night })) tools.register(definition);
   const { onStepFinished } = ctx;
@@ -164,8 +187,10 @@ function createWorkflowRunner(ctx: NightContext, night: string, recordId: string
     runtime: new OmegaRuntime({ tools }),
     journal: { store: ctx.stores.journal, runId: workflowJournalRunId(night) },
     durability: "sync",
+    maxSupersteps: nightStepLimit(workflow),
     onCheckpoint: (checkpoint, context) => saveCheckpoint(ctx.stores.runs, recordId, night, context.workflowRunId, checkpoint),
     onEvent: async (event) => {
+      if ((event.kind === "workflow.failed" || event.kind === "workflow.step.failed") && event.error !== undefined) seen.error = event.error;
       if (event.kind === "workflow.step.finished" && event.nodeId !== undefined) await onStepFinished?.(event.nodeId);
     },
   });
@@ -198,10 +223,12 @@ async function driveNight(ctx: NightContext, night: string): Promise<NightSummar
   const records = await recordsFor(ctx.stores.runs, night);
   const active = records.findLast((record) => record.status === "running");
   if (active === undefined) throw new Error(`no running durable run for night ${night}`);
-  const runner = createWorkflowRunner(ctx, night, active.id);
+  const workflow = nightWorkflow(ctx.base.targets);
+  const seen: FailureSeen = {};
+  const runner = createWorkflowRunner(ctx, night, active.id, workflow, seen);
   const saved = latestWorkflowCheckpoint(records);
-  const { resumed, run } = await startOrResume(runner, nightWorkflow(ctx.base.targets), saved, night, ctx.base.log);
-  if (run.status !== "succeeded") throw new Error(`night workflow ${run.status}: ${run.statusReason ?? "see the run log"}`);
+  const { resumed, run } = await startOrResume(runner, workflow, saved, night, ctx.base.log);
+  if (run.status !== "succeeded") throw new Error(`${NIGHT_FAILED} ${run.status}: ${workflowFailure(run, seen.error)}`);
   return summarize(night, resumed, run, ctx);
 }
 

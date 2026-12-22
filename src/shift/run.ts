@@ -111,7 +111,12 @@ class Shift {
 
   async run(): Promise<ShiftSummary> {
     this.deps.onPhase?.("gatekeeper");
-    this.summary.cleared = await this.gatekeeper();
+    const gate = await this.gatekeeper();
+    this.summary.cleared = gate.cleared;
+    if (gate.undecided.length > 0) {
+      const why = `the Gatekeeper pass failed twice, so these targets have no decision tonight and are not collected: ${gate.undecided.join(", ")}`;
+      await this.forMorning("gatekeeper-undecided", "gatekeeper", why);
+    }
     await this.night();
     this.deps.onPhase?.("data");
     await this.data();
@@ -122,18 +127,43 @@ class Shift {
     return this.deps.targets.filter((t) => this.summary.cleared.includes(t.id));
   }
 
-  private async gatekeeper(): Promise<string[]> {
+  /** One Gatekeeper pass; a pass that throws counts as failed. */
+  private async gatePass(): Promise<string> {
     try {
-      return await this.deps.steps<string[]>("gatekeeper", async () => {
-        const status = await this.deps.gatekeeper();
-        const decisions = await Promise.all(this.deps.targets.map(async (t) => [t.id, (await readLastDecision(this.deps.stateDir, t.id))?.outcome ?? "none"] as const));
+      return await this.deps.gatekeeper();
+    } catch (error) {
+      await this.log("gatekeeper", null, "pass_failed", { error: message(error) });
+      return "failed";
+    }
+  }
+
+  /**
+   * The night's Gatekeeper pass. A failed pass is run once more: runNight resumes it from its newest
+   * checkpoint, so nothing decided already is fetched or asked again. Only decisions of tonight count
+   * (readLastDecision returns the last one of any night). After a second failure the shift goes on with the
+   * targets cleared so far; `undecided` names the targets with no decision tonight.
+   */
+  private async gatekeeper(): Promise<{ cleared: string[]; undecided: string[] }> {
+    try {
+      return await this.deps.steps<{ cleared: string[]; undecided: string[] }>("gatekeeper", async () => {
+        let status = await this.gatePass();
+        if (status === "failed") {
+          await this.log("gatekeeper", null, "retry", { first: status });
+          status = await this.gatePass();
+        }
+        const tonight = async (id: string) => {
+          const decision = await readLastDecision(this.deps.stateDir, id);
+          return decision !== null && decision.night === this.deps.plan.night ? decision.outcome : "none";
+        };
+        const decisions = await Promise.all(this.deps.targets.map(async (t) => [t.id, await tonight(t.id)] as const));
         const cleared = decisions.filter(([, outcome]) => outcome === "cleared").map(([id]) => id);
+        const undecided = status === "failed" ? decisions.filter(([, outcome]) => outcome === "none").map(([id]) => id) : [];
         await this.log("gatekeeper", null, status, { decisions: Object.fromEntries(decisions), cleared });
-        return cleared;
+        return { cleared, undecided };
       });
     } catch (error) {
       await this.log("gatekeeper", null, "failed", { error: message(error) });
-      return [];
+      return { cleared: [], undecided: [] };
     }
   }
 

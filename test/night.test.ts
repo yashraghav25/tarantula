@@ -3,11 +3,14 @@ import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { FileDurableRunStore, FileOmegaDurableTaskJournalStore } from "@future-agi/omega-core";
+import { FileDurableRunStore, FileOmegaDurableTaskJournalStore, type AgentWorkflowRunOutput } from "@future-agi/omega-core";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { nodeIds, runNight, type NightOptions } from "../src/night.ts";
+import { STEP_LIMIT_MARGIN, nightStepLimit, workflowFailure } from "../src/night/durable.ts";
+import { nightWorkflow } from "../src/night/workflow.ts";
 import { createRunLog, type RunLogLine } from "../src/runlog.ts";
+import { loadTargets } from "../src/targets.ts";
 import { localDate } from "../src/time.ts";
 import { TARGETS, fakeVerdicts, fakeWeb } from "./fixtures/fake-web.ts";
 
@@ -141,6 +144,50 @@ describe("night run", () => {
     expect(asked).toEqual(["alpha", "beta", "gamma"]);
     expect(result.decisions.beta).toEqual({ outcome: "cleared", reason: `the terms allow it: "${quote}" (found word for word in tonight's terms)` });
     expect((await logLines(dir)).find((l) => l.step === "terms" && l.target === "beta")?.outcome).toBe("changed");
+  });
+
+  it("decides every target of the real targets.yaml in one pass, past Omega's default step limit of 64", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "tarantula-night-"));
+    const targets = await loadTargets();
+    const quote = "Prices may be read by machines.";
+    const { verdicts } = fakeVerdicts(Object.fromEntries(targets.map((t) => [t.id, { verdict: "allowed" as const, quote, terms_url: t.terms_url }])));
+    const web = fakeWeb({ robots: { "www.reddit.com": "User-agent: *\nDisallow: /\n" } });
+
+    const result = await runNight({ ...options(dir, web.get, verdicts), targets });
+
+    expect(targets.length * 4 + 2).toBeGreaterThan(64);
+    expect(nightStepLimit(nightWorkflow(targets))).toBe(targets.length * 4 + 2 + STEP_LIMIT_MARGIN);
+    expect(result.status).toBe("succeeded");
+    expect(Object.keys(result.decisions)).toEqual(targets.map((t) => t.id));
+    expect(result.decisions["reddit-machine-learning"]?.outcome).toBe("blocked");
+    expect(Object.values(result.decisions).filter((d) => d.outcome === "cleared")).toHaveLength(targets.length - 1);
+  }, 120_000);
+
+  it("logs the real reason a pass failed, and the next pass resumes it without fetching anything twice", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "tarantula-night-"));
+    const web = fakeWeb();
+    let failures = 0;
+    const onStepFinished = async (nodeId: string) => {
+      if (nodeId === nodeIds("beta").terms && failures++ === 0) throw new Error("the step broke");
+    };
+
+    const first = await runNight({ ...options(dir, web.get), onStepFinished });
+    const second = await runNight({ ...options(dir, web.get), onStepFinished });
+
+    expect(first).toMatchObject({ status: "failed", reason: "the step broke" });
+    expect(second).toMatchObject({ status: "succeeded", resumed: true });
+    expect(Object.keys(second.decisions)).toEqual(["alpha", "beta", "gamma"]);
+    const finishes = (await logLines(dir)).filter((l) => l.step === "finish");
+    expect(finishes.map((l) => [l.outcome, (l.detail as { reason: string | null }).reason])).toEqual([["failed", "the step broke"], ["succeeded", null]]);
+    const urls = web.requests.map((r) => r.url);
+    expect(urls).toHaveLength(new Set(urls).size);
+  }, 30_000);
+
+  it("says when the step limit stopped a pass", () => {
+    const run = { status: "failed", steps: [], stopReason: { kind: "step_limit", message: "Stopped at the step limit of 64 steps", stepLimit: 64, loops: [] } } as unknown as AgentWorkflowRunOutput;
+    expect(workflowFailure(run, "Workflow exceeded max supersteps: 64")).toBe("Stopped at the step limit of 64 steps");
+    expect(workflowFailure({ ...run, stopReason: undefined } as unknown as AgentWorkflowRunOutput, "the step broke")).toBe("the step broke");
+    expect(workflowFailure({ ...run, stopReason: undefined } as unknown as AgentWorkflowRunOutput)).toBe("the workflow ended failed without a reason");
   });
 
   it("does nothing the second time the same night", async () => {

@@ -11,9 +11,9 @@ import { execCommand } from "../../src/crew/exec.ts";
 import { CrewModels } from "../../src/crew/models.ts";
 import type { PoliteGet } from "../../src/fetch/polite.ts";
 import { writeLastDecision } from "../../src/gatekeeper/decisions.ts";
-import { createRunLog } from "../../src/runlog.ts";
+import { createRunLog, type RunLog } from "../../src/runlog.ts";
 import type { RunShiftOptions } from "../../src/shift/durable.ts";
-import { newShiftPlan } from "../../src/shift/plan.ts";
+import { newShiftPlan, type ShiftPlan } from "../../src/shift/plan.ts";
 import type { Target } from "../../src/targets.ts";
 import type { TirionBuilds } from "../../src/builder/tirion-build.ts";
 import { fakeGh, fakeTirion } from "./fake-github.ts";
@@ -95,6 +95,8 @@ export interface WorldOptions {
   alphaExtractor?: string;
   /** How long one extraction may run (default: the Keeper's 60 s). */
   extractTimeoutMs?: number;
+  /** The Gatekeeper pass (default: a fake that clears alpha and beta and blocks gamma, writing tonight's decisions). */
+  gatekeeper?: (night: { plan: ShiftPlan; targets: readonly Target[]; stateDir: string; log: RunLog }) => Promise<string>;
   /** Targets with `refresh: daily`. */
   daily?: readonly string[];
 }
@@ -177,6 +179,7 @@ export async function shiftWorld(dir: string, options: WorldOptions): Promise<Ru
           testCommand: { command: process.execPath, args: ["-e", "require('fs').accessSync('src/extractors')"] },
         },
         gatekeeper: async () => {
+          if (options.gatekeeper !== undefined) return options.gatekeeper({ plan, targets, stateDir, log });
           for (const t of targets) {
             const outcome = t.id === "gamma" ? "blocked" : "cleared";
             await writeLastDecision(stateDir, { target_id: t.id, night: plan.night, decided_at: plan.startedAt, outcome, reason: "fake", terms_url: t.terms_url, terms_sha256: "a".repeat(64), verdict: null, effective_verdict: null, quote_verified: null });

@@ -16,6 +16,7 @@ import { loadTargets, type Target } from "./targets.ts";
 import { stateDir } from "./state-dir.ts";
 import { localDate } from "./time.ts";
 import {
+  NIGHT_FAILED,
   NightSummarySchema,
   createNightController,
   nightAgent,
@@ -50,7 +51,30 @@ export type NightResult = {
   status: "succeeded" | "failed" | "already_finished";
   resumed: boolean;
   decisions: Record<string, DecisionSummary>;
+  /** Why the pass failed (the step limit, say), when it did. */
+  reason?: string;
 };
+
+/**
+ * The real reason a failed night gives: the workflow's own error from inside the durable run's error, which
+ * wraps the night tool's answer as JSON; else the durable run's error as it is.
+ */
+export function nightFailureReason(record: DurableRunRecord | undefined): string {
+  if (record === undefined) return "no durable run was recorded for the night";
+  const error = record.error ?? `the durable run ended ${record.status} without an error`;
+  const json = error.indexOf("{");
+  let inner = error;
+  if (json !== -1) {
+    try {
+      const answer = JSON.parse(error.slice(json)) as { error?: unknown };
+      if (typeof answer.error === "string") inner = answer.error;
+    } catch {
+      // not the tool's JSON answer: keep the error as it is
+    }
+  }
+  const prefix = new RegExp(`^${NIGHT_FAILED} \\w+: `);
+  return inner.replace(prefix, "");
+}
 
 const INACTIVE = new Set(["failed", "cancelled"]);
 
@@ -90,9 +114,11 @@ async function finish(context: NightContext, night: string, log: RunLog): Promis
   const record = (await recordsFor(context.stores.runs, night)).at(-1);
   const summary = summaryOf(record);
   const status = summary === null ? "failed" : "succeeded";
-  const detail = { night, run: record?.id ?? null, durable_status: record?.status ?? null, error: record?.error ?? null, decisions: summary?.decisions ?? {} };
+  const reason = summary === null ? nightFailureReason(record) : null;
+  const detail = { night, run: record?.id ?? null, durable_status: record?.status ?? null, reason, error: record?.error ?? null, decisions: summary?.decisions ?? {} };
   await log({ agent: "night", step: "finish", target: null, outcome: status, detail, cost_usd: 0 });
-  return { night, status, resumed: summary?.resumed ?? false, decisions: summary?.decisions ?? {} };
+  const result: NightResult = { night, status, resumed: summary?.resumed ?? false, decisions: summary?.decisions ?? {} };
+  return reason === null ? result : { ...result, reason };
 }
 
 /** Runs tonight's Gatekeeper pass, or picks up the one a killed process left behind. */

@@ -4,9 +4,12 @@ import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { writeLastDecision } from "../src/gatekeeper/decisions.ts";
+import { nodeIds, runNight } from "../src/night.ts";
 import type { RunLogLine } from "../src/runlog.ts";
 import { runShift } from "../src/shift/durable.ts";
 import { NO_NEW_BUILD_MS } from "../src/shift/run.ts";
+import { fakeVerdicts, fakeWeb } from "./fixtures/fake-web.ts";
 import { recorded, shiftWorld, type BuildRecord, type WorldOptions } from "./fixtures/shift-world.ts";
 
 const CHILD = join(import.meta.dirname, "fixtures", "shift-child.ts");
@@ -22,6 +25,27 @@ function logLines(dir: string): RunLogLine[] {
 const steps = (lines: RunLogLine[], agent: string) => lines.filter((l) => l.agent === agent).map((l) => `${l.step}:${l.target ?? "-"}:${l.outcome}`);
 const missed = (lines: RunLogLine[]) => lines.filter((l) => l.step === "round" && l.outcome === "missed");
 const prices = (...ids: string[]) => ids.map((id) => `https://${id}.example/prices`);
+
+/**
+ * The real Gatekeeper pass (runNight) on a fake web and fake verdicts: alpha and beta allowed, gamma refused by
+ * robots.txt. `fails(nodeId, calls)` makes the step that just finished fail the pass (calls counts that node's finishes).
+ */
+function realGate(dir: string, fails: (nodeId: string, calls: number) => boolean) {
+  const web = fakeWeb({ robots: { "gamma.example": "User-agent: *\nDisallow: /\n" } });
+  const quote = "Prices may be read by machines.";
+  const allowed = (id: string) => ({ verdict: "allowed" as const, quote, terms_url: `https://${id}.example/terms` });
+  const { verdicts } = fakeVerdicts({ alpha: allowed("alpha"), beta: allowed("beta") });
+  const finished = new Map<string, number>();
+  const onStepFinished = async (nodeId: string) => {
+    finished.set(nodeId, (finished.get(nodeId) ?? 0) + 1);
+    if (fails(nodeId, finished.get(nodeId) ?? 0)) throw new Error("the step broke");
+  };
+  const run: NonNullable<WorldOptions["gatekeeper"]> = async ({ plan, targets, stateDir, log }) => {
+    const night = await runNight({ targets, stateDir, approvalsDir: join(dir, "approvals"), log, get: web.get, verdicts, now: () => new Date(plan.startedAt), onStepFinished });
+    return night.status;
+  };
+  return { run, urls: () => web.requests.map((r) => r.url) };
+}
 
 /** Runs a shift in a child process until it hangs where the options say, then kills it. */
 async function killChildWhenHung(dir: string, options: Omit<WorldOptions, "onHang">): Promise<void> {
@@ -127,6 +151,39 @@ describe("the shift", () => {
     const budgetLines = logLines(dir).filter((l) => l.outcome === "for_morning_report" && l.target === "builder");
     expect(budgetLines.map((l) => l.detail)).toEqual([{ why: expect.stringMatching(/not built: t02, t03$/) }]);
   }, 120_000);
+
+  it("runs a failed Gatekeeper pass once more, resuming it without fetching anything twice", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "tarantula-shift-"));
+    const gate = realGate(dir, (nodeId, calls) => nodeId === nodeIds("beta").terms && calls === 1);
+    const result = await runShift(await shiftWorld(dir, { roundIntervalMs: ROUND_INTERVAL_MS, rounds: 1, gatekeeper: gate.run }));
+
+    expect(result.status).toBe("succeeded");
+    expect(result.summary).toMatchObject({ cleared: ["alpha", "beta"], builds: { "beta:new": "merged" }, morning_report: [] });
+    const lines = logLines(dir);
+    expect(steps(lines, "shift").filter((s) => s.startsWith("gatekeeper:"))).toEqual(["gatekeeper:-:retry", "gatekeeper:-:succeeded"]);
+    const finishes = lines.filter((l) => l.agent === "night" && l.step === "finish");
+    expect(finishes.map((l) => [l.outcome, (l.detail as { reason: string | null }).reason])).toEqual([["failed", "the step broke"], ["succeeded", null]]);
+    expect(gate.urls()).toHaveLength(new Set(gate.urls()).size);
+    expect(gate.urls()).toContain("https://gamma.example/terms");
+  }, 60_000);
+
+  it("goes on with the targets cleared so far when the Gatekeeper pass fails twice, and names the targets with no decision tonight", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "tarantula-shift-"));
+    // gamma was cleared on an older night: that decision must not count tonight.
+    await writeLastDecision(join(dir, "state"), { target_id: "gamma", night: "2026-01-01", decided_at: "2026-01-01T02:00:00+05:30", outcome: "cleared", reason: "old", terms_url: "https://gamma.example/terms", terms_sha256: "b".repeat(64), verdict: null, effective_verdict: null, quote_verified: null });
+    const gate = realGate(dir, (nodeId) => nodeId === nodeIds("beta").verdict);
+    const result = await runShift(await shiftWorld(dir, { roundIntervalMs: ROUND_INTERVAL_MS, rounds: 2, gatekeeper: gate.run }));
+
+    expect(result.status).toBe("succeeded");
+    expect(result.summary).toMatchObject({ cleared: ["alpha"], rounds: 2, builds: {} });
+    expect(result.summary?.morning_report).toEqual(["gatekeeper: the Gatekeeper pass failed twice, so these targets have no decision tonight and are not collected: beta, gamma"]);
+    const lines = logLines(dir);
+    expect(steps(lines, "shift").filter((s) => s.startsWith("gatekeeper:"))).toEqual(["gatekeeper:-:retry", "gatekeeper:-:failed"]);
+    expect(lines.filter((l) => l.agent === "night" && l.step === "finish").map((l) => l.outcome)).toEqual(["failed", "failed"]);
+    expect(steps(lines, "keeper").filter((s) => s.startsWith("round:"))).toEqual(["round:alpha:changed", "round:alpha:quiet"]);
+    expect(gate.urls()).toHaveLength(new Set(gate.urls()).size);
+    expect(gate.urls().some((u) => u.includes("gamma"))).toBe(false);
+  }, 60_000);
 
   it("stops a target that refuses us, without a repair or another request", async () => {
     const dir = await mkdtemp(join(tmpdir(), "tarantula-shift-"));
