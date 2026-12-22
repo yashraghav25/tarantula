@@ -20,6 +20,7 @@ jobs:
         with:
           node-version: 22.18
           cache: npm
-      - run: npm ci
+      # No dependency lifecycle scripts in CI. The only package with one is fsevents (macOS only, optional).
+      - run: npm ci --ignore-scripts
       - run: npm run typecheck
       - run: npm test
