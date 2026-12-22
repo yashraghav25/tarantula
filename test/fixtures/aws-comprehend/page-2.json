@@ -1,0 +1,1112 @@
+{
+  "formatVersion" : "v1.0",
+  "disclaimer" : "This pricing list is for informational purposes only. All prices are subject to the additional terms included in the pricing pages on http://aws.amazon.com. All Free Tier prices are also subject to the terms included at https://aws.amazon.com/free/",
+  "offerCode" : "comprehend",
+  "version" : "20260911124625",
+  "publicationDate" : "2026-09-11T12:46:25Z",
+  "products" : {
+    "CDX93M2QU52N49WM" : {
+      "sku" : "CDX93M2QU52N49WM",
+      "productFamily" : "Sentiment Analysis",
+      "attributes" : {
+        "servicecode" : "comprehend",
+        "location" : "US East (N. Virginia)",
+        "locationType" : "AWS Region",
+        "group" : "Comprehend-TargetedSentiment",
+        "groupDescription" : "Process Targeted Sentiment text request",
+        "usagetype" : "USE1-DetectTgtSentiment",
+        "operation" : "DetectTgtSentiment",
+        "platofeaturetype" : "DetectTgtSentiment",
+        "regionCode" : "us-east-1",
+        "servicename" : "Amazon Comprehend"
+      }
+    },
+    "U6ZXDZDEGZSJRE2E" : {
+      "sku" : "U6ZXDZDEGZSJRE2E",
+      "productFamily" : "Custom Entities",
+      "attributes" : {
+        "servicecode" : "comprehend",
+        "location" : "US East (N. Virginia)",
+        "locationType" : "AWS Region",
+        "group" : "comprehend - Custom Entities",
+        "groupDescription" : "Processes Sync custom entities text request",
+        "usagetype" : "USE1-Endpoint-Time",
+        "operation" : "DetectEntities",
+        "platofeaturetype" : "Endpoint-Time",
+        "regionCode" : "us-east-1",
+        "servicename" : "Amazon Comprehend"
+      }
+    },
+    "H2WMRT64MQVZ6RJJ" : {
+      "sku" : "H2WMRT64MQVZ6RJJ",
+      "productFamily" : "Custom Entities",
+      "attributes" : {
+        "servicecode" : "comprehend",
+        "location" : "US East (N. Virginia)",
+        "locationType" : "AWS Region",
+        "group" : "comprehend - Custom Entities",
+        "groupDescription" : "Processes Custom Entity model storage request",
+        "usagetype" : "USE1-EntityRecognizer-Storage",
+        "operation" : "EntityRecognizer",
+        "platofeaturetype" : "EntityRecognizer-Storage",
+        "regionCode" : "us-east-1",
+        "servicename" : "Amazon Comprehend"
+      }
+    },
+    "WTH6E9J56MWXRTER" : {
+      "sku" : "WTH6E9J56MWXRTER",
+      "productFamily" : "Prompt safety classification",
+      "attributes" : {
+        "servicecode" : "comprehend",
+        "location" : "US East (N. Virginia)",
+        "locationType" : "AWS Region",
+        "group" : "Comprehend-prompt-safety-classification",
+        "groupDescription" : "Comprehend prompt safety classifier for text",
+        "usagetype" : "USE1-DocClassification-PromptSafety",
+        "operation" : "DocClassification",
+        "regionCode" : "us-east-1",
+        "servicename" : "Amazon Comprehend"
+      }
+    },
+    "GWJ52K8D56DQ2BE9" : {
+      "sku" : "GWJ52K8D56DQ2BE9",
+      "productFamily" : "Entity Detection",
+      "attributes" : {
+        "servicecode" : "comprehend",
+        "location" : "US East (N. Virginia)",
+        "locationType" : "AWS Region",
+        "group" : "Global-Comprehend-EntityAnalysis",
+        "groupDescription" : "Processes Entity Analysis text request",
+        "usagetype" : "USE1-DetectEntities",
+        "operation" : "DetectEntities",
+        "platofeaturetype" : "DetectEntities",
+        "regionCode" : "us-east-1",
+        "servicename" : "Amazon Comprehend"
+      }
+    },
+    "WT6HS5E5JMXNX3S9" : {
+      "sku" : "WT6HS5E5JMXNX3S9",
+      "productFamily" : "Dominant Language Detection",
+      "attributes" : {
+        "servicecode" : "comprehend",
+        "location" : "US East (N. Virginia)",
+        "locationType" : "AWS Region",
+        "group" : "Global-Comprehend-LanguageDetection",
+        "groupDescription" : "Processes Language Detection text request",
+        "usagetype" : "USE1-DetectDominantLanguage",
+        "operation" : "DetectDominantLanguage",
+        "platofeaturetype" : "DetectDominantLanguage",
+        "regionCode" : "us-east-1",
+        "servicename" : "Amazon Comprehend"
+      }
+    },
+    "ZVHHXVZJFNAV47KD" : {
+      "sku" : "ZVHHXVZJFNAV47KD",
+      "productFamily" : "API Calls",
+      "attributes" : {
+        "servicecode" : "comprehend",
+        "location" : "US East (N. Virginia)",
+        "locationType" : "AWS Region",
+        "group" : "Global-Comprehend-DetectEvents",
+        "groupDescription" : "Processes Event Analysis text request",
+        "usagetype" : "USE1-DetectEvents",
+        "operation" : "DetectEvents",
+        "platofeaturetype" : "DetectEvents",
+        "regionCode" : "us-east-1",
+        "servicename" : "Amazon Comprehend"
+      }
+    },
+    "A35DMJHEQKMHF4K2" : {
+      "sku" : "A35DMJHEQKMHF4K2",
+      "productFamily" : "Topic Modeling",
+      "attributes" : {
+        "servicecode" : "comprehend",
+        "location" : "US East (N. Virginia)",
+        "locationType" : "AWS Region",
+        "group" : "Global-Comprehend-DetectTopic-Fixed",
+        "groupDescription" : "Processes Topic Detection text request",
+        "usagetype" : "USE1-DetectTopics-Fixed",
+        "operation" : "DetectTopics",
+        "platofeaturetype" : "DetectTopics-Fixed",
+        "regionCode" : "us-east-1",
+        "servicename" : "Amazon Comprehend"
+      }
+    },
+    "857R4TBCWU26AUTF" : {
+      "sku" : "857R4TBCWU26AUTF",
+      "productFamily" : "Syntax Analysis",
+      "attributes" : {
+        "servicecode" : "comprehend",
+        "location" : "US East (N. Virginia)",
+        "locationType" : "AWS Region",
+        "group" : "Global-Comprehend-SyntaxAnalysis",
+        "groupDescription" : "Processes Syntax Analysis text request",
+        "usagetype" : "USE1-DetectSyntax",
+        "operation" : "DetectSyntax",
+        "platofeaturetype" : "DetectSyntax",
+        "regionCode" : "us-east-1",
+        "servicename" : "Amazon Comprehend"
+      }
+    },
+    "FTR9HG2GAGAQMSMR" : {
+      "sku" : "FTR9HG2GAGAQMSMR",
+      "productFamily" : "Custom Classification",
+      "attributes" : {
+        "servicecode" : "comprehend",
+        "location" : "US East (N. Virginia)",
+        "locationType" : "AWS Region",
+        "group" : "comprehend - Custom Classification",
+        "groupDescription" : "Processes Custom Classification model storage request",
+        "usagetype" : "USE1-DocClassifier-Storage",
+        "operation" : "DocClassifier",
+        "platofeaturetype" : "DocClassifier-Storage",
+        "regionCode" : "us-east-1",
+        "servicename" : "Amazon Comprehend"
+      }
+    },
+    "9DAZPUVK3E6VZ8S6" : {
+      "sku" : "9DAZPUVK3E6VZ8S6",
+      "productFamily" : "Topic Modeling",
+      "attributes" : {
+        "servicecode" : "comprehend",
+        "location" : "US East (N. Virginia)",
+        "locationType" : "AWS Region",
+        "group" : "Global-Comprehend-DetectTopic",
+        "groupDescription" : "Processes Topic Detection text request",
+        "usagetype" : "USE1-DetectTopics-1MB",
+        "operation" : "DetectTopics",
+        "platofeaturetype" : "DetectTopics-1MB",
+        "regionCode" : "us-east-1",
+        "servicename" : "Amazon Comprehend"
+      }
+    },
+    "R97Z9DEVZRY7T9MP" : {
+      "sku" : "R97Z9DEVZRY7T9MP",
+      "productFamily" : "Key Phrases Detection",
+      "attributes" : {
+        "servicecode" : "comprehend",
+        "location" : "US East (N. Virginia)",
+        "locationType" : "AWS Region",
+        "group" : "Global-Comprehend-KeyPhrases",
+        "groupDescription" : "Processes Key Phrase detection text request",
+        "usagetype" : "USE1-DetectKeyPhrases",
+        "operation" : "DetectKeyPhrases",
+        "platofeaturetype" : "DetectKeyPhrases",
+        "regionCode" : "us-east-1",
+        "servicename" : "Amazon Comprehend"
+      }
+    },
+    "K6SABC6YMZ555VZD" : {
+      "sku" : "K6SABC6YMZ555VZD",
+      "productFamily" : "API Calls",
+      "attributes" : {
+        "servicecode" : "comprehend",
+        "location" : "US East (N. Virginia)",
+        "locationType" : "AWS Region",
+        "group" : "Global-Comprehend-ContainsPiiEntities",
+        "groupDescription" : "Processes Contains PII in text requests",
+        "usagetype" : "USE1-ContainsPiiEntities",
+        "operation" : "ContainsPiiEntities",
+        "platofeaturetype" : "ContainsPiiEntities",
+        "regionCode" : "us-east-1",
+        "servicename" : "Amazon Comprehend"
+      }
+    },
+    "A4GB7HQRRFS8GBFS" : {
+      "sku" : "A4GB7HQRRFS8GBFS",
+      "productFamily" : "Custom Entities",
+      "attributes" : {
+        "servicecode" : "comprehend",
+        "location" : "US East (N. Virginia)",
+        "locationType" : "AWS Region",
+        "group" : "comprehend - Custom Entities",
+        "groupDescription" : "Processes Custom Entity text request",
+        "usagetype" : "USE1-DetectEntities-Custom",
+        "operation" : "DetectEntities",
+        "platofeaturetype" : "DetectEntities-Custom",
+        "regionCode" : "us-east-1",
+        "servicename" : "Amazon Comprehend"
+      }
+    },
+    "JDC3NSUCSY8CJMQN" : {
+      "sku" : "JDC3NSUCSY8CJMQN",
+      "productFamily" : "Custom Classification",
+      "attributes" : {
+        "servicecode" : "comprehend",
+        "location" : "US East (N. Virginia)",
+        "locationType" : "AWS Region",
+        "group" : "comprehend - Custom Classification",
+        "groupDescription" : "Processes Sync custom classification text request",
+        "usagetype" : "USE1-Endpoint-Time",
+        "operation" : "DocClassification",
+        "platofeaturetype" : "Endpoint-Time",
+        "regionCode" : "us-east-1",
+        "servicename" : "Amazon Comprehend"
+      }
+    },
+    "FJ9KDMJ22CPTEC6M" : {
+      "sku" : "FJ9KDMJ22CPTEC6M",
+      "productFamily" : "Custom Classification",
+      "attributes" : {
+        "servicecode" : "comprehend",
+        "location" : "US East (N. Virginia)",
+        "locationType" : "AWS Region",
+        "group" : "comprehend - Custom Classification",
+        "groupDescription" : "Processes Custom Classification model training request",
+        "usagetype" : "USE1-DocClassifier-Time",
+        "operation" : "DocClassifier",
+        "platofeaturetype" : "DocClassifier-Time",
+        "regionCode" : "us-east-1",
+        "servicename" : "Amazon Comprehend"
+      }
+    },
+    "X7RYZ5AKB3UUJKRT" : {
+      "sku" : "X7RYZ5AKB3UUJKRT",
+      "productFamily" : "Topic Modeling",
+      "attributes" : {
+        "servicecode" : "comprehend",
+        "location" : "US East (N. Virginia)",
+        "locationType" : "AWS Region",
+        "group" : "Global-Comprehend-DetectTopic-PerMB",
+        "groupDescription" : "Processes Topic Detection text request",
+        "usagetype" : "USE1-DetectTopics-PerMB",
+        "operation" : "DetectTopics",
+        "platofeaturetype" : "DetectTopics-PerMB",
+        "regionCode" : "us-east-1",
+        "servicename" : "Amazon Comprehend"
+      }
+    },
+    "Y43GAZS26PRCFXJW" : {
+      "sku" : "Y43GAZS26PRCFXJW",
+      "productFamily" : "Sentiment Analysis",
+      "attributes" : {
+        "servicecode" : "comprehend",
+        "location" : "US East (N. Virginia)",
+        "locationType" : "AWS Region",
+        "group" : "Global-Comprehend-SentimentAnalysis",
+        "groupDescription" : "Processes Sentiment Analysis text request",
+        "usagetype" : "USE1-DetectSentiment",
+        "operation" : "DetectSentiment",
+        "platofeaturetype" : "DetectSentiment",
+        "regionCode" : "us-east-1",
+        "servicename" : "Amazon Comprehend"
+      }
+    },
+    "437B5V732VX3FHQ3" : {
+      "sku" : "437B5V732VX3FHQ3",
+      "productFamily" : "Entity Detection",
+      "attributes" : {
+        "servicecode" : "comprehend",
+        "location" : "US East (N. Virginia)",
+        "locationType" : "AWS Region",
+        "group" : "Global-Comprehend-DetectPiiEntities",
+        "groupDescription" : "Processes PII Analysis in text request",
+        "usagetype" : "USE1-DetectPiiEntities",
+        "operation" : "DetectPiiEntities",
+        "platofeaturetype" : "DetectPiiEntities",
+        "regionCode" : "us-east-1",
+        "servicename" : "Amazon Comprehend"
+      }
+    },
+    "G2J38HSXVWRMXYA7" : {
+      "sku" : "G2J38HSXVWRMXYA7",
+      "productFamily" : "Custom Classification",
+      "attributes" : {
+        "servicecode" : "comprehend",
+        "location" : "US East (N. Virginia)",
+        "locationType" : "AWS Region",
+        "group" : "comprehend - Custom Classification",
+        "groupDescription" : "Processes Custom Classification text request",
+        "usagetype" : "USE1-DocClassification-Custom",
+        "operation" : "DocClassification",
+        "platofeaturetype" : "DocClassification-Custom",
+        "regionCode" : "us-east-1",
+        "servicename" : "Amazon Comprehend"
+      }
+    },
+    "S48Y3HRXDWBWW4JV" : {
+      "sku" : "S48Y3HRXDWBWW4JV",
+      "productFamily" : "Toxicity detection",
+      "attributes" : {
+        "servicecode" : "comprehend",
+        "location" : "US East (N. Virginia)",
+        "locationType" : "AWS Region",
+        "group" : "Comprehend Toxicity Detection",
+        "groupDescription" : "Comprehend toxicity detection for text segments",
+        "usagetype" : "USE1-DetectToxicContent",
+        "operation" : "DetectToxicContent",
+        "regionCode" : "us-east-1",
+        "servicename" : "Amazon Comprehend"
+      }
+    },
+    "GZN9VE3RAQSRNCJU" : {
+      "sku" : "GZN9VE3RAQSRNCJU",
+      "productFamily" : "Custom Entities",
+      "attributes" : {
+        "servicecode" : "comprehend",
+        "location" : "US East (N. Virginia)",
+        "locationType" : "AWS Region",
+        "group" : "comprehend - Custom Entities",
+        "groupDescription" : "Processes Custom Entity model training request",
+        "usagetype" : "USE1-EntityRecognizer-Time",
+        "operation" : "EntityRecognizer",
+        "platofeaturetype" : "EntityRecognizer-Time",
+        "regionCode" : "us-east-1",
+        "servicename" : "Amazon Comprehend"
+      }
+    }
+  },
+  "terms" : {
+    "OnDemand" : {
+      "A35DMJHEQKMHF4K2" : {
+        "A35DMJHEQKMHF4K2.JRTCKXETXF" : {
+          "offerTermCode" : "JRTCKXETXF",
+          "sku" : "A35DMJHEQKMHF4K2",
+          "effectiveDate" : "2025-04-01T00:00:00Z",
+          "priceDimensions" : {
+            "A35DMJHEQKMHF4K2.JRTCKXETXF.6YS6EN2CT7" : {
+              "rateCode" : "A35DMJHEQKMHF4K2.JRTCKXETXF.6YS6EN2CT7",
+              "description" : "Processes Topic Detection text request in us-east-1 - Fixed",
+              "beginRange" : "0",
+              "endRange" : "Inf",
+              "unit" : "MB",
+              "pricePerUnit" : {
+                "USD" : "1.0000000000"
+              },
+              "appliesTo" : [ ]
+            }
+          },
+          "termAttributes" : { }
+        }
+      },
+      "857R4TBCWU26AUTF" : {
+        "857R4TBCWU26AUTF.JRTCKXETXF" : {
+          "offerTermCode" : "JRTCKXETXF",
+          "sku" : "857R4TBCWU26AUTF",
+          "effectiveDate" : "2025-04-01T00:00:00Z",
+          "priceDimensions" : {
+            "857R4TBCWU26AUTF.JRTCKXETXF.HWDSBTNJX9" : {
+              "rateCode" : "857R4TBCWU26AUTF.JRTCKXETXF.HWDSBTNJX9",
+              "description" : "Processes Syntax Analysis text requests in us-east-1 - Upto 10M",
+              "beginRange" : "0",
+              "endRange" : "10000000",
+              "unit" : "Unit",
+              "pricePerUnit" : {
+                "USD" : "0.0000500000"
+              },
+              "appliesTo" : [ ]
+            },
+            "857R4TBCWU26AUTF.JRTCKXETXF.UH4R86KK5B" : {
+              "rateCode" : "857R4TBCWU26AUTF.JRTCKXETXF.UH4R86KK5B",
+              "description" : "Processes Syntax Analysis text requests in us-east-1 - Upto 50M",
+              "beginRange" : "10000000",
+              "endRange" : "50000000",
+              "unit" : "Unit",
+              "pricePerUnit" : {
+                "USD" : "0.0000250000"
+              },
+              "appliesTo" : [ ]
+            },
+            "857R4TBCWU26AUTF.JRTCKXETXF.ECJTRKSV3C" : {
+              "rateCode" : "857R4TBCWU26AUTF.JRTCKXETXF.ECJTRKSV3C",
+              "description" : "Processes Syntax Analysis text requests in us-east-1 - Over 50M",
+              "beginRange" : "50000000",
+              "endRange" : "Inf",
+              "unit" : "Unit",
+              "pricePerUnit" : {
+                "USD" : "0.0000125000"
+              },
+              "appliesTo" : [ ]
+            }
+          },
+          "termAttributes" : { }
+        }
+      },
+      "A4GB7HQRRFS8GBFS" : {
+        "A4GB7HQRRFS8GBFS.JRTCKXETXF" : {
+          "offerTermCode" : "JRTCKXETXF",
+          "sku" : "A4GB7HQRRFS8GBFS",
+          "effectiveDate" : "2025-04-01T00:00:00Z",
+          "priceDimensions" : {
+            "A4GB7HQRRFS8GBFS.JRTCKXETXF.6YS6EN2CT7" : {
+              "rateCode" : "A4GB7HQRRFS8GBFS.JRTCKXETXF.6YS6EN2CT7",
+              "description" : "Processes Custom Entity text request in us-east-1",
+              "beginRange" : "0",
+              "endRange" : "Inf",
+              "unit" : "Unit",
+              "pricePerUnit" : {
+                "USD" : "0.0005000000"
+              },
+              "appliesTo" : [ ]
+            }
+          },
+          "termAttributes" : { }
+        }
+      },
+      "FJ9KDMJ22CPTEC6M" : {
+        "FJ9KDMJ22CPTEC6M.JRTCKXETXF" : {
+          "offerTermCode" : "JRTCKXETXF",
+          "sku" : "FJ9KDMJ22CPTEC6M",
+          "effectiveDate" : "2025-04-01T00:00:00Z",
+          "priceDimensions" : {
+            "FJ9KDMJ22CPTEC6M.JRTCKXETXF.6YS6EN2CT7" : {
+              "rateCode" : "FJ9KDMJ22CPTEC6M.JRTCKXETXF.6YS6EN2CT7",
+              "description" : "Processes Custom Classification model training request in us-east-1",
+              "beginRange" : "0",
+              "endRange" : "Inf",
+              "unit" : "seconds",
+              "pricePerUnit" : {
+                "USD" : "0.0008330000"
+              },
+              "appliesTo" : [ ]
+            }
+          },
+          "termAttributes" : { }
+        }
+      },
+      "G2J38HSXVWRMXYA7" : {
+        "G2J38HSXVWRMXYA7.JRTCKXETXF" : {
+          "offerTermCode" : "JRTCKXETXF",
+          "sku" : "G2J38HSXVWRMXYA7",
+          "effectiveDate" : "2025-04-01T00:00:00Z",
+          "priceDimensions" : {
+            "G2J38HSXVWRMXYA7.JRTCKXETXF.6YS6EN2CT7" : {
+              "rateCode" : "G2J38HSXVWRMXYA7.JRTCKXETXF.6YS6EN2CT7",
+              "description" : "Processes Custom Classification text request in us-east-1",
+              "beginRange" : "0",
+              "endRange" : "Inf",
+              "unit" : "Unit",
+              "pricePerUnit" : {
+                "USD" : "0.0005000000"
+              },
+              "appliesTo" : [ ]
+            }
+          },
+          "termAttributes" : { }
+        }
+      },
+      "JDC3NSUCSY8CJMQN" : {
+        "JDC3NSUCSY8CJMQN.JRTCKXETXF" : {
+          "offerTermCode" : "JRTCKXETXF",
+          "sku" : "JDC3NSUCSY8CJMQN",
+          "effectiveDate" : "2025-04-01T00:00:00Z",
+          "priceDimensions" : {
+            "JDC3NSUCSY8CJMQN.JRTCKXETXF.6YS6EN2CT7" : {
+              "rateCode" : "JDC3NSUCSY8CJMQN.JRTCKXETXF.6YS6EN2CT7",
+              "description" : "$0.0005 per Unit for Endpoint-Time:DocClassification in US East (N. Virginia)",
+              "beginRange" : "0",
+              "endRange" : "Inf",
+              "unit" : "Unit",
+              "pricePerUnit" : {
+                "USD" : "0.0005000000"
+              },
+              "appliesTo" : [ ]
+            }
+          },
+          "termAttributes" : { }
+        }
+      },
+      "9DAZPUVK3E6VZ8S6" : {
+        "9DAZPUVK3E6VZ8S6.JRTCKXETXF" : {
+          "offerTermCode" : "JRTCKXETXF",
+          "sku" : "9DAZPUVK3E6VZ8S6",
+          "effectiveDate" : "2025-04-01T00:00:00Z",
+          "priceDimensions" : {
+            "9DAZPUVK3E6VZ8S6.JRTCKXETXF.6YS6EN2CT7" : {
+              "rateCode" : "9DAZPUVK3E6VZ8S6.JRTCKXETXF.6YS6EN2CT7",
+              "description" : "Processes Topic Detection text request in us-east-1 - 1MB",
+              "beginRange" : "0",
+              "endRange" : "Inf",
+              "unit" : "MB",
+              "pricePerUnit" : {
+                "USD" : "1.0000000000"
+              },
+              "appliesTo" : [ ]
+            }
+          },
+          "termAttributes" : { }
+        }
+      },
+      "FTR9HG2GAGAQMSMR" : {
+        "FTR9HG2GAGAQMSMR.JRTCKXETXF" : {
+          "offerTermCode" : "JRTCKXETXF",
+          "sku" : "FTR9HG2GAGAQMSMR",
+          "effectiveDate" : "2025-04-01T00:00:00Z",
+          "priceDimensions" : {
+            "FTR9HG2GAGAQMSMR.JRTCKXETXF.6YS6EN2CT7" : {
+              "rateCode" : "FTR9HG2GAGAQMSMR.JRTCKXETXF.6YS6EN2CT7",
+              "description" : "Processes Custom Classification model storage request in us-east-1",
+              "beginRange" : "0",
+              "endRange" : "Inf",
+              "unit" : "Unit",
+              "pricePerUnit" : {
+                "USD" : "0.5000000000"
+              },
+              "appliesTo" : [ ]
+            }
+          },
+          "termAttributes" : { }
+        }
+      },
+      "CDX93M2QU52N49WM" : {
+        "CDX93M2QU52N49WM.JRTCKXETXF" : {
+          "offerTermCode" : "JRTCKXETXF",
+          "sku" : "CDX93M2QU52N49WM",
+          "effectiveDate" : "2025-04-01T00:00:00Z",
+          "priceDimensions" : {
+            "CDX93M2QU52N49WM.JRTCKXETXF.HWDSBTNJX9" : {
+              "rateCode" : "CDX93M2QU52N49WM.JRTCKXETXF.HWDSBTNJX9",
+              "description" : "USD 1.0E-4 per Unit for DetectTgtSentiment:DetectTgtSentiment in US East (N. Virginia)",
+              "beginRange" : "0",
+              "endRange" : "10000000",
+              "unit" : "Unit",
+              "pricePerUnit" : {
+                "USD" : "0.0001000000"
+              },
+              "appliesTo" : [ ]
+            },
+            "CDX93M2QU52N49WM.JRTCKXETXF.UH4R86KK5B" : {
+              "rateCode" : "CDX93M2QU52N49WM.JRTCKXETXF.UH4R86KK5B",
+              "description" : "USD 5.0E-5 per Unit for DetectTgtSentiment:DetectTgtSentiment in US East (N. Virginia)",
+              "beginRange" : "10000000",
+              "endRange" : "50000000",
+              "unit" : "Unit",
+              "pricePerUnit" : {
+                "USD" : "0.0000500000"
+              },
+              "appliesTo" : [ ]
+            },
+            "CDX93M2QU52N49WM.JRTCKXETXF.ECJTRKSV3C" : {
+              "rateCode" : "CDX93M2QU52N49WM.JRTCKXETXF.ECJTRKSV3C",
+              "description" : "USD 2.5E-5 per Unit for DetectTgtSentiment:DetectTgtSentiment in US East (N. Virginia)",
+              "beginRange" : "50000000",
+              "endRange" : "Inf",
+              "unit" : "Unit",
+              "pricePerUnit" : {
+                "USD" : "0.0000250000"
+              },
+              "appliesTo" : [ ]
+            }
+          },
+          "termAttributes" : { }
+        }
+      },
+      "R97Z9DEVZRY7T9MP" : {
+        "R97Z9DEVZRY7T9MP.JRTCKXETXF" : {
+          "offerTermCode" : "JRTCKXETXF",
+          "sku" : "R97Z9DEVZRY7T9MP",
+          "effectiveDate" : "2025-04-01T00:00:00Z",
+          "priceDimensions" : {
+            "R97Z9DEVZRY7T9MP.JRTCKXETXF.HWDSBTNJX9" : {
+              "rateCode" : "R97Z9DEVZRY7T9MP.JRTCKXETXF.HWDSBTNJX9",
+              "description" : "Processes Key Phrase detection text requests in us-east-1 - Upto 10M",
+              "beginRange" : "0",
+              "endRange" : "10000000",
+              "unit" : "Unit",
+              "pricePerUnit" : {
+                "USD" : "0.0001000000"
+              },
+              "appliesTo" : [ ]
+            },
+            "R97Z9DEVZRY7T9MP.JRTCKXETXF.UH4R86KK5B" : {
+              "rateCode" : "R97Z9DEVZRY7T9MP.JRTCKXETXF.UH4R86KK5B",
+              "description" : "Processes Key Phrase detection text requests in us-east-1 - Upto 50M",
+              "beginRange" : "10000000",
+              "endRange" : "50000000",
+              "unit" : "Unit",
+              "pricePerUnit" : {
+                "USD" : "0.0000500000"
+              },
+              "appliesTo" : [ ]
+            },
+            "R97Z9DEVZRY7T9MP.JRTCKXETXF.ECJTRKSV3C" : {
+              "rateCode" : "R97Z9DEVZRY7T9MP.JRTCKXETXF.ECJTRKSV3C",
+              "description" : "Processes Key Phrase detection text requests in us-east-1 - Over 50M",
+              "beginRange" : "50000000",
+              "endRange" : "Inf",
+              "unit" : "Unit",
+              "pricePerUnit" : {
+                "USD" : "0.0000250000"
+              },
+              "appliesTo" : [ ]
+            }
+          },
+          "termAttributes" : { }
+        }
+      },
+      "S48Y3HRXDWBWW4JV" : {
+        "S48Y3HRXDWBWW4JV.JRTCKXETXF" : {
+          "offerTermCode" : "JRTCKXETXF",
+          "sku" : "S48Y3HRXDWBWW4JV",
+          "effectiveDate" : "2025-04-01T00:00:00Z",
+          "priceDimensions" : {
+            "S48Y3HRXDWBWW4JV.JRTCKXETXF.HWDSBTNJX9" : {
+              "rateCode" : "S48Y3HRXDWBWW4JV.JRTCKXETXF.HWDSBTNJX9",
+              "description" : "USD1.0E-4 per Unit for DetectToxicContent:DetectToxicContent in US East (N. Virginia)",
+              "beginRange" : "0",
+              "endRange" : "10000000",
+              "unit" : "Unit",
+              "pricePerUnit" : {
+                "USD" : "0.0001000000"
+              },
+              "appliesTo" : [ ]
+            },
+            "S48Y3HRXDWBWW4JV.JRTCKXETXF.UH4R86KK5B" : {
+              "rateCode" : "S48Y3HRXDWBWW4JV.JRTCKXETXF.UH4R86KK5B",
+              "description" : "USD5.0E-5 per Unit for DetectToxicContent:DetectToxicContent in US East (N. Virginia)",
+              "beginRange" : "10000000",
+              "endRange" : "50000000",
+              "unit" : "Unit",
+              "pricePerUnit" : {
+                "USD" : "0.0000500000"
+              },
+              "appliesTo" : [ ]
+            },
+            "S48Y3HRXDWBWW4JV.JRTCKXETXF.H7TEM37A35" : {
+              "rateCode" : "S48Y3HRXDWBWW4JV.JRTCKXETXF.H7TEM37A35",
+              "description" : "USD2.5E-5 per Unit for DetectToxicContent:DetectToxicContent in US East (N. Virginia)",
+              "beginRange" : "50000000",
+              "endRange" : "100000000",
+              "unit" : "Unit",
+              "pricePerUnit" : {
+                "USD" : "0.0000250000"
+              },
+              "appliesTo" : [ ]
+            },
+            "S48Y3HRXDWBWW4JV.JRTCKXETXF.F83EQNDM5J" : {
+              "rateCode" : "S48Y3HRXDWBWW4JV.JRTCKXETXF.F83EQNDM5J",
+              "description" : "USD5E-6 per Unit for DetectToxicContent:DetectToxicContent in US East (N. Virginia)",
+              "beginRange" : "100000000",
+              "endRange" : "Inf",
+              "unit" : "Unit",
+              "pricePerUnit" : {
+                "USD" : "0.0000050000"
+              },
+              "appliesTo" : [ ]
+            }
+          },
+          "termAttributes" : { }
+        }
+      },
+      "WT6HS5E5JMXNX3S9" : {
+        "WT6HS5E5JMXNX3S9.JRTCKXETXF" : {
+          "offerTermCode" : "JRTCKXETXF",
+          "sku" : "WT6HS5E5JMXNX3S9",
+          "effectiveDate" : "2025-04-01T00:00:00Z",
+          "priceDimensions" : {
+            "WT6HS5E5JMXNX3S9.JRTCKXETXF.HWDSBTNJX9" : {
+              "rateCode" : "WT6HS5E5JMXNX3S9.JRTCKXETXF.HWDSBTNJX9",
+              "description" : "Processes Language Detection text requests in us-east-1 - Upto 10M",
+              "beginRange" : "0",
+              "endRange" : "10000000",
+              "unit" : "Unit",
+              "pricePerUnit" : {
+                "USD" : "0.0001000000"
+              },
+              "appliesTo" : [ ]
+            },
+            "WT6HS5E5JMXNX3S9.JRTCKXETXF.UH4R86KK5B" : {
+              "rateCode" : "WT6HS5E5JMXNX3S9.JRTCKXETXF.UH4R86KK5B",
+              "description" : "Processes Language Detection text requests in us-east-1 - Upto 50M",
+              "beginRange" : "10000000",
+              "endRange" : "50000000",
+              "unit" : "Unit",
+              "pricePerUnit" : {
+                "USD" : "0.0000500000"
+              },
+              "appliesTo" : [ ]
+            },
+            "WT6HS5E5JMXNX3S9.JRTCKXETXF.ECJTRKSV3C" : {
+              "rateCode" : "WT6HS5E5JMXNX3S9.JRTCKXETXF.ECJTRKSV3C",
+              "description" : "Processes Language Detection text requests in us-east-1 - Over 50M",
+              "beginRange" : "50000000",
+              "endRange" : "Inf",
+              "unit" : "Unit",
+              "pricePerUnit" : {
+                "USD" : "0.0000250000"
+              },
+              "appliesTo" : [ ]
+            }
+          },
+          "termAttributes" : { }
+        }
+      },
+      "X7RYZ5AKB3UUJKRT" : {
+        "X7RYZ5AKB3UUJKRT.JRTCKXETXF" : {
+          "offerTermCode" : "JRTCKXETXF",
+          "sku" : "X7RYZ5AKB3UUJKRT",
+          "effectiveDate" : "2025-04-01T00:00:00Z",
+          "priceDimensions" : {
+            "X7RYZ5AKB3UUJKRT.JRTCKXETXF.6YS6EN2CT7" : {
+              "rateCode" : "X7RYZ5AKB3UUJKRT.JRTCKXETXF.6YS6EN2CT7",
+              "description" : "Processes Topic Detection text request in us-east-1 - PerMB",
+              "beginRange" : "0",
+              "endRange" : "Inf",
+              "unit" : "MB",
+              "pricePerUnit" : {
+                "USD" : "0.0040000000"
+              },
+              "appliesTo" : [ ]
+            }
+          },
+          "termAttributes" : { }
+        }
+      },
+      "ZVHHXVZJFNAV47KD" : {
+        "ZVHHXVZJFNAV47KD.JRTCKXETXF" : {
+          "offerTermCode" : "JRTCKXETXF",
+          "sku" : "ZVHHXVZJFNAV47KD",
+          "effectiveDate" : "2025-04-01T00:00:00Z",
+          "priceDimensions" : {
+            "ZVHHXVZJFNAV47KD.JRTCKXETXF.HWDSBTNJX9" : {
+              "rateCode" : "ZVHHXVZJFNAV47KD.JRTCKXETXF.HWDSBTNJX9",
+              "description" : "$0.003 per Unit for DetectEvents:DetectEvents in US East (N. Virginia)",
+              "beginRange" : "0",
+              "endRange" : "10000000",
+              "unit" : "Unit",
+              "pricePerUnit" : {
+                "USD" : "0.0030000000"
+              },
+              "appliesTo" : [ ]
+            },
+            "ZVHHXVZJFNAV47KD.JRTCKXETXF.UH4R86KK5B" : {
+              "rateCode" : "ZVHHXVZJFNAV47KD.JRTCKXETXF.UH4R86KK5B",
+              "description" : "$0.0015 per Unit for DetectEvents:DetectEvents in US East (N. Virginia)",
+              "beginRange" : "10000000",
+              "endRange" : "50000000",
+              "unit" : "Unit",
+              "pricePerUnit" : {
+                "USD" : "0.0015000000"
+              },
+              "appliesTo" : [ ]
+            },
+            "ZVHHXVZJFNAV47KD.JRTCKXETXF.ECJTRKSV3C" : {
+              "rateCode" : "ZVHHXVZJFNAV47KD.JRTCKXETXF.ECJTRKSV3C",
+              "description" : "$0.00075 per Unit for DetectEvents:DetectEvents in US East (N. Virginia)",
+              "beginRange" : "50000000",
+              "endRange" : "Inf",
+              "unit" : "Unit",
+              "pricePerUnit" : {
+                "USD" : "0.0007500000"
+              },
+              "appliesTo" : [ ]
+            }
+          },
+          "termAttributes" : { }
+        }
+      },
+      "GZN9VE3RAQSRNCJU" : {
+        "GZN9VE3RAQSRNCJU.JRTCKXETXF" : {
+          "offerTermCode" : "JRTCKXETXF",
+          "sku" : "GZN9VE3RAQSRNCJU",
+          "effectiveDate" : "2025-04-01T00:00:00Z",
+          "priceDimensions" : {
+            "GZN9VE3RAQSRNCJU.JRTCKXETXF.6YS6EN2CT7" : {
+              "rateCode" : "GZN9VE3RAQSRNCJU.JRTCKXETXF.6YS6EN2CT7",
+              "description" : "Processes Custom Entity model training request in us-east-1",
+              "beginRange" : "0",
+              "endRange" : "Inf",
+              "unit" : "seconds",
+              "pricePerUnit" : {
+                "USD" : "0.0008330000"
+              },
+              "appliesTo" : [ ]
+            }
+          },
+          "termAttributes" : { }
+        }
+      },
+      "U6ZXDZDEGZSJRE2E" : {
+        "U6ZXDZDEGZSJRE2E.JRTCKXETXF" : {
+          "offerTermCode" : "JRTCKXETXF",
+          "sku" : "U6ZXDZDEGZSJRE2E",
+          "effectiveDate" : "2025-04-01T00:00:00Z",
+          "priceDimensions" : {
+            "U6ZXDZDEGZSJRE2E.JRTCKXETXF.6YS6EN2CT7" : {
+              "rateCode" : "U6ZXDZDEGZSJRE2E.JRTCKXETXF.6YS6EN2CT7",
+              "description" : "$0.0005 per Unit for Endpoint-Time:DetectEntities in US East (N. Virginia)",
+              "beginRange" : "0",
+              "endRange" : "Inf",
+              "unit" : "Unit",
+              "pricePerUnit" : {
+                "USD" : "0.0005000000"
+              },
+              "appliesTo" : [ ]
+            }
+          },
+          "termAttributes" : { }
+        }
+      },
+      "WTH6E9J56MWXRTER" : {
+        "WTH6E9J56MWXRTER.JRTCKXETXF" : {
+          "offerTermCode" : "JRTCKXETXF",
+          "sku" : "WTH6E9J56MWXRTER",
+          "effectiveDate" : "2025-04-01T00:00:00Z",
+          "priceDimensions" : {
+            "WTH6E9J56MWXRTER.JRTCKXETXF.HWDSBTNJX9" : {
+              "rateCode" : "WTH6E9J56MWXRTER.JRTCKXETXF.HWDSBTNJX9",
+              "description" : "USD1.0E-4 per Unit for DocClassification:PromptSafety in US East (N. Virginia)",
+              "beginRange" : "0",
+              "endRange" : "10000000",
+              "unit" : "Unit",
+              "pricePerUnit" : {
+                "USD" : "0.0001000000"
+              },
+              "appliesTo" : [ ]
+            },
+            "WTH6E9J56MWXRTER.JRTCKXETXF.UH4R86KK5B" : {
+              "rateCode" : "WTH6E9J56MWXRTER.JRTCKXETXF.UH4R86KK5B",
+              "description" : "USD5.0E-5 per Unit for DocClassification:PromptSafety in US East (N. Virginia)",
+              "beginRange" : "10000000",
+              "endRange" : "50000000",
+              "unit" : "Unit",
+              "pricePerUnit" : {
+                "USD" : "0.0000500000"
+              },
+              "appliesTo" : [ ]
+            },
+            "WTH6E9J56MWXRTER.JRTCKXETXF.H7TEM37A35" : {
+              "rateCode" : "WTH6E9J56MWXRTER.JRTCKXETXF.H7TEM37A35",
+              "description" : "USD2.5E-5 per Unit for DocClassification:PromptSafety in US East (N. Virginia)",
+              "beginRange" : "50000000",
+              "endRange" : "100000000",
+              "unit" : "Unit",
+              "pricePerUnit" : {
+                "USD" : "0.0000250000"
+              },
+              "appliesTo" : [ ]
+            },
+            "WTH6E9J56MWXRTER.JRTCKXETXF.F83EQNDM5J" : {
+              "rateCode" : "WTH6E9J56MWXRTER.JRTCKXETXF.F83EQNDM5J",
+              "description" : "USD5E-6 per Unit for DocClassification:PromptSafety in US East (N. Virginia)",
+              "beginRange" : "100000000",
+              "endRange" : "Inf",
+              "unit" : "Unit",
+              "pricePerUnit" : {
+                "USD" : "0.0000050000"
+              },
+              "appliesTo" : [ ]
+            }
+          },
+          "termAttributes" : { }
+        }
+      },
+      "Y43GAZS26PRCFXJW" : {
+        "Y43GAZS26PRCFXJW.JRTCKXETXF" : {
+          "offerTermCode" : "JRTCKXETXF",
+          "sku" : "Y43GAZS26PRCFXJW",
+          "effectiveDate" : "2025-04-01T00:00:00Z",
+          "priceDimensions" : {
+            "Y43GAZS26PRCFXJW.JRTCKXETXF.HWDSBTNJX9" : {
+              "rateCode" : "Y43GAZS26PRCFXJW.JRTCKXETXF.HWDSBTNJX9",
+              "description" : "Processes Sentiment Analysis text requests in us-east-1 - Upto 10M",
+              "beginRange" : "0",
+              "endRange" : "10000000",
+              "unit" : "Unit",
+              "pricePerUnit" : {
+                "USD" : "0.0001000000"
+              },
+              "appliesTo" : [ ]
+            },
+            "Y43GAZS26PRCFXJW.JRTCKXETXF.UH4R86KK5B" : {
+              "rateCode" : "Y43GAZS26PRCFXJW.JRTCKXETXF.UH4R86KK5B",
+              "description" : "Processes Sentiment Analysis text requests in us-east-1 - Upto 50M",
+              "beginRange" : "10000000",
+              "endRange" : "50000000",
+              "unit" : "Unit",
+              "pricePerUnit" : {
+                "USD" : "0.0000500000"
+              },
+              "appliesTo" : [ ]
+            },
+            "Y43GAZS26PRCFXJW.JRTCKXETXF.ECJTRKSV3C" : {
+              "rateCode" : "Y43GAZS26PRCFXJW.JRTCKXETXF.ECJTRKSV3C",
+              "description" : "Processes Sentiment Analysis text requests in us-east-1 - Over 50M",
+              "beginRange" : "50000000",
+              "endRange" : "Inf",
+              "unit" : "Unit",
+              "pricePerUnit" : {
+                "USD" : "0.0000250000"
+              },
+              "appliesTo" : [ ]
+            }
+          },
+          "termAttributes" : { }
+        }
+      },
+      "437B5V732VX3FHQ3" : {
+        "437B5V732VX3FHQ3.JRTCKXETXF" : {
+          "offerTermCode" : "JRTCKXETXF",
+          "sku" : "437B5V732VX3FHQ3",
+          "effectiveDate" : "2025-04-01T00:00:00Z",
+          "priceDimensions" : {
+            "437B5V732VX3FHQ3.JRTCKXETXF.HWDSBTNJX9" : {
+              "rateCode" : "437B5V732VX3FHQ3.JRTCKXETXF.HWDSBTNJX9",
+              "description" : "USD1.0E-4 per Unit for DetectPiiEntities:DetectPiiEntities in US East (N. Virginia)",
+              "beginRange" : "0",
+              "endRange" : "10000000",
+              "unit" : "Unit",
+              "pricePerUnit" : {
+                "USD" : "0.0001000000"
+              },
+              "appliesTo" : [ ]
+            },
+            "437B5V732VX3FHQ3.JRTCKXETXF.UH4R86KK5B" : {
+              "rateCode" : "437B5V732VX3FHQ3.JRTCKXETXF.UH4R86KK5B",
+              "description" : "USD5.0E-5 per Unit for DetectPiiEntities:DetectPiiEntities in US East (N. Virginia)",
+              "beginRange" : "10000000",
+              "endRange" : "50000000",
+              "unit" : "Unit",
+              "pricePerUnit" : {
+                "USD" : "0.0000500000"
+              },
+              "appliesTo" : [ ]
+            },
+            "437B5V732VX3FHQ3.JRTCKXETXF.H7TEM37A35" : {
+              "rateCode" : "437B5V732VX3FHQ3.JRTCKXETXF.H7TEM37A35",
+              "description" : "USD2.5E-5 per Unit for DetectPiiEntities:DetectPiiEntities in US East (N. Virginia)",
+              "beginRange" : "50000000",
+              "endRange" : "100000000",
+              "unit" : "Unit",
+              "pricePerUnit" : {
+                "USD" : "0.0000250000"
+              },
+              "appliesTo" : [ ]
+            },
+            "437B5V732VX3FHQ3.JRTCKXETXF.F83EQNDM5J" : {
+              "rateCode" : "437B5V732VX3FHQ3.JRTCKXETXF.F83EQNDM5J",
+              "description" : "USD5E-6 per Unit for DetectPiiEntities:DetectPiiEntities in US East (N. Virginia)",
+              "beginRange" : "100000000",
+              "endRange" : "Inf",
+              "unit" : "Unit",
+              "pricePerUnit" : {
+                "USD" : "0.0000050000"
+              },
+              "appliesTo" : [ ]
+            }
+          },
+          "termAttributes" : { }
+        }
+      },
+      "K6SABC6YMZ555VZD" : {
+        "K6SABC6YMZ555VZD.JRTCKXETXF" : {
+          "offerTermCode" : "JRTCKXETXF",
+          "sku" : "K6SABC6YMZ555VZD",
+          "effectiveDate" : "2025-04-01T00:00:00Z",
+          "priceDimensions" : {
+            "K6SABC6YMZ555VZD.JRTCKXETXF.HWDSBTNJX9" : {
+              "rateCode" : "K6SABC6YMZ555VZD.JRTCKXETXF.HWDSBTNJX9",
+              "description" : "$0.000002 per Unit for ContainsPiiEntities:ContainsPiiEntities in US East (N. Virginia)",
+              "beginRange" : "0",
+              "endRange" : "10000000",
+              "unit" : "Unit",
+              "pricePerUnit" : {
+                "USD" : "0.0000020000"
+              },
+              "appliesTo" : [ ]
+            },
+            "K6SABC6YMZ555VZD.JRTCKXETXF.UH4R86KK5B" : {
+              "rateCode" : "K6SABC6YMZ555VZD.JRTCKXETXF.UH4R86KK5B",
+              "description" : "$0.000001 per Unit for ContainsPiiEntities:ContainsPiiEntities in US East (N. Virginia)",
+              "beginRange" : "10000000",
+              "endRange" : "50000000",
+              "unit" : "Unit",
+              "pricePerUnit" : {
+                "USD" : "0.0000010000"
+              },
+              "appliesTo" : [ ]
+            },
+            "K6SABC6YMZ555VZD.JRTCKXETXF.H7TEM37A35" : {
+              "rateCode" : "K6SABC6YMZ555VZD.JRTCKXETXF.H7TEM37A35",
+              "description" : "$0.0000005 per Unit for ContainsPiiEntities:ContainsPiiEntities in US East (N. Virginia)",
+              "beginRange" : "50000000",
+              "endRange" : "100000000",
+              "unit" : "Unit",
+              "pricePerUnit" : {
+                "USD" : "0.0000005000"
+              },
+              "appliesTo" : [ ]
+            },
+            "K6SABC6YMZ555VZD.JRTCKXETXF.F83EQNDM5J" : {
+              "rateCode" : "K6SABC6YMZ555VZD.JRTCKXETXF.F83EQNDM5J",
+              "description" : "$0.0000001 per Unit for ContainsPiiEntities:ContainsPiiEntities in US East (N. Virginia)",
+              "beginRange" : "100000000",
+              "endRange" : "Inf",
+              "unit" : "Unit",
+              "pricePerUnit" : {
+                "USD" : "0.0000001000"
+              },
+              "appliesTo" : [ ]
+            }
+          },
+          "termAttributes" : { }
+        }
+      },
+      "GWJ52K8D56DQ2BE9" : {
+        "GWJ52K8D56DQ2BE9.JRTCKXETXF" : {
+          "offerTermCode" : "JRTCKXETXF",
+          "sku" : "GWJ52K8D56DQ2BE9",
+          "effectiveDate" : "2025-04-01T00:00:00Z",
+          "priceDimensions" : {
+            "GWJ52K8D56DQ2BE9.JRTCKXETXF.HWDSBTNJX9" : {
+              "rateCode" : "GWJ52K8D56DQ2BE9.JRTCKXETXF.HWDSBTNJX9",
+              "description" : "Processes Entity Analysis text requests in us-east-1 - Upto 10M",
+              "beginRange" : "0",
+              "endRange" : "10000000",
+              "unit" : "Unit",
+              "pricePerUnit" : {
+                "USD" : "0.0001000000"
+              },
+              "appliesTo" : [ ]
+            },
+            "GWJ52K8D56DQ2BE9.JRTCKXETXF.UH4R86KK5B" : {
+              "rateCode" : "GWJ52K8D56DQ2BE9.JRTCKXETXF.UH4R86KK5B",
+              "description" : "Processes Entity Analysis text requests in us-east-1 - Upto 50M",
+              "beginRange" : "10000000",
+              "endRange" : "50000000",
+              "unit" : "Unit",
+              "pricePerUnit" : {
+                "USD" : "0.0000500000"
+              },
+              "appliesTo" : [ ]
+            },
+            "GWJ52K8D56DQ2BE9.JRTCKXETXF.ECJTRKSV3C" : {
+              "rateCode" : "GWJ52K8D56DQ2BE9.JRTCKXETXF.ECJTRKSV3C",
+              "description" : "Processes Entity Analysis text requests in us-east-1 - Over 50M",
+              "beginRange" : "50000000",
+              "endRange" : "Inf",
+              "unit" : "Unit",
+              "pricePerUnit" : {
+                "USD" : "0.0000250000"
+              },
+              "appliesTo" : [ ]
+            }
+          },
+          "termAttributes" : { }
+        }
+      },
+      "H2WMRT64MQVZ6RJJ" : {
+        "H2WMRT64MQVZ6RJJ.JRTCKXETXF" : {
+          "offerTermCode" : "JRTCKXETXF",
+          "sku" : "H2WMRT64MQVZ6RJJ",
+          "effectiveDate" : "2025-04-01T00:00:00Z",
+          "priceDimensions" : {
+            "H2WMRT64MQVZ6RJJ.JRTCKXETXF.6YS6EN2CT7" : {
+              "rateCode" : "H2WMRT64MQVZ6RJJ.JRTCKXETXF.6YS6EN2CT7",
+              "description" : "Processes Custom Entity model storage request in us-east-1",
+              "beginRange" : "0",
+              "endRange" : "Inf",
+              "unit" : "Unit",
+              "pricePerUnit" : {
+                "USD" : "0.5000000000"
+              },
+              "appliesTo" : [ ]
+            }
+          },
+          "termAttributes" : { }
+        }
+      }
+    }
+  },
+  "attributesList" : { }
+}
