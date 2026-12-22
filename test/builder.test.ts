@@ -54,6 +54,8 @@ describe("Builder", () => {
     expect(calls[0]).toMatchObject({ continuing: false, routeArgs: [] });
     expect(prompts[0]).toContain("Change only these two files:\n- `src/extractors/demo.ts`\n- `test/extractors/demo.test.ts`");
     expect(prompts[0]).toContain("`test/fixtures/demo/page-1.json` from https://a.example/prices");
+    expect(prompts[0]).toContain("`npx vitest run --configLoader native test/extractors/demo.test.ts` passes");
+    expect(prompts[0]).toContain("Work inside the shell sandbox. Never ask to run a command outside it.");
     expect(gh.prs[0]).toMatchObject({ head: "crew/demo-20261222-0130", labels: ["night-crew"], state: "MERGED" });
     expect(await mainHas(repo, "src/extractors/demo.ts")).toBe(true);
     expect(await mainHas(repo, "test/fixtures/demo/page-1.json")).toBe(true);

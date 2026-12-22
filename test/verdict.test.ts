@@ -35,11 +35,13 @@ type Call = { args: string[]; prompt: string; env: Record<string, string | null>
 
 let dir: string;
 let service: VerdictService | undefined;
+const hostLocalAppData = process.env.LOCALAPPDATA;
 
 beforeEach(async () => {
   dir = await mkdtemp(join(tmpdir(), "tarantula-verdict-"));
   process.env.DEEPSEEK_API_KEY = "test-deepseek-key";
   process.env.PARENT_ONLY_SECRET = "must-not-leak";
+  process.env.LOCALAPPDATA = join(dir, "localappdata");
 });
 
 afterEach(() => {
@@ -47,6 +49,8 @@ afterEach(() => {
   service = undefined;
   delete process.env.DEEPSEEK_API_KEY;
   delete process.env.PARENT_ONLY_SECRET;
+  if (hostLocalAppData === undefined) delete process.env.LOCALAPPDATA;
+  else process.env.LOCALAPPDATA = hostLocalAppData;
 });
 
 async function start(responses: object[], models?: CrewModels): Promise<VerdictService> {
@@ -90,13 +94,14 @@ describe("Tirion terms verdict", () => {
     expect(call?.prompt).toContain(target.url);
   });
 
-  it("gives the crew's Tirion only the crew settings, its own home and the DeepSeek key", async () => {
+  it("gives the crew's Tirion only the crew settings, its own home, the DeepSeek key and LOCALAPPDATA for the sandbox", async () => {
     await ask(await start([answered(JSON.stringify(forbidden))]));
 
     expect(calls()[0]?.env).toEqual({
       TIRION_SETTINGS_PATH: join(dir, "crew.toml"),
       TIRION_HOME: join(dir, "state", "tirion-home"),
       DEEPSEEK_API_KEY: "test-deepseek-key",
+      LOCALAPPDATA: join(dir, "localappdata"),
       PARENT_ONLY_SECRET: null,
     });
   });

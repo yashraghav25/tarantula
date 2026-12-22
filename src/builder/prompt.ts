@@ -14,6 +14,9 @@ export interface BuildPromptInput {
 
 const preview = (body: string): string => (body.length > 4000 ? `${body.slice(0, 4000)}\n... (${body.length} characters in all; read the file)` : body);
 
+/** The test command Tirion runs; `--configLoader native` keeps vitest from writing to node_modules/.vite-temp. */
+export const testCommand = (testFile: string): string => `npx vitest run --configLoader native ${testFile}`;
+
 export function buildPrompt({ target, kind, fixtureFiles, pages, evidence }: BuildPromptInput): string {
   const extractor = `src/extractors/${target.id}.ts`;
   const test = `test/extractors/${target.id}.test.ts`;
@@ -24,6 +27,7 @@ export function buildPrompt({ target, kind, fixtureFiles, pages, evidence }: Bui
     `- \`${extractor}\``,
     `- \`${test}\``,
     "Do not change any other file, add a dependency, or fetch anything from the network.",
+    "Work inside the shell sandbox. Never ask to run a command outside it.",
     "",
     "## The contract (src/extractors/contract.ts; read it, do not change it)",
     "- Export `function extract(input: ExtractInput): unknown[]`. `input.pages` holds every body the Keeper fetched, in order; `input.seenDate` is YYYY-MM-DD.",
@@ -48,6 +52,6 @@ export function buildPrompt({ target, kind, fixtureFiles, pages, evidence }: Bui
   if (evidence !== null) {
     lines.push("", "## What failed", `- ${evidence.kind}: ${evidence.message}`, ...evidence.details.slice(0, 10).map((d) => `  - ${d}`));
   }
-  lines.push("", "## Done means", `\`npx vitest run ${test}\` passes, and the test checks real rows from the fixture.`, "");
+  lines.push("", "## Done means", `\`${testCommand(test)}\` passes, and the test checks real rows from the fixture. Run it exactly like that: it writes nothing outside the sandbox.`, "");
   return lines.join("\n");
 }

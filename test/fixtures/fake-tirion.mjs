@@ -22,6 +22,7 @@ appendFileSync(
       TIRION_SETTINGS_PATH: process.env.TIRION_SETTINGS_PATH ?? null,
       TIRION_HOME: process.env.TIRION_HOME ?? null,
       DEEPSEEK_API_KEY: process.env.DEEPSEEK_API_KEY ?? null,
+      LOCALAPPDATA: process.env.LOCALAPPDATA ?? null,
       PARENT_ONLY_SECRET: process.env.PARENT_ONLY_SECRET ?? null,
     },
   })}\n`,

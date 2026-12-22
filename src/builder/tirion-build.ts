@@ -15,6 +15,12 @@ import type { RunLog } from "../runlog.ts";
 
 export const BUILDER_SUPERVISOR_ID = "tarantula-builder";
 export const BUILD_TIMEOUT_SECONDS = 1800;
+/**
+ * A build may run any command inside the required shell sandbox: an ask is allowed and recorded rather
+ * than ending the run, since a build needs commands Tirion cannot analyse (a short inline script). The
+ * sandbox stays offline: no `--allow-network`, a build has no reason to use the network.
+ */
+export const BUILD_PERMISSION_ARGS = ["--prompt-permission-mode", "allow-and-record", "--shell-sandbox", "required"] as const;
 
 export interface TirionBuildCall {
   worktree: string;
@@ -84,7 +90,7 @@ class SupervisedBuilds implements TirionBuilds {
         "--prompt", `@${call.promptFile}`,
         "--mode", "build",
         "--format", "result-json",
-        "--prompt-permission-mode", "fail-on-ask",
+        ...BUILD_PERMISSION_ARGS,
         "--timeout", String(BUILD_TIMEOUT_SECONDS),
         ...session,
         ...call.routeArgs,

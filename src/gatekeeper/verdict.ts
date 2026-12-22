@@ -31,8 +31,11 @@ export const SUPERVISOR_ID = "tarantula-gatekeeper";
 /** Tirion's exit code when the provider connection dropped before an answer: a retry is safe. */
 export const EXIT_PROVIDER_DROPPED = 75;
 const TIMEOUT_SECONDS = 300;
-/** Host variables the subagent may see. Everything else in the parent's environment stays out. */
-export const PASSED_ENV = ["DEEPSEEK_API_KEY", "OLLAMA_HOST", "SYSTEMROOT", "WINDIR", "COMSPEC", "PATHEXT"];
+/**
+ * Host variables the subagent may see. Everything else in the parent's environment stays out.
+ * `LOCALAPPDATA` is needed by Tirion's Windows shell sandbox; without it the sandbox cannot start.
+ */
+export const PASSED_ENV = ["DEEPSEEK_API_KEY", "OLLAMA_HOST", "SYSTEMROOT", "WINDIR", "COMSPEC", "PATHEXT", "LOCALAPPDATA"];
 
 export interface VerdictConfig {
   /** The program to run: `tirion`, or a stand-in in tests. */
