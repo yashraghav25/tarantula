@@ -2,7 +2,7 @@
 
 A night crew of Omega agents that collects structured data from the web, but only from sources whose terms allow it, and keeps its own extractors working. Tirion writes and repairs every extractor; nothing merges until SonarQube passes it.
 
-Demo job: keep LLM token prices current (provider, model, region, input/output price per 1M tokens, source URL, date seen) and cross-check them against LiteLLM's hand-maintained `model_prices_and_context_window.json` (275 edits in the 30 days to 21 Dec 2026).
+Demo job: keep LLM token prices current (provider, model, region, input/output price per 1M tokens, source URL, date seen), alongside about 40 public data sources the crew collects in one unattended 7-hour run (see "The night's sources").
 
 ## Hackathon constraints that shape the design
 
@@ -32,14 +32,16 @@ Demo job: keep LLM token prices current (provider, model, region, input/output p
 
 The Gatekeeper decides alone: an unattended run never waits for or depends on a person. The model can clear a target, but only with an `allowed` verdict whose quote the code finds word for word in tonight's terms, and only after the code has checked robots.txt. Anything not clearly allowed is skipped.
 
-## Targets for the demo
+## The night's sources
 
-| Target | Kind | Expected verdict |
-|---|---|---|
-| Azure Retail Prices API (`prices.azure.com/api/retail/prices`) | official public API | allowed |
-| AWS Price List, Amazon Bedrock offer file | official public API | allowed |
-| openai.com pricing page | website | forbidden ("Automatically or programmatically extract data") |
-| LiteLLM `model_prices_and_context_window.json` | MIT-licensed file on GitHub | reference data for the Inspector, not a target |
+`targets.yaml` holds 40 sources in the order the Builder works through them, top first. Nothing is committed for a new source but its entry: the crew writes each extractor, its test and its fixture during the run, and the Gatekeeper decides each night whether the source may be fetched at all.
+
+1. The three existing price sources: Azure Retail Prices, and the AWS Price List for Bedrock and Bedrock foundation models.
+2. `refresh: round`, collected every Keeper round: NOAA solar wind, Crossref new works, models.dev and LiteLLM model prices, NOAA K-index and space alerts, and the Federal Register's newest documents.
+3. `refresh: daily`, collected once a shift: eight AWS price lists (Polly, Transcribe, Translate, Comprehend, Rekognition, Textract, Kendra, Lambda; `us-east-1` only), Frankfurter rates, three Treasury Fiscal Data series, three openFDA recall feeds and drug shortages, four endoflife.date products, Nobel prizes and the Met's departments.
+4. Further sources kept so the gate is seen working: the openai.com pricing page, Hacker News, OpenRouter, r/MachineLearning, NWS severe alerts, the CISA KEV catalog, Bank of Canada FX and UK carbon intensity. If one is cleared, the crew collects it like any other.
+
+LiteLLM's `model_prices_and_context_window.json` is now a target (`litellm-prices`); the Inspector's cross-check against it is still to come.
 
 ## Durability
 
@@ -56,4 +58,4 @@ The Gatekeeper decides alone: an unattended run never waits for or depends on a 
 ## Logs and report
 
 - `runs/<date>.jsonl`: one line per step, with timestamp, agent, step, outcome, and cost.
-- `runs/<date>-morning-report.md`: what changed, what was refused and why (with quotes), what broke and was repaired, quiet hours stated as quiet, what needs a human.
+- `runs/<shift id>-morning-report.md`: written by code from the run log and journal after the data PR. A few plain sentences (hours run, sources checked, cleared and refused, extractors built and merged, rows collected, money spent), then, each left out when empty: Needs you; Built tonight (PR link, first try or fixed); Refused, with the quote or robots.txt reason; What changed in the data (rows per source, old and new values); What broke and how it ended, including a kill and resume; Quiet time, stated honestly.

@@ -1,5 +1,6 @@
-# Demo targets. See docs/PLAN.md, "Targets for the demo".
+# The night's sources. See docs/PLAN.md, "The night's sources".
 # Each target is checked by the Gatekeeper every night before anything else may fetch it.
+# Order matters: the Builder writes missing extractors from the top down.
 targets:
   - id: azure-retail-prices
     kind: api
@@ -29,9 +30,328 @@ targets:
     min_delay_seconds: 10
     follow: { kind: link_map, map: regions, link: currentVersionUrl, only: [us-east-1, us-west-2, eu-central-1], max_pages: 4 }
 
+  # Collected every round.
+
+  - id: noaa-solar-wind
+    kind: api
+    url: "https://services.swpc.noaa.gov/products/summary/solar-wind-speed.json"
+    terms_url: "https://www.weather.gov/disclaimer"
+    fields: [observed_at, speed_km_s, source_url, seen_date]
+    number_fields: [speed_km_s]
+    min_delay_seconds: 10
+    refresh: round
+
+  - id: crossref-new-works
+    kind: api
+    url: "https://api.crossref.org/works?rows=20&sort=created&order=desc&select=DOI,title,publisher,type,created"
+    terms_url: "https://www.crossref.org/documentation/retrieve-metadata/rest-api/"
+    fields: [doi, title, publisher, type, created_at, source_url, seen_date]
+    min_delay_seconds: 10
+    refresh: round
+
+  - id: models-dev-prices
+    kind: api
+    url: "https://models.dev/api.json"
+    terms_url: "https://raw.githubusercontent.com/sst/models.dev/dev/LICENSE"
+    fields: [provider, model, input_usd_per_1m, output_usd_per_1m, source_url, seen_date]
+    min_delay_seconds: 10
+    refresh: round
+
+  - id: litellm-prices
+    kind: api
+    url: "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json"
+    terms_url: "https://raw.githubusercontent.com/BerriAI/litellm/main/LICENSE"
+    fields: [provider, model, input_usd_per_1m, output_usd_per_1m, source_url, seen_date]
+    min_delay_seconds: 10
+    refresh: round
+
+  - id: noaa-kp-index
+    kind: api
+    url: "https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json"
+    terms_url: "https://www.weather.gov/disclaimer"
+    fields: [observed_at, kp, station_count, source_url, seen_date]
+    number_fields: [kp, station_count]
+    min_delay_seconds: 10
+    refresh: round
+
+  - id: noaa-space-alerts
+    kind: api
+    url: "https://services.swpc.noaa.gov/products/alerts.json"
+    terms_url: "https://www.weather.gov/disclaimer"
+    fields: [product_id, issued_at, message, source_url, seen_date]
+    min_delay_seconds: 10
+    refresh: round
+
+  - id: federal-register-latest
+    kind: api
+    url: "https://www.federalregister.gov/api/v1/documents.json?per_page=50&order=newest"
+    terms_url: "https://www.federalregister.gov/reader-aids/developer-resources/rest-api"
+    fields: [document_number, title, type, publication_date, document_url, source_url, seen_date]
+    min_delay_seconds: 10
+    refresh: round
+
+  # Collected once a shift.
+
+  - id: aws-polly
+    kind: api
+    url: "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonPolly/current/region_index.json"
+    terms_url: "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/using-the-aws-price-list-bulk-api.html"
+    fields: [service, sku, region, usage_type, unit, description, price_usd, source_url, seen_date]
+    number_fields: [price_usd]
+    min_delay_seconds: 10
+    follow: { kind: link_map, map: regions, link: currentVersionUrl, only: [us-east-1], max_pages: 2 }
+    refresh: daily
+
+  - id: aws-transcribe
+    kind: api
+    url: "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/transcribe/current/region_index.json"
+    terms_url: "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/using-the-aws-price-list-bulk-api.html"
+    fields: [service, sku, region, usage_type, unit, description, price_usd, source_url, seen_date]
+    number_fields: [price_usd]
+    min_delay_seconds: 10
+    follow: { kind: link_map, map: regions, link: currentVersionUrl, only: [us-east-1], max_pages: 2 }
+    refresh: daily
+
+  - id: aws-translate
+    kind: api
+    url: "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/translate/current/region_index.json"
+    terms_url: "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/using-the-aws-price-list-bulk-api.html"
+    fields: [service, sku, region, usage_type, unit, description, price_usd, source_url, seen_date]
+    number_fields: [price_usd]
+    min_delay_seconds: 10
+    follow: { kind: link_map, map: regions, link: currentVersionUrl, only: [us-east-1], max_pages: 2 }
+    refresh: daily
+
+  - id: aws-comprehend
+    kind: api
+    url: "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/comprehend/current/region_index.json"
+    terms_url: "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/using-the-aws-price-list-bulk-api.html"
+    fields: [service, sku, region, usage_type, unit, description, price_usd, source_url, seen_date]
+    number_fields: [price_usd]
+    min_delay_seconds: 10
+    follow: { kind: link_map, map: regions, link: currentVersionUrl, only: [us-east-1], max_pages: 2 }
+    refresh: daily
+
+  - id: aws-rekognition
+    kind: api
+    url: "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRekognition/current/region_index.json"
+    terms_url: "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/using-the-aws-price-list-bulk-api.html"
+    fields: [service, sku, region, usage_type, unit, description, price_usd, source_url, seen_date]
+    number_fields: [price_usd]
+    min_delay_seconds: 10
+    follow: { kind: link_map, map: regions, link: currentVersionUrl, only: [us-east-1], max_pages: 2 }
+    refresh: daily
+
+  - id: aws-textract
+    kind: api
+    url: "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonTextract/current/region_index.json"
+    terms_url: "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/using-the-aws-price-list-bulk-api.html"
+    fields: [service, sku, region, usage_type, unit, description, price_usd, source_url, seen_date]
+    number_fields: [price_usd]
+    min_delay_seconds: 10
+    follow: { kind: link_map, map: regions, link: currentVersionUrl, only: [us-east-1], max_pages: 2 }
+    refresh: daily
+
+  - id: aws-kendra
+    kind: api
+    url: "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonKendra/current/region_index.json"
+    terms_url: "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/using-the-aws-price-list-bulk-api.html"
+    fields: [service, sku, region, usage_type, unit, description, price_usd, source_url, seen_date]
+    number_fields: [price_usd]
+    min_delay_seconds: 10
+    follow: { kind: link_map, map: regions, link: currentVersionUrl, only: [us-east-1], max_pages: 2 }
+    refresh: daily
+
+  - id: aws-lambda
+    kind: api
+    url: "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSLambda/current/region_index.json"
+    terms_url: "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/using-the-aws-price-list-bulk-api.html"
+    fields: [service, sku, region, usage_type, unit, description, price_usd, source_url, seen_date]
+    number_fields: [price_usd]
+    min_delay_seconds: 10
+    follow: { kind: link_map, map: regions, link: currentVersionUrl, only: [us-east-1], max_pages: 2 }
+    refresh: daily
+
+  - id: frankfurter-rates
+    kind: api
+    url: "https://api.frankfurter.dev/v1/latest?base=USD"
+    terms_url: "https://frankfurter.dev/"
+    fields: [base, currency, rate, rate_date, source_url, seen_date]
+    number_fields: [rate]
+    min_delay_seconds: 10
+    refresh: daily
+
+  - id: us-treasury-debt
+    kind: api
+    url: "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/debt_to_penny?sort=-record_date&page%5Bsize%5D=30"
+    terms_url: "https://fiscaldata.treasury.gov/api-documentation/"
+    fields: [record_date, total_debt_usd, source_url, seen_date]
+    number_fields: [total_debt_usd]
+    min_delay_seconds: 10
+    refresh: daily
+
+  - id: us-treasury-rates
+    kind: api
+    url: "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/avg_interest_rates?sort=-record_date&page%5Bsize%5D=50"
+    terms_url: "https://fiscaldata.treasury.gov/api-documentation/"
+    fields: [record_date, security_type, security, average_rate_percent, source_url, seen_date]
+    number_fields: [average_rate_percent]
+    min_delay_seconds: 10
+    refresh: daily
+
+  - id: us-treasury-exchange-rates
+    kind: api
+    url: "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/rates_of_exchange?sort=-record_date&page%5Bsize%5D=100"
+    terms_url: "https://fiscaldata.treasury.gov/api-documentation/"
+    fields: [record_date, country, currency, exchange_rate, source_url, seen_date]
+    number_fields: [exchange_rate]
+    min_delay_seconds: 10
+    refresh: daily
+
+  - id: openfda-food-recalls
+    kind: api
+    url: "https://api.fda.gov/food/enforcement.json?sort=report_date:desc&limit=50"
+    terms_url: "https://open.fda.gov/terms/"
+    fields: [recall_number, classification, status, recalling_firm, product_description, report_date, source_url, seen_date]
+    min_delay_seconds: 10
+    refresh: daily
+
+  - id: openfda-drug-recalls
+    kind: api
+    url: "https://api.fda.gov/drug/enforcement.json?sort=report_date:desc&limit=50"
+    terms_url: "https://open.fda.gov/terms/"
+    fields: [recall_number, classification, status, recalling_firm, product_description, report_date, source_url, seen_date]
+    min_delay_seconds: 10
+    refresh: daily
+
+  - id: openfda-device-recalls
+    kind: api
+    url: "https://api.fda.gov/device/enforcement.json?sort=report_date:desc&limit=50"
+    terms_url: "https://open.fda.gov/terms/"
+    fields: [recall_number, classification, status, recalling_firm, product_description, report_date, source_url, seen_date]
+    min_delay_seconds: 10
+    refresh: daily
+
+  - id: openfda-drug-shortages
+    kind: api
+    url: "https://api.fda.gov/drug/shortages.json?limit=50"
+    terms_url: "https://open.fda.gov/terms/"
+    fields: [package_ndc, generic_name, status, initial_posting_date, source_url, seen_date]
+    min_delay_seconds: 10
+    refresh: daily
+
+  # end_of_life is the date, or "true"/"false" where the source has a boolean.
+  - id: endoflife-nodejs
+    kind: api
+    url: "https://endoflife.date/api/nodejs.json"
+    terms_url: "https://raw.githubusercontent.com/endoflife-date/endoflife.date/master/LICENSE"
+    fields: [cycle, release_date, latest, end_of_life, source_url, seen_date]
+    min_delay_seconds: 10
+    refresh: daily
+
+  - id: endoflife-python
+    kind: api
+    url: "https://endoflife.date/api/python.json"
+    terms_url: "https://raw.githubusercontent.com/endoflife-date/endoflife.date/master/LICENSE"
+    fields: [cycle, release_date, latest, end_of_life, source_url, seen_date]
+    min_delay_seconds: 10
+    refresh: daily
+
+  - id: endoflife-postgresql
+    kind: api
+    url: "https://endoflife.date/api/postgresql.json"
+    terms_url: "https://raw.githubusercontent.com/endoflife-date/endoflife.date/master/LICENSE"
+    fields: [cycle, release_date, latest, end_of_life, source_url, seen_date]
+    min_delay_seconds: 10
+    refresh: daily
+
+  - id: endoflife-kubernetes
+    kind: api
+    url: "https://endoflife.date/api/kubernetes.json"
+    terms_url: "https://raw.githubusercontent.com/endoflife-date/endoflife.date/master/LICENSE"
+    fields: [cycle, release_date, latest, end_of_life, source_url, seen_date]
+    min_delay_seconds: 10
+    refresh: daily
+
+  - id: nobel-prizes
+    kind: api
+    url: "https://api.nobelprize.org/2.1/nobelPrizes?limit=50&sort=desc"
+    terms_url: "https://www.nobelprize.org/about/terms-of-use-for-api-nobelprize-org-and-data-nobelprize-org/"
+    fields: [award_year, category, laureate, motivation, source_url, seen_date]
+    min_delay_seconds: 10
+    refresh: daily
+
+  - id: met-museum-departments
+    kind: api
+    url: "https://collectionapi.metmuseum.org/public/collection/v1/departments"
+    terms_url: "https://metmuseum.github.io/"
+    fields: [department_id, department, source_url, seen_date]
+    number_fields: [department_id]
+    min_delay_seconds: 10
+    refresh: daily
+
   - id: openai-pricing-page
     kind: page
     url: "https://openai.com/api/pricing/"
     terms_url: "https://openai.com/policies/terms-of-use/"
     fields: [provider, model, input_usd_per_1m, output_usd_per_1m, source_url, seen_date]
     min_delay_seconds: 10
+
+  - id: hacker-news-front-page
+    kind: api
+    url: "https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=50"
+    terms_url: "https://www.ycombinator.com/legal/"
+    fields: [title, url, points, source_url, seen_date]
+    number_fields: [points]
+    min_delay_seconds: 10
+    refresh: daily
+
+  - id: openrouter-models
+    kind: api
+    url: "https://openrouter.ai/api/v1/models"
+    terms_url: "https://openrouter.ai/terms"
+    fields: [provider, model, input_usd_per_1m, output_usd_per_1m, source_url, seen_date]
+    min_delay_seconds: 10
+    refresh: daily
+
+  - id: reddit-machine-learning
+    kind: api
+    url: "https://www.reddit.com/r/MachineLearning.json"
+    terms_url: "https://redditinc.com/policies/user-agreement"
+    fields: [title, permalink, source_url, seen_date]
+    min_delay_seconds: 10
+    refresh: daily
+
+  - id: nws-severe-alerts
+    kind: api
+    url: "https://api.weather.gov/alerts/active?severity=Severe"
+    terms_url: "https://www.weather.gov/disclaimer"
+    fields: [event, area, sent_at, source_url, seen_date]
+    min_delay_seconds: 10
+    refresh: daily
+
+  - id: cisa-known-exploited
+    kind: api
+    url: "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
+    terms_url: "https://www.cisa.gov/known-exploited-vulnerabilities-catalog"
+    fields: [cve_id, vendor, product, date_added, source_url, seen_date]
+    min_delay_seconds: 10
+    refresh: daily
+
+  - id: bank-of-canada-fx
+    kind: api
+    url: "https://www.bankofcanada.ca/valet/observations/group/FX_RATES_DAILY/json?recent=5"
+    terms_url: "https://www.bankofcanada.ca/terms/"
+    fields: [rate_date, series, rate, source_url, seen_date]
+    number_fields: [rate]
+    min_delay_seconds: 10
+    refresh: daily
+
+  - id: uk-carbon-intensity
+    kind: api
+    url: "https://api.carbonintensity.org.uk/regional"
+    terms_url: "https://api.carbonintensity.org.uk/"
+    fields: [region, period_start, forecast_gco2_per_kwh, source_url, seen_date]
+    number_fields: [forecast_gco2_per_kwh]
+    min_delay_seconds: 10
+    refresh: daily

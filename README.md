@@ -35,7 +35,40 @@ The Gatekeeper judges each target against one document, its `terms_url` in `targ
 | `azure-retail-prices` | [Microsoft Terms of Use](https://www.microsoft.com/en-us/legal/terms-of-use) | Microsoft publishes no separate terms for the Retail Prices API, which needs no sign-in; these are the terms for its websites and their content. The page prints a per-request trace id, which is left out of the hash. |
 | `aws-bedrock-price-list` | [Using the AWS Price List bulk API](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/using-the-aws-price-list-bulk-api.html) | AWS's own page on downloading Price List files programmatically. It used to be [aws.amazon.com/terms](https://aws.amazon.com/terms/), the terms for people browsing the AWS website, which the model read as forbidding robots; those terms are not about the Price List files. The page says the Price List API operations need IAM permission (`ListPriceLists` lists "price list references that you have permission to view"), while the offer files themselves, such as `region_index.json`, answer without credentials, which is how the crew fetches them. |
 | `aws-bedrock-foundation-models` | [Using the AWS Price List bulk API](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/using-the-aws-price-list-bulk-api.html) | The same kind of offer files as `aws-bedrock-price-list` (the `AmazonBedrockFoundationModels` price list, with the models the `AmazonBedrock` list leaves out, such as OpenAI and Cohere), so the same page governs them. It has no extractor yet: once the Gatekeeper clears it, the Builder writes one during a shift. |
-| `openai-pricing-page` | [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) | The terms for OpenAI's website and services, which forbid automatically or programmatically extracting data. |
+| `openai-pricing-page` | [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/) | The terms for OpenAI's website and services. |
+
+## The night's sources
+
+`targets.yaml` lists 40 sources, all collected through the same path once the Gatekeeper clears them. The Builder writes missing extractors from the top of the list down, so the order is the night's priority. No extractor, fixture or approval is committed for a new source: the crew writes the extractor during a shift. Every new source is `kind: api` with `min_delay_seconds: 10`; number fields are listed in `number_fields`. Some sources are in the list so the gate is seen working: whatever the Gatekeeper decides about them is in the run log and the morning report.
+
+| Target | Refresh | Data | Terms document |
+| --- | --- | --- | --- |
+| `azure-retail-prices` | round | Azure Retail Prices API, Foundry Models | Microsoft Terms of Use |
+| `aws-bedrock-price-list` | round | AWS Price List, `AmazonBedrock` | Using the AWS Price List bulk API |
+| `aws-bedrock-foundation-models` | round | AWS Price List, `AmazonBedrockFoundationModels` | Using the AWS Price List bulk API |
+| `noaa-solar-wind` | round | NOAA SWPC solar wind speed | weather.gov disclaimer |
+| `crossref-new-works` | round | Crossref, the 20 newest works | Crossref REST API documentation |
+| `models-dev-prices` | round | models.dev model prices | models.dev LICENSE |
+| `litellm-prices` | round | LiteLLM `model_prices_and_context_window.json` | LiteLLM LICENSE |
+| `noaa-kp-index` | round | NOAA planetary K-index | weather.gov disclaimer |
+| `noaa-space-alerts` | round | NOAA space weather alerts | weather.gov disclaimer |
+| `federal-register-latest` | round | Federal Register, the 50 newest documents | Federal Register REST API page |
+| `aws-polly`, `aws-transcribe`, `aws-translate`, `aws-comprehend`, `aws-rekognition`, `aws-textract`, `aws-kendra`, `aws-lambda` | daily | AWS Price List offer files, `us-east-1` only | Using the AWS Price List bulk API |
+| `frankfurter-rates` | daily | Frankfurter, latest rates against USD | frankfurter.dev |
+| `us-treasury-debt`, `us-treasury-rates`, `us-treasury-exchange-rates` | daily | Treasury Fiscal Data: debt to the penny, average interest rates, rates of exchange | Fiscal Data API documentation |
+| `openfda-food-recalls`, `openfda-drug-recalls`, `openfda-device-recalls` | daily | openFDA enforcement reports, 50 newest | openFDA terms |
+| `openfda-drug-shortages` | daily | openFDA drug shortages | openFDA terms |
+| `endoflife-nodejs`, `endoflife-python`, `endoflife-postgresql`, `endoflife-kubernetes` | daily | endoflife.date release cycles | endoflife.date LICENSE |
+| `nobel-prizes` | daily | Nobel Prize API, 50 newest prizes | Nobel Prize API terms of use |
+| `met-museum-departments` | daily | The Met collection API, departments | metmuseum.github.io |
+| `openai-pricing-page` | round | openai.com API pricing page | OpenAI Terms of Use |
+| `hacker-news-front-page` | daily | Hacker News front page (Algolia API) | Y Combinator legal |
+| `openrouter-models` | daily | OpenRouter model list | OpenRouter terms |
+| `reddit-machine-learning` | daily | r/MachineLearning listing | Reddit user agreement |
+| `nws-severe-alerts` | daily | National Weather Service active severe alerts | weather.gov disclaimer |
+| `cisa-known-exploited` | daily | CISA Known Exploited Vulnerabilities catalog | CISA catalog page |
+| `bank-of-canada-fx` | daily | Bank of Canada daily exchange rates | Bank of Canada terms |
+| `uk-carbon-intensity` | daily | National Grid regional carbon intensity | Carbon Intensity API page |
 
 ## Run it
 
@@ -73,7 +106,7 @@ In PowerShell, quote the separator: `npm run approve '--' azure-retail-prices --
 
 ## The shift
 
-`npm run shift` runs the Gatekeeper, then one loop until the end of the shift, then the data PR, then the morning report. Each pass of the loop chooses one thing, journaled before it is acted on so a killed shift replays the same order: the Keeper round that is due; otherwise the next cleared target (in `targets.yaml` order) that has no extractor and was not tried this shift; otherwise a wait until the next round. A build is never interrupted: a round that comes due meanwhile runs as soon as it ends, and is `missed` only if the next one is due by then. No build, first try or repair, starts in the last 40 minutes; each target not reached is logged once as `for_morning_report`. The parts:
+`npm run shift` runs the Gatekeeper, then one loop until the end of the shift, then the data PR, then the morning report. Each pass of the loop chooses one thing, journaled before it is acted on so a killed shift replays the same order: the Keeper round that is due; otherwise the next cleared target (in `targets.yaml` order) that has no extractor and was not tried this shift; otherwise a wait until the next round. A build is never interrupted: a round that comes due meanwhile runs as soon as it ends, and is `missed` only if the next one is due by then. No build, first try or repair, starts in the last 40 minutes; each target not reached is logged once as `for_morning_report`. With about 40 sources in `targets.yaml`, the night is shared: the round sources are collected every 45 minutes from the start, while the Builder works down the list between rounds, and each `daily` source is collected once its extractor is on main. The parts:
 
 1. **Gatekeeper.** The night's pass (`runNight`), with its model calls under the shift's budget. Only targets whose last decision is `cleared` go on.
 2. **Builder.** For a cleared target without an extractor, the Keeper fetches a fixture, and Tirion writes `src/extractors/<id>.ts` and its test in a worktree of a `crew/<id>-<YYYYMMDD-HHmm>` branch, never on main. The Builder runs the tests there; if they pass, it pushes the branch and opens a PR labelled `night-crew`, after checking that the branch has no PR yet. It waits up to 15 minutes for the checks "SonarCloud Code Analysis" and `tests` (`.github/workflows/tests.yml`), and squash-merges only when both pass and the PR touches nothing outside `src/extractors/` and `test/`. Each build gets one fix attempt: when the worktree's tests fail, or a required check fails on the PR, Tirion runs once more in the same worktree and branch, in a new session, with the evidence (the end of the test output; for SonarQube, the failed gate conditions and the PR's open issues with file, line and message, read without credentials through polite.ts from SonarQube Cloud's public API for project `yashraghav25_tarantula`; failing that, the check's name). The Builder then tests, commits, pushes and waits again, judging only checks that belong to the new head commit. There is no fix attempt when the budget is spent, when Tirion itself failed, when the checks timed out, or in the last 40 minutes. Otherwise, or when the fix attempt does not pass either, the PR stays open with the `needs-human` label and a comment saying why.
