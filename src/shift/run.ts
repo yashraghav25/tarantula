@@ -16,7 +16,7 @@
 import { buildExtractor, type BuilderDeps } from "../builder/builder.ts";
 import type { ShipOutcome } from "../builder/ship.ts";
 import { readLastDecision } from "../gatekeeper/decisions.ts";
-import { loadExtractor } from "../keeper/keeper.ts";
+import { hasExtractorFile } from "../keeper/extract-run.ts";
 import type { RunLog } from "../runlog.ts";
 import { refreshOf, type Target } from "../targets.ts";
 import { publishData } from "./data.ts";
@@ -174,7 +174,8 @@ class Shift {
   private async unbuilt(): Promise<Target[]> {
     const missing: Target[] = [];
     for (const target of this.cleared()) {
-      if (!this.tried.has(target.id) && (await loadExtractor(this.deps.extractorsDir, target.id)) === null) missing.push(target);
+      // Only whether the file exists: importing it here could throw into the journaled choice.
+      if (!this.tried.has(target.id) && !hasExtractorFile(this.deps.extractorsDir, target.id)) missing.push(target);
     }
     return missing;
   }
@@ -255,7 +256,7 @@ class Shift {
     try {
       // A target whose build did not land (or has not run yet) has nothing to run: do not fetch it. Journaled:
       // a replay of an early round must not fetch a target whose extractor a later build merged.
-      const hasExtractor = await this.deps.steps<boolean>(`round:${round}:${target.id}:extractor`, async () => (await loadExtractor(this.deps.extractorsDir, target.id)) !== null);
+      const hasExtractor = await this.deps.steps<boolean>(`round:${round}:${target.id}:extractor`, async () => hasExtractorFile(this.deps.extractorsDir, target.id));
       if (!hasExtractor) return "no_extractor";
       result = await keeperRound(this.keeperDeps, target, round);
     } catch (error) {

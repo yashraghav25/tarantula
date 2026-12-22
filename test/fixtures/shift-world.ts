@@ -37,12 +37,12 @@ const git = (cwd: string, ...args: string[]) => execCommand({ command: "git", ar
 const repoPath = (dir: string): string => join(dir, "repo");
 
 /** Creates the test repository at repoPath(dir) unless it exists (the restarted half of a kill test). */
-async function ensureRepo(dir: string): Promise<void> {
+async function ensureRepo(dir: string, alphaExtractor = EXTRACTOR): Promise<void> {
   const repo = repoPath(dir);
   if (existsSync(join(repo, ".git"))) return;
   await mkdir(join(repo, "src", "extractors"), { recursive: true });
   await writeFile(join(repo, ".gitignore"), ".crew/\n");
-  await writeFile(join(repo, "src", "extractors", "alpha.ts"), EXTRACTOR);
+  await writeFile(join(repo, "src", "extractors", "alpha.ts"), alphaExtractor);
   await git(repo, "init", "-q", "-b", "main");
   await git(repo, "add", "-A");
   await git(repo, "commit", "-q", "-m", "start");
@@ -91,6 +91,10 @@ export interface WorldOptions {
   hangOnBuild?: number;
   /** The shift's length; default: just long enough for `rounds` rounds. */
   hours?: number;
+  /** The code of alpha's extractor on main (default: one that reads the fake prices). */
+  alphaExtractor?: string;
+  /** How long one extraction may run (default: the Keeper's 60 s). */
+  extractTimeoutMs?: number;
   /** Targets with `refresh: daily`. */
   daily?: readonly string[];
 }
@@ -99,7 +103,7 @@ export interface WorldOptions {
 export type BuildRecord = { target: string; session: string; continuing: boolean; at: number };
 
 export async function shiftWorld(dir: string, options: WorldOptions): Promise<RunShiftOptions> {
-  await ensureRepo(dir);
+  await ensureRepo(dir, options.alphaExtractor);
   const repo = repoPath(dir);
   const stateDir = join(dir, "state");
   const log = createRunLog({ dir: join(dir, "runs") });
@@ -163,14 +167,14 @@ export async function shiftWorld(dir: string, options: WorldOptions): Promise<Ru
         log,
         now: clock.now,
         sleep: clock.sleep,
-        keeper: { get },
+        keeper: options.extractTimeoutMs === undefined ? { get } : { get, extractTimeoutMs: options.extractTimeoutMs },
         builder: {
           repoDir: repo,
           exec: ghExec,
           github: { exec: ghExec, repoDir: repo, pollMs: 1, checksTimeoutMs: 1_000 },
           tirion: tirionCounted,
           models,
-          testCommand: { command: process.execPath, args: ["-e", "require('fs').accessSync('src/extractors/beta.ts')"] },
+          testCommand: { command: process.execPath, args: ["-e", "require('fs').accessSync('src/extractors')"] },
         },
         gatekeeper: async () => {
           for (const t of targets) {

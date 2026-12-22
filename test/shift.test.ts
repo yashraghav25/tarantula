@@ -81,6 +81,20 @@ describe("the shift", () => {
     expect(steps(lines, "shift")).toContain("report:alpha:for_morning_report");
   }, 60_000);
 
+  it.each([
+    ["never returns", "export function extract() { for (;;) { /* never returns */ } }\n", /TimeoutError: extract did not finish/],
+    ["throws on import", 'throw new RangeError("broken at import");\nexport const extract = () => [];\n', /RangeError: broken at import/],
+  ])("goes on after an extractor that %s: a breakage, repaired, and the next round collects", async (_label, code, message) => {
+    const dir = await mkdtemp(join(tmpdir(), "tarantula-shift-"));
+    const result = await runShift(await shiftWorld(dir, { roundIntervalMs: ROUND_INTERVAL_MS, rounds: 3, alphaExtractor: code, extractTimeoutMs: 1_000 }));
+
+    expect(result.status).toBe("succeeded");
+    expect(result.summary).toMatchObject({ rounds: 3, builds: { "beta:new": "merged", "alpha:repair": "merged" }, morning_report: [] });
+    const alpha = logLines(dir).filter((l) => l.agent === "keeper" && l.step === "round" && l.target === "alpha");
+    expect(alpha.map((l) => l.outcome)).toEqual(["breakage", "changed", "quiet"]);
+    expect(alpha[0]?.detail).toMatchObject({ breakage: "extractor_exception", message: expect.stringMatching(message) });
+  }, 60_000);
+
   it("stops a target that refuses us, without a repair or another request", async () => {
     const dir = await mkdtemp(join(tmpdir(), "tarantula-shift-"));
     const result = await runShift(await shiftWorld(dir, { roundIntervalMs: ROUND_INTERVAL_MS, rounds: 3, alphaFrom: { at: 3, kind: "refused" } }));

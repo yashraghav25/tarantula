@@ -9,11 +9,11 @@ import { dirname, join } from "node:path";
 import { z } from "zod";
 import type { FetchedPage } from "../extractors/contract.ts";
 import type { PoliteGet } from "../fetch/polite.ts";
+import { extractorPath, runExtractorFile } from "../keeper/extract-run.ts";
 import {
-  extractAndCheck,
+  checkExtracted,
   fetchPages,
   hasRowsFor,
-  loadExtractor,
   loadPages,
   readLastGood,
   saveRoundRows,
@@ -36,6 +36,8 @@ export interface KeeperDeps {
   steps: StepRunner;
   log: RunLog;
   now: () => Date;
+  /** How long one extraction may run before its worker is stopped (60 s by default). */
+  extractTimeoutMs?: number;
 }
 
 export type FetchStep = { kind: "ok" | "refused" | "failed"; reason: string; pages: number; truncated: boolean };
@@ -85,11 +87,14 @@ async function writeAtomic(path: string, contents: string): Promise<void> {
 async function judgeAndSave(deps: KeeperDeps, target: Target, round: string): Promise<RoundResult> {
   const path = checkPath(deps, round, target.id);
   if (!existsSync(path)) {
-    const extractor = await loadExtractor(deps.extractorsDir, target.id);
-    if (extractor === null) return { kind: "no_extractor" };
-    if (extractor === "no_export") return { kind: "breakage", breakage: { kind: "no_extractor_export", message: `src/extractors/${target.id}.ts exports no extract function`, details: [] } };
     const date = localDate(deps.now());
-    const checked = extractAndCheck(target, await savedPages(deps, target, round), extractor, date, await readLastGood(deps.stateDir, target.id));
+    // In its own worker, so the extractor and the shared files it imports run as they are on disk now.
+    const input = { target, pages: await savedPages(deps, target, round), seenDate: date };
+    const ran = await runExtractorFile(extractorPath(deps.extractorsDir, target.id), input, deps.extractTimeoutMs);
+    if (ran.kind === "missing") return { kind: "no_extractor" };
+    if (ran.kind === "no_export") return { kind: "breakage", breakage: { kind: "no_extractor_export", message: `src/extractors/${target.id}.ts exports no extract function`, details: [] } };
+    const extracted = ran.kind === "rows" ? { rows: ran.rows } : { error: `${ran.name}: ${ran.message}` };
+    const checked = checkExtracted(target, extracted, date, await readLastGood(deps.stateDir, target.id));
     if (checked.kind === "breakage") return checked;
     const firstOfDay = !hasRowsFor(deps.stateDir, target.id, date);
     const saved = firstOfDay ? checked.rows : checked.newRows;

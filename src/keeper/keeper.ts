@@ -4,9 +4,8 @@
  * journals each part so a restart never repeats a fetch.
  */
 import { existsSync } from "node:fs";
-import { mkdir, readdir, readFile, rename, stat, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { pathToFileURL } from "node:url";
 import { z } from "zod";
 import { checkRows, type Extractor, type FetchedPage, type Row } from "../extractors/contract.ts";
 import type { PoliteGet, PoliteResult } from "../fetch/polite.ts";
@@ -156,20 +155,14 @@ export async function loadPages(path: string): Promise<FetchedPage[] | null> {
   return parsed.success ? parsed.data : null;
 }
 
-/** The merged extractor for a target, or null when there is none. A newer file on disk is imported afresh. */
-export async function loadExtractor(extractorsDir: string, targetId: string): Promise<Extractor | "no_export" | null> {
-  const path = targetPath(extractorsDir, targetId, ".ts");
-  if (!existsSync(path)) return null;
-  const { mtimeMs } = await stat(path);
-  const module = (await import(`${pathToFileURL(path).href}?v=${Math.trunc(mtimeMs)}`)) as { extract?: unknown };
-  return typeof module.extract === "function" ? (module.extract as Extractor) : "no_export";
-}
-
 /** A row's identity for change detection: everything but the date it was seen. */
 const rowKey = (row: Row): string =>
   JSON.stringify(Object.entries(row).filter(([key]) => key !== "seen_date").sort(([a], [b]) => a.localeCompare(b)));
 
-function runExtractor(extractor: Extractor, input: Parameters<Extractor>[0]): { rows: unknown[] } | { error: string } {
+/** What running an extractor gave: its rows, or the error it ended with. */
+export type Extracted = { rows: unknown[] } | { error: string };
+
+function runExtractor(extractor: Extractor, input: Parameters<Extractor>[0]): Extracted {
   try {
     const rows = extractor(input);
     return Array.isArray(rows) ? { rows } : { error: `extract returned ${typeof rows}, not an array` };
@@ -180,7 +173,11 @@ function runExtractor(extractor: Extractor, input: Parameters<Extractor>[0]): { 
 
 /** Runs the extractor on the pages and judges the result against the last good round. Pure apart from the extractor. */
 export function extractAndCheck(target: Target, pages: readonly FetchedPage[], extractor: Extractor, seenDate: string, lastGood: LastGood | null): RoundCheck {
-  const ran = runExtractor(extractor, { target, pages, seenDate });
+  return checkExtracted(target, runExtractor(extractor, { target, pages, seenDate }), seenDate, lastGood);
+}
+
+/** Judges what an extractor gave against the last good round: an error is an `extractor_exception` breakage. Pure. */
+export function checkExtracted(target: Target, ran: Extracted, seenDate: string, lastGood: LastGood | null): RoundCheck {
   if ("error" in ran) return { kind: "breakage", breakage: { kind: "extractor_exception", message: ran.error, details: [] } };
   const checked = checkRows(target, ran.rows, seenDate);
   if (!checked.ok) {
