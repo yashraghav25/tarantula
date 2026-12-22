@@ -1,20 +1,16 @@
 /**
- * Runs a shift in a child process and hangs on one prices request, so the parent test can kill it there.
- * Usage: node test/fixtures/shift-child.ts <work dir> <round interval ms> <rounds> <request to hang on>
+ * Runs a shift in a child process and hangs on one prices request or one Tirion build, so the parent test
+ * can kill it there.
+ * Usage: node test/fixtures/shift-child.ts <work dir> <world options as JSON>
+ * The options are shiftWorld's, without onHang: the child writes <work dir>/hung when it hangs.
  * The shift runs on its own simulated clock (see shiftWorld), started at the real time.
  */
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { runShift } from "../../src/shift/durable.ts";
-import { shiftWorld } from "./shift-world.ts";
+import { shiftWorld, type WorldOptions } from "./shift-world.ts";
 
-const [dir, interval, rounds, hangOn] = process.argv.slice(2);
-if (dir === undefined) throw new Error("usage: shift-child.ts <dir> <interval ms> <rounds> <hang on request>");
-await runShift(
-  await shiftWorld(dir, {
-    roundIntervalMs: Number(interval),
-    rounds: Number(rounds),
-    hangOnRequest: Number(hangOn),
-    onHang: () => writeFileSync(join(dir, "hung"), "yes"),
-  }),
-);
+const [dir, json] = process.argv.slice(2);
+if (dir === undefined || json === undefined) throw new Error("usage: shift-child.ts <dir> <world options json>");
+const options = JSON.parse(json) as WorldOptions;
+await runShift(await shiftWorld(dir, { ...options, onHang: () => writeFileSync(join(dir, "hung"), "yes") }));

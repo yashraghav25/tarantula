@@ -1,8 +1,14 @@
 /**
- * One shift, start to end: the Gatekeeper pass, the Builder for every cleared target without an
- * extractor, Keeper rounds every 45 minutes until the end time, then the data PR. Every side effect is a
- * journaled step, so running driveShift again after a kill replays what was done (instantly, without
- * repeating a fetch, a Tirion call, a PR or a merge) and carries on from where it stopped.
+ * One shift, start to end: the Gatekeeper pass, then one loop that shares the night between Keeper rounds
+ * (every 45 minutes until the end time) and the Builder (one cleared target without an extractor at a
+ * time, in targets.yaml order), then the data PR. Each pass of the loop chooses one thing: the round that
+ * is due, else the next build, else a wait until the next round. A build is never interrupted: a round
+ * that comes due meanwhile runs as soon as it ends. No build, first try or repair, starts in the last 40
+ * minutes.
+ *
+ * Every choice and every side effect is a journaled step, so running driveShift again after a kill replays
+ * the same choices in the same order (instantly, without repeating a fetch, a Tirion call, a PR or a
+ * merge) and carries on from where it stopped.
  *
  * Nothing here throws for a target's or a round's failure: each ends in a logged outcome and the shift
  * goes on. The outcomes that need a person tomorrow are logged as `for_morning_report`.
@@ -46,6 +52,19 @@ export type ShiftSummary = {
 
 type TargetState = { stopped: boolean; repaired: boolean };
 
+/** No build, first try or repair, starts this close to the end of the shift. */
+export const NO_NEW_BUILD_MS = 40 * 60_000;
+
+/**
+ * One pass of the shift's loop, journaled before it is acted on. `round` is the index of the next round to
+ * run, after skipping the rounds that were missed; `unreached` lists the targets never built this shift.
+ */
+type Choice =
+  | { kind: "round"; round: number }
+  | { kind: "build"; round: number; target: string }
+  | { kind: "wait"; round: number; until: number }
+  | { kind: "end"; round: number; unreached: string[] };
+
 const message = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
 class Shift {
@@ -53,6 +72,9 @@ class Shift {
   private readonly keeperDeps: KeeperDeps;
   private readonly states = new Map<string, TargetState>();
   private readonly summary: ShiftSummary;
+  /** Targets the Builder already chose this shift, whatever came of it. */
+  private readonly tried = new Set<string>();
+  private nextRound = 0;
 
   constructor(deps: ShiftDeps) {
     this.deps = deps;
@@ -84,9 +106,7 @@ class Shift {
   async run(): Promise<ShiftSummary> {
     this.deps.onPhase?.("gatekeeper");
     this.summary.cleared = await this.gatekeeper();
-    this.deps.onPhase?.("builder");
-    for (const target of this.cleared()) await this.buildIfMissing(target);
-    await this.rounds();
+    await this.night();
     this.deps.onPhase?.("data");
     await this.data();
     return this.summary;
@@ -111,12 +131,74 @@ class Shift {
     }
   }
 
-  private async buildIfMissing(target: Target): Promise<void> {
+  /** The shift's loop: rounds and builds share the night until no round is left. */
+  private async night(): Promise<void> {
+    const { plan } = this.deps;
+    for (let pass = 0; ; pass++) {
+      const choice = await this.choose(pass);
+      this.nextRound = choice.round;
+      if (choice.kind === "round") {
+        const round = roundId(plan, choice.round);
+        this.deps.onPhase?.(`keeper ${round}`);
+        await this.round(round);
+        this.nextRound = choice.round + 1;
+        this.summary.rounds = choice.round + 1;
+      } else if (choice.kind === "build") {
+        this.tried.add(choice.target);
+        const target = this.deps.targets.find((t) => t.id === choice.target);
+        this.deps.onPhase?.(`builder ${choice.target}`);
+        if (target !== undefined) await this.buildNew(target);
+      } else if (choice.kind === "wait") {
+        this.deps.onPhase?.(`waiting for ${roundId(plan, choice.round)}`);
+        const wait = choice.until - this.deps.now().getTime();
+        if (wait > 0) await this.deps.sleep(wait);
+      } else {
+        for (const id of choice.unreached) {
+          await this.forMorning(`not-reached:${id}`, id, "no extractor: the shift had no time left to build one (no build starts in the last 40 minutes)");
+        }
+        return;
+      }
+    }
+  }
+
+  /** Whether a build, first try or repair, may start at `now`. */
+  private mayStartBuild(now: number): boolean {
+    return now < Date.parse(this.deps.plan.endsAt) - NO_NEW_BUILD_MS;
+  }
+
+  /** Cleared targets without an extractor that the Builder has not tried this shift, in targets.yaml order. */
+  private async unbuilt(): Promise<Target[]> {
+    const missing: Target[] = [];
+    for (const target of this.cleared()) {
+      if (!this.tried.has(target.id) && (await loadExtractor(this.deps.extractorsDir, target.id)) === null) missing.push(target);
+    }
+    return missing;
+  }
+
+  /**
+   * Chooses what the shift does next, and journals the choice before it is acted on: a replay after a kill
+   * takes the same path even though time has moved on and a merge may have put an extractor on main.
+   */
+  private choose(pass: number): Promise<Choice> {
+    return this.deps.steps<Choice>(`choice:${pass}`, async () => {
+      const { plan } = this.deps;
+      const now = this.deps.now().getTime();
+      let n = this.nextRound;
+      for (let due = roundDueAt(plan, n); due !== null && now >= due + plan.roundIntervalMs; due = roundDueAt(plan, ++n)) {
+        await this.log("round", null, "missed", { round: roundId(plan, n), due_at: new Date(due).toISOString() });
+      }
+      const due = roundDueAt(plan, n);
+      if (due !== null && now >= due) return { kind: "round", round: n };
+      const unbuilt = await this.unbuilt();
+      const next = unbuilt[0];
+      if (next !== undefined && this.mayStartBuild(now)) return { kind: "build", round: n, target: next.id };
+      if (due !== null) return { kind: "wait", round: n, until: due };
+      return { kind: "end", round: n, unreached: unbuilt.map((t) => t.id) };
+    });
+  }
+
+  private async buildNew(target: Target): Promise<void> {
     try {
-      // Decided once and journaled: after a restart the replay takes the same path even though the merge has
-      // since put the extractor on main.
-      const needed = await this.deps.steps<boolean>(`build-needed:${target.id}`, async () => (await loadExtractor(this.deps.extractorsDir, target.id)) === null);
-      if (!needed) return;
       const fixture = await fetchStep(this.keeperDeps, target, "fixture");
       if (fixture.kind !== "ok") {
         await this.forMorning(`fixture:${target.id}`, target.id, `could not fetch a fixture for a new extractor: ${fixture.reason}`);
@@ -139,29 +221,6 @@ class Shift {
     if (outcome.status !== "merged") await this.forMorning(`build:${target.id}:${kind}`, target.id, `${kind} extractor ${outcome.status}: ${outcome.reason}`);
   }
 
-  private async rounds(): Promise<void> {
-    const { plan } = this.deps;
-    for (let n = 0; ; n++) {
-      const due = roundDueAt(plan, n);
-      if (due === null) return;
-      const round = roundId(plan, n);
-      const missed = await this.deps.steps<boolean>(`round:${round}:start`, async () => {
-        const late = this.deps.now().getTime() >= due + plan.roundIntervalMs;
-        if (late) await this.log("round", null, "missed", { round, due_at: new Date(due).toISOString() });
-        return late;
-      });
-      if (missed) continue;
-      const wait = due - this.deps.now().getTime();
-      if (wait > 0) {
-        this.deps.onPhase?.(`waiting for ${round}`);
-        await this.deps.sleep(wait);
-      }
-      this.deps.onPhase?.(`keeper ${round}`);
-      await this.round(round);
-      this.summary.rounds = n + 1;
-    }
-  }
-
   private async round(round: string): Promise<void> {
     const results: Record<string, string> = {};
     for (const target of this.cleared()) {
@@ -181,8 +240,10 @@ class Shift {
   private async keep(target: Target, round: string): Promise<string> {
     let result: RoundResult;
     try {
-      // A target whose build did not land has nothing to run: do not fetch it.
-      if ((await loadExtractor(this.deps.extractorsDir, target.id)) === null) return "no_extractor";
+      // A target whose build did not land (or has not run yet) has nothing to run: do not fetch it. Journaled:
+      // a replay of an early round must not fetch a target whose extractor a later build merged.
+      const hasExtractor = await this.deps.steps<boolean>(`round:${round}:${target.id}:extractor`, async () => (await loadExtractor(this.deps.extractorsDir, target.id)) !== null);
+      if (!hasExtractor) return "no_extractor";
       result = await keeperRound(this.keeperDeps, target, round);
     } catch (error) {
       await this.forMorning(`keeper-error:${round}:${target.id}`, target.id, `the Keeper round ${round} stopped: ${message(error)}`);
@@ -203,6 +264,14 @@ class Shift {
     if (state.repaired) {
       state.stopped = true;
       await this.forMorning(`second-breakage:${target.id}`, target.id, `broke again after tonight's repair attempt (${result.breakage.kind}: ${result.breakage.message}); not kept again this shift`);
+      return;
+    }
+    // Decided once and journaled, like every choice of the loop.
+    const late = await this.deps.steps<boolean>(`repair-late:${target.id}`, async () => !this.mayStartBuild(this.deps.now().getTime()));
+    if (late) {
+      state.stopped = true;
+      const why = `broke in the last 40 minutes (${result.breakage.kind}: ${result.breakage.message}); no repair started, not kept again this shift`;
+      await this.forMorning(`repair-late:${target.id}`, target.id, why);
       return;
     }
     state.repaired = true;

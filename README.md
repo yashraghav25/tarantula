@@ -73,10 +73,10 @@ In PowerShell, quote the separator: `npm run approve '--' azure-retail-prices --
 
 ## The shift
 
-`npm run shift` runs, in order:
+`npm run shift` runs the Gatekeeper, then one loop until the end of the shift, then the data PR. Each pass of the loop chooses one thing, journaled before it is acted on so a killed shift replays the same order: the Keeper round that is due; otherwise the next cleared target (in `targets.yaml` order) that has no extractor and was not tried this shift; otherwise a wait until the next round. A build is never interrupted: a round that comes due meanwhile runs as soon as it ends, and is `missed` only if the next one is due by then. No build, first try or repair, starts in the last 40 minutes; each target not reached is logged once as `for_morning_report`. The parts:
 
 1. **Gatekeeper.** The night's pass (`runNight`), with its model calls under the shift's budget. Only targets whose last decision is `cleared` go on.
-2. **Builder.** For each cleared target without an extractor, the Keeper fetches a fixture, and Tirion writes `src/extractors/<id>.ts` and its test in a worktree of a `crew/<id>-<YYYYMMDD-HHmm>` branch, never on main. The Builder runs the tests there; if they pass, it pushes the branch and opens a PR labelled `night-crew`, after checking that the branch has no PR yet. It waits for the checks "SonarCloud Code Analysis" and `tests` (`.github/workflows/tests.yml`), and squash-merges only when both pass and the PR touches nothing outside `src/extractors/` and `test/`. Otherwise the PR stays open with the `needs-human` label and a comment saying why.
+2. **Builder.** For a cleared target without an extractor, the Keeper fetches a fixture, and Tirion writes `src/extractors/<id>.ts` and its test in a worktree of a `crew/<id>-<YYYYMMDD-HHmm>` branch, never on main. The Builder runs the tests there; if they pass, it pushes the branch and opens a PR labelled `night-crew`, after checking that the branch has no PR yet. It waits up to 15 minutes for the checks "SonarCloud Code Analysis" and `tests` (`.github/workflows/tests.yml`), and squash-merges only when both pass and the PR touches nothing outside `src/extractors/` and `test/`. Otherwise the PR stays open with the `needs-human` label and a comment saying why.
 3. **Keeper rounds.** Every 45 minutes until the end, for each cleared target with an extractor: fetch, extract, validate, save. Rows go to `<state>/data/<id>/<YYYY-MM-DD>.jsonl`: the whole set on a day's first good round, then only rows that changed. A round where nothing changed is logged `quiet`.
 4. **Data PR.** At the end, the day's files are committed to `data/` on the shift's own branch `crew/data-<YYYYMMDD-HHmm>` (its start time) through the same PR path, allowed to touch `data/` only.
 
@@ -84,7 +84,7 @@ What goes wrong, and what happens:
 
 | Event | What the shift does |
 | --- | --- |
-| An extractor throws, a row fails zod, or the row count falls by more than half | A breakage: the Builder repairs the extractor with the round's pages as the fixture and the failing check as evidence. One repair per target per shift; a second breakage stops that target and is logged `for_morning_report`. |
+| An extractor throws, a row fails zod, or the row count falls by more than half | A breakage: the Builder repairs the extractor with the round's pages as the fixture and the failing check as evidence. One repair per target per shift; a second breakage, or a breakage in the last 40 minutes (no repair starts then), stops that target and is logged `for_morning_report`. |
 | A target refuses us (401, 403, 429) | Logged as a breakage and the target is not fetched again this shift. It is not sent to the Builder: a server refusing us is not an extractor bug, and the crew never retries around a block. Logged `for_morning_report`. |
 | Any other fetch failure | Logged `fetch_failed`; the next round tries again. |
 | A build fails, or its PR needs a person | Logged `for_morning_report`; the shift goes on. |
@@ -95,7 +95,7 @@ What goes wrong, and what happens:
 
 The shift writes a `heartbeat` line every 10 minutes, whatever it is doing.
 
-The budget is enforced with Omega's spend budget ledger: each Tirion call reserves its cap ($0.25) before it starts and is settled with the cost Tirion reports. A call whose full cap no longer fits is not made.
+The budget is enforced with Omega's spend budget ledger: each Tirion call reserves its cap ($0.15) before it starts and is settled with the cost Tirion reports. A call whose full cap no longer fits is not made.
 
 ## The crew's Tirion
 
@@ -104,7 +104,7 @@ The verdict runs `tirion --prompt @<file> --mode ask --format result-json --prom
 - **No developer environment.** The subagent does not inherit your environment. It gets `TIRION_SETTINGS_PATH`, which points to `config/tirion-crew.toml` if you made one and otherwise to the committed `config/tirion-crew.example.toml`. It also gets `TIRION_HOME=state/tirion-home`, `DEEPSEEK_API_KEY`, and `LOCALAPPDATA`, which Tirion's Windows shell sandbox needs to start. It never sees your own sign-in.
 - **Retry.** Exit code 75 (the provider dropped) is retried once after 30 seconds.
 - **Failures.** Any other failure, or an answer that is not exactly one verdict object, means no verdict, and the target waits for a human.
-- **Builds.** The Builder runs `tirion --prompt @.crew/prompt.md --mode build --format result-json --prompt-permission-mode allow-and-record --shell-sandbox required --timeout 1800 --session-id <id>` in the worktree, with the same environment, under its own supervisor (`state/subagents/builder-sessions.json`). The session id is chosen before the first launch and kept in the shift's journal. The prompt tells Tirion to work inside the sandbox, never to ask for a command outside it, and to run its test as `npx vitest run --configLoader native <test file>`, which writes nothing to `node_modules/.vite-temp` (outside the worktree, since node_modules is a junction).
+- **Builds.** The Builder runs `tirion --prompt @.crew/prompt.md --mode build --format result-json --prompt-permission-mode allow-and-record --shell-sandbox required --timeout 900 --session-id <id>` in the worktree, with the same environment, under its own supervisor (`state/subagents/builder-sessions.json`). The session id is chosen before the first launch and kept in the shift's journal. The 15-minute timeout, like the 15-minute wait for checks and the $0.15 cap per call, keeps one stuck build from eating the night. The prompt tells Tirion to work inside the sandbox, never to ask for a command outside it, and to run its test as `npx vitest run --configLoader native <test file>`, which writes nothing to `node_modules/.vite-temp` (outside the worktree, since node_modules is a junction).
 - **Why the two modes differ.** Reading terms never needs an approval, so the verdict stays on `fail-on-ask`: any ask ends it. A build must run commands Tirion cannot analyse, such as a short inline script that inspects a fixture, and with `fail-on-ask` the first one ended the run. So a build allows and records those asks instead, but only inside a required shell sandbox that confines writes to the worktree. It gets no `--allow-network`: a build has no reason to use the network.
 - **Cost.** `cost_usd` on a Tirion line is the cost Tirion reports, and 0 when the call failed before the provider answered.
 

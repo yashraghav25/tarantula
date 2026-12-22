@@ -6,11 +6,13 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { RunLogLine } from "../src/runlog.ts";
 import { runShift } from "../src/shift/durable.ts";
-import { recorded, shiftWorld } from "./fixtures/shift-world.ts";
+import { NO_NEW_BUILD_MS } from "../src/shift/run.ts";
+import { recorded, shiftWorld, type BuildRecord, type WorldOptions } from "./fixtures/shift-world.ts";
 
 const CHILD = join(import.meta.dirname, "fixtures", "shift-child.ts");
+const MIN = 60_000;
 /** The real round interval. The shift runs on a simulated clock, so waiting for a round costs nothing. */
-const ROUND_INTERVAL_MS = 45 * 60_000;
+const ROUND_INTERVAL_MS = 45 * MIN;
 
 function logLines(dir: string): RunLogLine[] {
   const runs = join(dir, "runs");
@@ -18,25 +20,43 @@ function logLines(dir: string): RunLogLine[] {
 }
 
 const steps = (lines: RunLogLine[], agent: string) => lines.filter((l) => l.agent === agent).map((l) => `${l.step}:${l.target ?? "-"}:${l.outcome}`);
+const missed = (lines: RunLogLine[]) => lines.filter((l) => l.step === "round" && l.outcome === "missed");
+const prices = (...ids: string[]) => ids.map((id) => `https://${id}.example/prices`);
+
+/** Runs a shift in a child process until it hangs where the options say, then kills it. */
+async function killChildWhenHung(dir: string, options: Omit<WorldOptions, "onHang">): Promise<void> {
+  const child = spawn(process.execPath, [CHILD, dir, JSON.stringify(options)], { stdio: ["ignore", "ignore", "pipe"] });
+  let stderr = "";
+  child.stderr.on("data", (chunk: Buffer) => {
+    stderr += chunk.toString();
+  });
+  const exited = new Promise<void>((resolve) => child.once("exit", () => resolve()));
+  for (const started = Date.now(); !existsSync(join(dir, "hung")); ) {
+    if (child.exitCode !== null || Date.now() - started > 60_000) throw new Error(`the shift never reached the hang: ${stderr}`);
+    await new Promise((resolve) => setTimeout(resolve, 25));
+  }
+  child.kill("SIGKILL");
+  await exited;
+}
 
 describe("the shift", () => {
-  it("runs the Gatekeeper, builds the missing extractor, keeps every cleared target each round, and commits the data", async () => {
+  it("runs round 0 at once, builds the missing extractor before the next round, keeps every cleared target each round, and commits the data", async () => {
     const dir = await mkdtemp(join(tmpdir(), "tarantula-shift-"));
-    const result = await runShift(await shiftWorld(dir, { roundIntervalMs: ROUND_INTERVAL_MS, rounds: 2, heartbeatMs: 50 }));
+    const result = await runShift(await shiftWorld(dir, { roundIntervalMs: ROUND_INTERVAL_MS, rounds: 3, heartbeatMs: 50 }));
 
     expect(result).toMatchObject({ status: "succeeded", resumed: false });
-    expect(result.summary).toMatchObject({ cleared: ["alpha", "beta"], rounds: 2, builds: { "beta:new": "merged" }, morning_report: [] });
+    expect(result.summary).toMatchObject({ cleared: ["alpha", "beta"], rounds: 3, builds: { "beta:new": "merged" }, morning_report: [] });
     expect(result.summary?.data).toMatch(/^merged/);
     const lines = logLines(dir);
     expect(steps(lines, "keeper").filter((s) => s.startsWith("round:"))).toEqual([
-      "round:alpha:changed", "round:beta:changed",
+      "round:alpha:changed",
+      "round:alpha:quiet", "round:beta:changed",
       "round:alpha:quiet", "round:beta:quiet",
     ]);
-    expect(steps(lines, "shift").filter((s) => s.startsWith("round:-"))).toEqual(["round:-:done", "round:-:quiet"]);
+    expect(steps(lines, "shift").filter((s) => s.startsWith("round:-"))).toEqual(["round:-:done", "round:-:done", "round:-:quiet"]);
     expect(lines.some((l) => l.step === "heartbeat" && l.outcome === "alive")).toBe(true);
-    // gamma was not cleared: never fetched. One fixture fetch for beta, then two rounds of two targets.
-    expect(recorded<string>(dir, "requests.jsonl").filter((u) => u.includes("gamma"))).toEqual([]);
-    expect(recorded<string>(dir, "requests.jsonl")).toHaveLength(5);
+    // gamma was not cleared: never fetched. Round 0 (alpha only), beta's fixture, then two rounds of two targets.
+    expect(recorded<string>(dir, "requests.jsonl")).toEqual(prices("alpha", "beta", "alpha", "beta", "alpha", "beta"));
     expect(recorded<string>(dir, "gh.jsonl")).toEqual(["pr create", "pr merge", "pr create", "pr merge"]);
     const data = readFileSync(join(dir, "state", "data", "alpha", readdirSync(join(dir, "state", "data", "alpha"))[0] ?? ""), "utf8");
     expect(data.trimEnd().split("\n")).toHaveLength(2);
@@ -44,8 +64,8 @@ describe("the shift", () => {
 
   it("hands a broken extractor to the Builder once, and sends a second breakage to the morning report", async () => {
     const dir = await mkdtemp(join(tmpdir(), "tarantula-shift-"));
-    // Request 1 is beta's fixture, 2-3 round 0; alpha breaks from round 1 on.
-    const result = await runShift(await shiftWorld(dir, { roundIntervalMs: ROUND_INTERVAL_MS, rounds: 3, alphaFrom: { at: 4, kind: "broken" } }));
+    // Request 1 is alpha in round 0, 2 beta's fixture; alpha breaks from round 1 on.
+    const result = await runShift(await shiftWorld(dir, { roundIntervalMs: ROUND_INTERVAL_MS, rounds: 3, alphaFrom: { at: 3, kind: "broken" } }));
 
     expect(result.summary?.builds).toEqual({ "beta:new": "merged", "alpha:repair": "merged" });
     expect(result.summary?.morning_report).toEqual([expect.stringMatching(/^alpha: broke again after tonight's repair attempt \(extractor_exception/)]);
@@ -57,7 +77,7 @@ describe("the shift", () => {
 
   it("stops a target that refuses us, without a repair or another request", async () => {
     const dir = await mkdtemp(join(tmpdir(), "tarantula-shift-"));
-    const result = await runShift(await shiftWorld(dir, { roundIntervalMs: ROUND_INTERVAL_MS, rounds: 3, alphaFrom: { at: 4, kind: "refused" } }));
+    const result = await runShift(await shiftWorld(dir, { roundIntervalMs: ROUND_INTERVAL_MS, rounds: 3, alphaFrom: { at: 3, kind: "refused" } }));
 
     expect(result.summary?.builds).toEqual({ "beta:new": "merged" });
     expect(result.summary?.morning_report).toEqual([expect.stringMatching(/^alpha: refused us \(.*403.*\); not fetched again this shift$/)]);
@@ -73,45 +93,98 @@ describe("the shift", () => {
     expect(recorded<string>(dir, "requests.jsonl")).toHaveLength(before);
   }, 60_000);
 
-  it("resumes mid-shift after a kill without repeating a fetch, a Tirion call, a PR or a merge", async () => {
+  it("shares the night between 12 six-minute builds and the rounds, and misses no round", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "tarantula-shift-"));
+    const result = await runShift(await shiftWorld(dir, { roundIntervalMs: ROUND_INTERVAL_MS, rounds: 4, targetsToBuild: 12, buildMs: 6 * MIN }));
+
+    expect(result.status).toBe("succeeded");
+    expect(result.summary?.rounds).toBe(4);
+    expect(Object.values(result.summary?.builds ?? {})).toEqual(Array.from({ length: 12 }, () => "merged"));
+    expect(result.summary?.morning_report).toEqual([]);
+    const lines = logLines(dir);
+    expect(missed(lines)).toEqual([]);
+    expect(steps(lines, "shift").filter((s) => s.startsWith("round:-"))).toHaveLength(4);
+    // Builds run back to back in targets.yaml order; rounds take no simulated time and never cut a build short.
+    const builds = recorded<BuildRecord>(dir, "builds.jsonl");
+    const start = Date.parse(result.plan?.startedAt ?? "");
+    expect(builds.map((b) => b.target)).toEqual(["beta", "t02", "t03", "t04", "t05", "t06", "t07", "t08", "t09", "t10", "t11", "t12"]);
+    expect(builds.map((b) => (b.at - start) / MIN)).toEqual([0, 6, 12, 18, 24, 30, 36, 42, 48, 54, 60, 66]);
+    // Round 1, due at 45 min while t08 was building, ran when it ended at 48 with the 9 targets built by then.
+    const rounds = steps(lines, "keeper").filter((s) => s.startsWith("round:"));
+    expect(rounds).toHaveLength(1 + 9 + 13 + 13);
+  }, 240_000);
+
+  it("starts no build, first try or repair, in the last 40 minutes, and reports each target it did not reach once", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "tarantula-shift-"));
+    // 90 minutes: builds from 0 to 42, round 1 at 48, one more build at 48; none may start from 50 on.
+    const result = await runShift(await shiftWorld(dir, { roundIntervalMs: ROUND_INTERVAL_MS, rounds: 2, targetsToBuild: 12, buildMs: 6 * MIN }));
+
+    const builds = recorded<BuildRecord>(dir, "builds.jsonl");
+    const cutoff = Date.parse(result.plan?.endsAt ?? "") - NO_NEW_BUILD_MS;
+    expect(builds).toHaveLength(9);
+    for (const build of builds) expect(build.at).toBeLessThan(cutoff);
+    const unreached = ["t10", "t11", "t12"];
+    expect(result.summary?.morning_report).toEqual(unreached.map((id) => `${id}: no extractor: the shift had no time left to build one (no build starts in the last 40 minutes)`));
+    const reports = logLines(dir).filter((l) => l.outcome === "for_morning_report").map((l) => l.target);
+    expect(reports).toEqual(unreached);
+    expect(missed(logLines(dir))).toEqual([]);
+  }, 240_000);
+
+  it("starts no repair in the last 40 minutes, and stops the broken target instead", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "tarantula-shift-"));
+    // 75 minutes: round 1 at 45 is within the last 40 minutes. Request 3 is alpha in round 1.
+    const result = await runShift(await shiftWorld(dir, { roundIntervalMs: ROUND_INTERVAL_MS, rounds: 2, hours: 1.25, alphaFrom: { at: 3, kind: "broken" } }));
+
+    expect(result.summary?.builds).toEqual({ "beta:new": "merged" });
+    expect(result.summary?.morning_report).toEqual([expect.stringMatching(/^alpha: broke in the last 40 minutes \(extractor_exception: .*\); no repair started, not kept again this shift$/)]);
+    expect(recorded<string>(dir, "tirion.jsonl")).toHaveLength(1);
+  }, 60_000);
+
+  it("resumes after a kill between a build and a round without repeating a fetch, a Tirion call, a PR or a merge", async () => {
     const dir = await mkdtemp(join(tmpdir(), "tarantula-shift-"));
     // The child and the resumed shift each start their own simulated clock at the real time.
-    const interval = ROUND_INTERVAL_MS;
-    // Requests: 1 beta fixture, 2-3 round 0, 4 = alpha in round 1 (hangs).
-    const child = spawn(process.execPath, [CHILD, dir, String(interval), "3", "4"], { stdio: ["ignore", "ignore", "pipe"] });
-    let stderr = "";
-    child.stderr.on("data", (chunk: Buffer) => {
-      stderr += chunk.toString();
-    });
-    const exited = new Promise<void>((resolve) => child.once("exit", () => resolve()));
-    for (const started = Date.now(); !existsSync(join(dir, "hung")); ) {
-      if (child.exitCode !== null || Date.now() - started > 40_000) throw new Error(`the shift never reached round 1: ${stderr}`);
-      await new Promise((resolve) => setTimeout(resolve, 25));
-    }
-    child.kill("SIGKILL");
-    await exited;
+    // Requests: 1 alpha in round 0, 2 beta's fixture; beta's 50-minute build ends after round 1 came due,
+    // and round 1 starts at once: 3 = alpha in round 1 (hangs).
+    const world = { roundIntervalMs: ROUND_INTERVAL_MS, rounds: 3, buildMs: 50 * MIN };
+    await killChildWhenHung(dir, { ...world, hangOnRequest: 3 });
     const stepsBefore = recorded<string>(dir, "steps.jsonl");
 
-    const result = await runShift(await shiftWorld(dir, { roundIntervalMs: interval, rounds: 3 }));
+    const result = await runShift(await shiftWorld(dir, world));
 
     expect(result).toMatchObject({ status: "succeeded", resumed: true });
     expect(result.summary).toMatchObject({ rounds: 3, builds: { "beta:new": "merged" } });
-    const urls = recorded<string>(dir, "requests.jsonl");
     // Each finished fetch happened once; only the one in flight at the kill was made again.
-    expect(urls).toEqual([
-      "https://beta.example/prices",
-      "https://alpha.example/prices", "https://beta.example/prices",
-      "https://alpha.example/prices",
-      "https://alpha.example/prices", "https://beta.example/prices",
-      "https://alpha.example/prices", "https://beta.example/prices",
-    ]);
+    expect(recorded<string>(dir, "requests.jsonl")).toEqual(prices("alpha", "beta", "alpha", "alpha", "beta", "alpha", "beta"));
     expect(recorded<string>(dir, "tirion.jsonl")).toHaveLength(1);
     expect(recorded<string>(dir, "gh.jsonl")).toEqual(["pr create", "pr merge", "pr create", "pr merge"]);
     // No journaled step that finished before the kill ran again after it.
     const stepsAfter = recorded<string>(dir, "steps.jsonl").slice(stepsBefore.length);
-    const rerun = stepsAfter.filter((key) => stepsBefore.includes(key));
-    expect(rerun).toEqual([expect.stringMatching(/^keeper:\d{8}-\d{4}-r001:alpha:fetch$/)]);
+    expect(stepsAfter.filter((key) => stepsBefore.includes(key))).toEqual([expect.stringMatching(/^keeper:\d{8}-\d{4}-r001:alpha:fetch$/)]);
     const lines = logLines(dir);
+    expect(missed(lines)).toEqual([]);
     expect(lines.map((l) => l.step)).toEqual(expect.arrayContaining(["recover", "resume"]));
-  }, 90_000);
+  }, 120_000);
+
+  it("resumes after a kill in the middle of a build, continuing that build's session and repeating nothing else", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "tarantula-shift-"));
+    // Requests: 1 alpha in round 0, 2 beta's fixture, 3 t02's fixture; Tirion call 2 (t02) hangs.
+    const world = { roundIntervalMs: ROUND_INTERVAL_MS, rounds: 3, targetsToBuild: 3, buildMs: 6 * MIN };
+    await killChildWhenHung(dir, { ...world, hangOnBuild: 2 });
+    const stepsBefore = recorded<string>(dir, "steps.jsonl");
+
+    const result = await runShift(await shiftWorld(dir, world));
+
+    expect(result).toMatchObject({ status: "succeeded", resumed: true });
+    expect(result.summary).toMatchObject({ rounds: 3, builds: { "beta:new": "merged", "t02:new": "merged", "t03:new": "merged" } });
+    const each = ["alpha", "beta", "t02", "t03"];
+    expect(recorded<string>(dir, "requests.jsonl")).toEqual(prices("alpha", "beta", "t02", "t03", ...each, ...each));
+    const builds = recorded<BuildRecord>(dir, "builds.jsonl");
+    expect(builds.map((b) => [b.target, b.continuing])).toEqual([["beta", false], ["t02", false], ["t02", true], ["t03", false]]);
+    expect(builds[2]?.session).toBe(builds[1]?.session);
+    expect(recorded<string>(dir, "gh.jsonl")).toEqual(["pr create", "pr merge", "pr create", "pr merge", "pr create", "pr merge", "pr create", "pr merge"]);
+    // Only the Tirion call in flight at the kill ran again.
+    const stepsAfter = recorded<string>(dir, "steps.jsonl").slice(stepsBefore.length);
+    expect(stepsAfter.filter((key) => stepsBefore.includes(key))).toEqual(["build:t02:new:tirion"]);
+    expect(missed(logLines(dir))).toEqual([]);
+  }, 120_000);
 });

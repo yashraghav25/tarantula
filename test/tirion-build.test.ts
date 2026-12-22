@@ -59,7 +59,7 @@ describe("Tirion build", () => {
       "--prompt", `@${join(dir, "prompt.md")}`,
       "--mode", "build", "--format", "result-json",
       "--prompt-permission-mode", "allow-and-record", "--shell-sandbox", "required",
-      "--timeout", "1800", "--session-id", "build-1",
+      "--timeout", "900", "--session-id", "build-1",
     ]);
     expect(call?.args).not.toContain("--allow-network");
     expect(call?.prompt).toBe("Write the extractor.\n");

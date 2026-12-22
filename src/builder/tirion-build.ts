@@ -14,7 +14,8 @@ import { PASSED_ENV, parseTirionResult, providerAnswered, type TirionResult } fr
 import type { RunLog } from "../runlog.ts";
 
 export const BUILDER_SUPERVISOR_ID = "tarantula-builder";
-export const BUILD_TIMEOUT_SECONDS = 1800;
+/** One stuck build must not eat the night. */
+export const BUILD_TIMEOUT_SECONDS = 900;
 /**
  * A build may run any command inside the required shell sandbox: an ask is allowed and recorded rather
  * than ending the run, since a build needs commands Tirion cannot analyse (a short inline script). The

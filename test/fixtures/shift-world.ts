@@ -15,6 +15,7 @@ import { createRunLog } from "../../src/runlog.ts";
 import type { RunShiftOptions } from "../../src/shift/durable.ts";
 import { newShiftPlan } from "../../src/shift/plan.ts";
 import type { Target } from "../../src/targets.ts";
+import type { TirionBuilds } from "../../src/builder/tirion-build.ts";
 import { fakeGh, fakeTirion } from "./fake-github.ts";
 
 export const EXTRACTOR = `export function extract({ pages, seenDate }) {
@@ -24,6 +25,12 @@ export const EXTRACTOR = `export function extract({ pages, seenDate }) {
 
 const target = (id: string): Target => ({ id, kind: "api", url: `https://${id}.example/prices`, terms_url: `https://${id}.example/terms`, fields: ["model"], min_delay_seconds: 0 });
 export const SHIFT_TARGETS: readonly Target[] = [target("alpha"), target("beta"), target("gamma")];
+
+/** alpha (with an extractor on main), beta and gamma, then t02..tN: `toBuild` cleared targets without an extractor. */
+export function shiftTargets(toBuild = 1): Target[] {
+  const extra = Array.from({ length: Math.max(0, toBuild - 1) }, (_, i) => target(`t${String(i + 2).padStart(2, "0")}`));
+  return [...SHIFT_TARGETS, ...extra];
+}
 
 const git = (cwd: string, ...args: string[]) => execCommand({ command: "git", args: ["-c", "user.name=t", "-c", "user.email=t@example.com", ...args], cwd });
 
@@ -76,7 +83,18 @@ export interface WorldOptions {
   budgetUsd?: number;
   /** From the n-th prices request on (1-based), alpha answers with a body its extractor cannot read, or refuses us. */
   alphaFrom?: { at: number; kind: "broken" | "refused" };
+  /** How many cleared targets have no extractor (beta, then t02..tN). Default 1: beta. */
+  targetsToBuild?: number;
+  /** How long each Tirion build takes on the simulated clock. Default 0. */
+  buildMs?: number;
+  /** The n-th Tirion call (1-based) never answers, after `onHang`. */
+  hangOnBuild?: number;
+  /** The shift's length; default: just long enough for `rounds` rounds. */
+  hours?: number;
 }
+
+/** One Tirion build as the fake saw it: its target, session, and simulated start time. */
+export type BuildRecord = { target: string; session: string; continuing: boolean; at: number };
 
 export async function shiftWorld(dir: string, options: WorldOptions): Promise<RunShiftOptions> {
   await ensureRepo(dir);
@@ -105,20 +123,38 @@ export async function shiftWorld(dir: string, options: WorldOptions): Promise<Ru
     if (request.command === "gh" && request.args[0] === "pr" && ["create", "merge"].includes(request.args[1] ?? "")) record(dir, "gh.jsonl", request.args.slice(0, 2).join(" "));
     return gh.exec(request);
   };
-  const { tirion } = fakeTirion({ "src/extractors/beta.ts": EXTRACTOR, "test/extractors/beta.test.ts": "// test\n" });
-  const tirionCounted: typeof tirion = { run: async (call) => { record(dir, "tirion.jsonl", call.sessionId); return tirion.run(call); }, dispose: () => undefined };
+  const targets = shiftTargets(options.targetsToBuild);
+  let builds = 0;
+  // Writes the extractor and test of the target the Builder names in its task ("new extractor for <id>").
+  const tirionCounted: TirionBuilds = {
+    run: async (call) => {
+      builds++;
+      const id = call.task.split(" ").at(-1) ?? "";
+      record(dir, "tirion.jsonl", call.sessionId);
+      record(dir, "builds.jsonl", { target: id, session: call.sessionId, continuing: call.continuing, at: clock.now().getTime() } satisfies BuildRecord);
+      if (builds === options.hangOnBuild) {
+        options.onHang?.();
+        setInterval(() => undefined, 1_000);
+        return new Promise(() => undefined);
+      }
+      await clock.sleep(options.buildMs ?? 0);
+      const { tirion } = fakeTirion({ [`src/extractors/${id}.ts`]: `${EXTRACTOR}// ${id}\n`, [`test/extractors/${id}.test.ts`]: "// test\n" });
+      return tirion.run(call);
+    },
+    dispose: () => undefined,
+  };
   return {
     stateDir,
     log,
     now: clock.now,
-    newPlan: () => newShiftPlan(clock.now(), (options.rounds * options.roundIntervalMs - 1) / 3_600_000, options.roundIntervalMs),
+    newPlan: () => newShiftPlan(clock.now(), options.hours ?? (options.rounds * options.roundIntervalMs - 1) / 3_600_000, options.roundIntervalMs),
     staleAfterMs: options.staleAfterMs ?? 300,
     heartbeatMs: options.heartbeatMs ?? 60_000,
     onStepRun: (key) => record(dir, "steps.jsonl", key),
     services: async (plan) => {
       const models = await CrewModels.open({ stateFile: join(stateDir, "shift", plan.id, "models.json"), budgetUsd: options.budgetUsd ?? 2, perCallCapUsd: 0.25, ollamaModel: null, log });
       return {
-        targets: SHIFT_TARGETS,
+        targets,
         stateDir,
         extractorsDir: join(repo, "src", "extractors"),
         log,
@@ -134,7 +170,7 @@ export async function shiftWorld(dir: string, options: WorldOptions): Promise<Ru
           testCommand: { command: process.execPath, args: ["-e", "require('fs').accessSync('src/extractors/beta.ts')"] },
         },
         gatekeeper: async () => {
-          for (const t of SHIFT_TARGETS) {
+          for (const t of targets) {
             const outcome = t.id === "gamma" ? "blocked" : "cleared";
             await writeLastDecision(stateDir, { target_id: t.id, night: plan.night, decided_at: plan.startedAt, outcome, reason: "fake", terms_url: t.terms_url, terms_sha256: "a".repeat(64), verdict: null, effective_verdict: null, quote_verified: null });
           }

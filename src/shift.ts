@@ -1,6 +1,7 @@
 /**
- * `npm run shift`: the night shift. The Gatekeeper pass, the Builder for every cleared target without an
- * extractor, Keeper rounds every 45 minutes until SHIFT_HOURS (default 7) have passed, then the data PR,
+ * `npm run shift`: the night shift. The Gatekeeper pass, then Keeper rounds every 45 minutes until
+ * SHIFT_HOURS (default 7) have passed, sharing the time between rounds with the Builder for each cleared
+ * target without an extractor (src/shift/run.ts), then the data PR,
  * as one Omega durable run (src/shift/durable.ts). Model spend is capped at SHIFT_BUDGET_USD (default 2);
  * two DeepSeek provider errors in a row switch the crew's Tirion to OLLAMA_MODEL.
  *
@@ -23,9 +24,10 @@ import { newShiftPlan, shiftSettings, type ShiftPlan, type ShiftSettings } from 
 import { stateDir } from "./state-dir.ts";
 import { loadTargets, type Target } from "./targets.ts";
 
-const PER_CALL_CAP_USD = 0.25;
+// Low enough that one stuck build cannot eat the night's time or budget.
+const PER_CALL_CAP_USD = 0.15;
 const CHECK_POLL_MS = 60_000;
-const CHECKS_TIMEOUT_MS = 30 * 60_000;
+const CHECKS_TIMEOUT_MS = 15 * 60_000;
 
 function crewSettingsPath(): string {
   return resolve(existsSync("config/tirion-crew.toml") ? "config/tirion-crew.toml" : "config/tirion-crew.example.toml");
