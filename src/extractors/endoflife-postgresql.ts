@@ -1,10 +1,11 @@
 /**
- * endoflife.date API for PostgreSQL: one row per release cycle with its release date, latest patch
- * and end-of-life date. Pages come from the Keeper; this never fetches.
+ * PostgreSQL release cycles from the endoflife.date API as rows carrying each cycle's release date,
+ * latest patch and end-of-life value; the Keeper supplies the pages and nothing here fetches.
  */
 import type { ExtractInput } from "./contract.ts";
 import { endOfLifeRows } from "./shared/endoflife.ts";
 
 export function extract(input: ExtractInput): unknown[] {
-  return endOfLifeRows(input.pages, input.seenDate);
+  const { pages, seenDate } = input;
+  return endOfLifeRows(pages, seenDate);
 }

@@ -4,33 +4,17 @@ import { SEEN, validRows } from "./helpers.ts";
 
 const SOURCE = "https://endoflife.date/api/postgresql.json";
 
-describe("endoflife-postgresql extractor", () => {
-  it("reads every PostgreSQL cycle from the fixture", async () => {
+function expectedRow(cycle: string, releaseDate: string, latest: string, endOfLife: string) {
+  return { cycle, release_date: releaseDate, latest, end_of_life: endOfLife, source_url: SOURCE, seen_date: SEEN };
+}
+
+describe("PostgreSQL endoflife records", () => {
+  it("keeps each cycle's dates and turns boolean eol markers into text", async () => {
     const rows = await validRows("endoflife-postgresql", extract, ["page-1.json"]);
     expect(rows).toHaveLength(33);
-    expect(rows).toContainEqual({
-      cycle: "19",
-      release_date: "2026-11-19",
-      latest: "19.0",
-      end_of_life: "2031-11-19",
-      source_url: SOURCE,
-      seen_date: SEEN,
-    });
-    expect(rows).toContainEqual({
-      cycle: "6.2",
-      release_date: "1997-10-02",
-      latest: "6.2.1",
-      end_of_life: "true",
-      source_url: SOURCE,
-      seen_date: SEEN,
-    });
-    expect(rows).toContainEqual({
-      cycle: "6.0",
-      release_date: "1997-01-29",
-      latest: "6.0",
-      end_of_life: "true",
-      source_url: SOURCE,
-      seen_date: SEEN,
-    });
+    const byCycle = new Map(rows.map((r) => [r.cycle, r]));
+    expect(byCycle.get("19")).toEqual(expectedRow("19", "2026-11-19", "19.0", "2031-11-19"));
+    expect(byCycle.get("6.2")).toEqual(expectedRow("6.2", "1997-10-02", "6.2.1", "true"));
+    expect(byCycle.get("6.0")).toEqual(expectedRow("6.0", "1997-01-29", "6.0", "true"));
   });
 });
