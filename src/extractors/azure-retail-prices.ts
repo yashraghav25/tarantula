@@ -26,9 +26,21 @@ const SKIP_WORDS = new Set(["cd", "cchd", "cache", "cached", "wr", "batch", "img
 
 type Side = "input" | "output";
 
+/**
+ * The meter name without a trailing "1M Tokens" or "Tokens" (any case) and the whitespace before it.
+ * A suffix check and trimEnd, not a regular expression: meter names come from an untrusted API.
+ */
+export function stripUnitSuffix(meterName: string): string {
+  const lower = meterName.toLowerCase();
+  for (const suffix of ["1m tokens", "tokens"]) {
+    if (lower.endsWith(suffix)) return meterName.slice(0, meterName.length - suffix.length).trimEnd();
+  }
+  return meterName;
+}
+
 /** The meter's side and the model key left after removing the side word and the unit suffix. */
 export function parseMeter(meterName: string): { side: Side; key: string } | null {
-  const words = meterName.replace(/\s*1M Tokens$|\s*Tokens$/i, "").split(/[\s-]+/).filter((w) => w !== "");
+  const words = stripUnitSuffix(meterName).split(/[\s-]+/).filter((w) => w !== "");
   if (words.some((w) => SKIP_WORDS.has(w.toLowerCase()))) return null;
   const sideIndex = words.findIndex((w) => INPUT_WORDS.has(w.toLowerCase()) || OUTPUT_WORDS.has(w.toLowerCase()));
   if (sideIndex === -1) return null;
