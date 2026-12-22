@@ -17,6 +17,7 @@ import { buildExtractor, type BuilderDeps } from "../builder/builder.ts";
 import type { ShipOutcome } from "../builder/ship.ts";
 import { readLastDecision } from "../gatekeeper/decisions.ts";
 import { checkoutSetupProblem } from "../builder/setup.ts";
+import { fastForwardMain } from "../builder/worktree.ts";
 import { hasExtractorFile } from "../keeper/extract-run.ts";
 import type { RunLog } from "../runlog.ts";
 import { refreshOf, type Target } from "../targets.ts";
@@ -86,6 +87,8 @@ class Shift {
   private budgetSpent = false;
   /** The shift's one report line about its own setup was given. */
   private setupReported = false;
+  /** A merge landed but local main could not fast-forward: the merged extractor is not on disk yet. */
+  private mainBehind = false;
 
   constructor(deps: ShiftDeps) {
     this.deps = deps;
@@ -178,6 +181,7 @@ class Shift {
     for (let pass = 0; ; pass++) {
       const choice = await this.choose(pass);
       this.nextRound = choice.round;
+      if (this.mainBehind && (choice.kind === "round" || choice.kind === "build")) await this.syncMain(pass);
       if (choice.kind === "round") {
         const round = roundId(plan, choice.round);
         this.deps.onPhase?.(`keeper ${round}`);
@@ -198,9 +202,31 @@ class Shift {
         if (choice.setup !== undefined) await this.reportSetup(`builds skipped: ${choice.setup}`);
         const why = choice.setup === undefined ? "no extractor: the shift had no time left to build one (no build starts in the last 40 minutes)" : "no extractor: builds were skipped because of the crew's setup";
         for (const id of choice.unreached) await this.forMorning(`not-reached:${id}`, id, why);
+        if (this.mainBehind) {
+          await this.forMorning("main-behind", "main", "local main never caught up with GitHub after a merge, so extractors merged tonight were not collected; run git pull");
+        }
         return;
       }
     }
+  }
+
+  /**
+   * Tries again to bring local main up to GitHub's after a merge whose fast-forward failed, so the merged extractor
+   * is on disk for the next build and round. Journaled per pass: a replay takes the same path. Never throws.
+   */
+  private async syncMain(pass: number): Promise<void> {
+    const { builder } = this.deps;
+    const synced = await this.deps.steps<{ ok: boolean; detail: string }>(`main:${pass}`, async () => {
+      let result: { ok: boolean; detail: string };
+      try {
+        result = await fastForwardMain({ exec: builder.exec, repoDir: builder.repoDir, retryWaitMs: builder.github.retryWaitMs });
+      } catch (error) {
+        result = { ok: false, detail: message(error) };
+      }
+      await this.log("main", null, result.ok ? "updated" : "behind", { pass, detail: result.detail });
+      return result;
+    });
+    if (synced.ok) this.mainBehind = false;
   }
 
   /** What is wrong with the checkout's setup for a build, or null. */
@@ -282,6 +308,7 @@ class Shift {
 
   private async afterBuild(target: Target, kind: string, outcome: ShipOutcome): Promise<void> {
     this.summary.builds[`${target.id}:${kind}`] = outcome.status;
+    if (outcome.status === "merged" && outcome.main_updated === false) this.mainBehind = true;
     if (outcome.status !== "merged") await this.forMorning(`build:${target.id}:${kind}`, target.id, `${kind} extractor ${outcome.status}: ${outcome.reason}`);
     if (outcome.status === "budget_reached" && !this.budgetSpent) await this.stopBuilding();
   }

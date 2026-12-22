@@ -104,6 +104,11 @@ export interface WorldOptions {
   packagesReady?: boolean;
   /** Targets with `refresh: daily`. */
   daily?: readonly string[];
+  /**
+   * The first n `git fetch origin main` calls (counted across a killed process and its restart) fail with an
+   * answer, not a dropped connection, so local main cannot fast-forward after a merge.
+   */
+  fetchFailures?: number;
 }
 
 /** One Tirion build as the fake saw it: its target, session, and simulated start time. */
@@ -134,6 +139,11 @@ export async function shiftWorld(dir: string, options: WorldOptions): Promise<Ru
   const gh = fakeGh(repo);
   const ghExec: typeof gh.exec = async (request) => {
     if (request.command === "gh" && request.args[0] === "pr" && ["create", "merge"].includes(request.args[1] ?? "")) record(dir, "gh.jsonl", request.args.slice(0, 2).join(" "));
+    if (request.command === "git" && request.args.join(" ") === "fetch origin main") {
+      const failing = recorded<boolean>(dir, "fetches.jsonl").length < (options.fetchFailures ?? 0);
+      record(dir, "fetches.jsonl", !failing);
+      if (failing) return { code: 128, stdout: "", stderr: "fatal: cannot lock ref 'FETCH_HEAD' (test)" };
+    }
     return gh.exec(request);
   };
   const targets = shiftTargets(options.targetsToBuild).map((t): Target => (options.daily?.includes(t.id) ? { ...t, refresh: "daily" } : t));
@@ -179,7 +189,7 @@ export async function shiftWorld(dir: string, options: WorldOptions): Promise<Ru
         builder: {
           repoDir: repo,
           exec: ghExec,
-          github: { exec: ghExec, repoDir: repo, pollMs: 1, checksTimeoutMs: 1_000 },
+          github: { exec: ghExec, repoDir: repo, pollMs: 1, checksTimeoutMs: 1_000, retryWaitMs: 1 },
           tirion: tirionCounted,
           models,
           testCommand: { command: process.execPath, args: ["-e", "require('fs').accessSync('src/extractors')"] },

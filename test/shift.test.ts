@@ -218,6 +218,49 @@ describe("the shift", () => {
     expect(lines.filter((l) => l.outcome === "for_morning_report" && l.target === "setup")).toHaveLength(1);
   }, 60_000);
 
+  it("fast-forwards main again before the next round when it failed after a merge, so the merged extractor is collected", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "tarantula-shift-"));
+    const result = await runShift(await shiftWorld(dir, { roundIntervalMs: ROUND_INTERVAL_MS, rounds: 3, fetchFailures: 1 }));
+
+    expect(result.status).toBe("succeeded");
+    expect(result.summary).toMatchObject({ rounds: 3, builds: { "beta:new": "merged" }, morning_report: [] });
+    const lines = logLines(dir);
+    expect(lines.find((l) => l.agent === "builder" && l.step === "build")?.detail).toMatchObject({ main_updated: false });
+    expect(steps(lines, "shift").filter((s) => s.startsWith("main:"))).toEqual(["main:-:updated"]);
+    // Round 0 (alpha), beta's fixture, then beta in both later rounds.
+    expect(recorded<string>(dir, "requests.jsonl")).toEqual(prices("alpha", "beta", "alpha", "beta", "alpha", "beta"));
+    expect(recorded<boolean>(dir, "fetches.jsonl")).toEqual([false, true, true]);
+  }, 60_000);
+
+  it("tries again before every round while main stays behind, and reports it once", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "tarantula-shift-"));
+    const result = await runShift(await shiftWorld(dir, { roundIntervalMs: ROUND_INTERVAL_MS, rounds: 3, fetchFailures: 99 }));
+
+    expect(result.status).toBe("succeeded");
+    expect(result.summary?.morning_report).toEqual(["main: local main never caught up with GitHub after a merge, so extractors merged tonight were not collected; run git pull"]);
+    expect(steps(logLines(dir), "shift").filter((s) => s.startsWith("main:"))).toEqual(["main:-:behind", "main:-:behind"]);
+    expect(recorded<string>(dir, "requests.jsonl")).toEqual(prices("alpha", "beta", "alpha", "alpha"));
+  }, 60_000);
+
+  it("replays the fast-forward of main after a kill instead of running it again", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "tarantula-shift-"));
+    // Requests: 1 alpha in round 0, 2 beta's fixture (its merge's fetch fails), 3 alpha in round 1 (hangs), after main caught up.
+    const world = { roundIntervalMs: ROUND_INTERVAL_MS, rounds: 3, fetchFailures: 1 };
+    await killChildWhenHung(dir, { ...world, hangOnRequest: 3 });
+    const stepsBefore = recorded<string>(dir, "steps.jsonl");
+    expect(recorded<boolean>(dir, "fetches.jsonl")).toEqual([false, true]);
+
+    const result = await runShift(await shiftWorld(dir, world));
+
+    expect(result).toMatchObject({ status: "succeeded", resumed: true, summary: { rounds: 3, builds: { "beta:new": "merged" } } });
+    // The one more fetch is the data PR's, at the end.
+    expect(recorded<boolean>(dir, "fetches.jsonl")).toEqual([false, true, true]);
+    expect(recorded<string>(dir, "requests.jsonl")).toEqual(prices("alpha", "beta", "alpha", "alpha", "beta", "alpha", "beta"));
+    const stepsAfter = recorded<string>(dir, "steps.jsonl").slice(stepsBefore.length);
+    expect(stepsBefore.filter((key) => key.startsWith("main:"))).toHaveLength(1);
+    expect(stepsAfter.filter((key) => stepsBefore.includes(key))).toEqual([expect.stringMatching(/^keeper:\d{8}-\d{4}-r001:alpha:fetch$/)]);
+  }, 120_000);
+
   it("stops a target that refuses us, without a repair or another request", async () => {
     const dir = await mkdtemp(join(tmpdir(), "tarantula-shift-"));
     const result = await runShift(await shiftWorld(dir, { roundIntervalMs: ROUND_INTERVAL_MS, rounds: 3, alphaFrom: { at: 3, kind: "refused" } }));

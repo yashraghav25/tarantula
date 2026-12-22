@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { execRetryingConnection, isConnectionFailure } from "../src/builder/retry.ts";
+import { CONNECT_ATTEMPTS, execRetryingConnection, isConnectionFailure, retryWaitMs } from "../src/builder/retry.ts";
 import type { ExecResult } from "../src/crew/exec.ts";
 
 const failed = (stderr: string): ExecResult => ({ code: 1, stdout: "", stderr });
@@ -23,14 +23,29 @@ describe("connection failures", () => {
     expect(isConnectionFailure(failed(stderr))).toBe(false);
   });
 
-  it("tries at most three times, and only while the connection fails", async () => {
+  it("waits 5 s, 10 s, 20 s, then 30 s between attempts, and the first wait can be made shorter", () => {
+    expect(Array.from({ length: CONNECT_ATTEMPTS - 1 }, (_, i) => retryWaitMs(undefined, i + 1))).toEqual([5_000, 10_000, 20_000, 30_000, 30_000, 30_000, 30_000, 30_000, 30_000]);
+    expect([1, 2, 3, 4, 9].map((retry) => retryWaitMs(1, retry))).toEqual([1, 2, 4, 6, 6]);
+  });
+
+  it("connects on the tenth attempt", async () => {
+    let calls = 0;
+    const dropsNine = async (): Promise<ExecResult> => {
+      calls++;
+      return calls < 10 ? failed("error connecting to api.github.com") : { code: 0, stdout: "ok", stderr: "" };
+    };
+    expect(await execRetryingConnection(dropsNine, { command: "gh", args: [], cwd: "." }, 1)).toEqual({ code: 0, stdout: "ok", stderr: "" });
+    expect(calls).toBe(10);
+  });
+
+  it("tries at most ten times, and only while the connection fails", async () => {
     let calls = 0;
     const dropping = async () => {
       calls++;
       return failed("error connecting to api.github.com");
     };
-    await execRetryingConnection(dropping, { command: "gh", args: [], cwd: "." }, 1);
-    expect(calls).toBe(3);
+    expect(await execRetryingConnection(dropping, { command: "gh", args: [], cwd: "." }, 1)).toEqual(failed("error connecting to api.github.com"));
+    expect(calls).toBe(10);
 
     calls = 0;
     const refused = async () => {

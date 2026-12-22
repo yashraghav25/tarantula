@@ -126,12 +126,22 @@ describe("Builder", () => {
     expect(gh.calls["git push"]).toBe(3);
   });
 
-  it("stops after three pushes that could not reach GitHub, and opens no PR", async () => {
+  it("stops after ten pushes that could not reach GitHub, and opens no PR", async () => {
     const { gh, deps } = await setup();
-    gh.drop("git push", 3);
+    gh.drop("git push", 10);
     expect(await buildExtractor(deps, request)).toMatchObject({ status: "failed", reason: expect.stringMatching(/Failed to connect to github\.com/) });
-    expect(gh.calls["git push"]).toBe(3);
+    expect(gh.calls["git push"]).toBe(10);
     expect(gh.prs).toEqual([]);
+  });
+
+  it("opens and merges the PR on the tenth attempt, looking each time before it repeats the change", async () => {
+    const { gh, deps } = await setup();
+    gh.drop("pr create", 9);
+    gh.drop("pr merge", 9);
+    expect(await buildExtractor(deps, request)).toMatchObject({ status: "merged", pr: 1 });
+    expect([gh.calls["pr create"], gh.calls["pr merge"]]).toEqual([10, 10]);
+    expect(gh.counts).toEqual({ create: 1, merge: 1 });
+    expect(gh.prs).toHaveLength(1);
   });
 
   it("opens the PR again when the first try never reached GitHub", async () => {
