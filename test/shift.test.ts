@@ -84,6 +84,20 @@ describe("the shift", () => {
     expect(recorded<string>(dir, "requests.jsonl").filter((u) => u.includes("alpha"))).toHaveLength(2);
   }, 60_000);
 
+  it("collects a daily target in the first round after its extractor is on main, and not again that shift", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "tarantula-shift-"));
+    const result = await runShift(await shiftWorld(dir, { roundIntervalMs: ROUND_INTERVAL_MS, rounds: 3, daily: ["beta"] }));
+
+    expect(result.summary).toMatchObject({ rounds: 3, builds: { "beta:new": "merged" }, morning_report: [] });
+    const lines = logLines(dir);
+    expect(steps(lines, "keeper").filter((s) => s.startsWith("round:beta"))).toEqual(["round:beta:changed"]);
+    // Round 0 (alpha), beta's fixture, round 1 (alpha, beta), round 2 (alpha only).
+    expect(recorded<string>(dir, "requests.jsonl")).toEqual(prices("alpha", "beta", "alpha", "beta", "alpha"));
+    const rounds = lines.filter((l) => l.agent === "shift" && l.step === "round");
+    expect(rounds.map((l) => l.outcome)).toEqual(["done", "done", "quiet"]);
+    expect(rounds[2]?.detail).toMatchObject({ targets: { alpha: "quiet", beta: "daily_done" } });
+  }, 60_000);
+
   it("does nothing when tonight's shift already finished", async () => {
     const dir = await mkdtemp(join(tmpdir(), "tarantula-shift-"));
     const world = await shiftWorld(dir, { roundIntervalMs: ROUND_INTERVAL_MS, rounds: 1 });

@@ -10,7 +10,7 @@
  * row with `rowSchemaFor(target)`; a row that fails is a breakage, never silently dropped.
  */
 import { z } from "zod";
-import type { Target } from "../targets.ts";
+import { numberFieldsOf, type Target } from "../targets.ts";
 
 export interface FetchedPage {
   url: string;
@@ -33,17 +33,20 @@ export type Row = Record<string, string | number>;
 /** Every row carries where it came from and when it was seen, whatever the target's field list says. */
 export const REQUIRED_FIELDS = ["source_url", "seen_date"] as const;
 
-function fieldSchema(field: string): z.ZodType<string | number> {
+/** One field's rule. `numberFields` are the target's `number_fields`: finite numbers. */
+export function fieldSchema(field: string, numberFields: readonly string[] = []): z.ZodType<string | number> {
   if (field === "source_url") return z.url({ protocol: /^https$/ });
   if (field === "seen_date") return z.iso.date();
   if (field.endsWith("_usd_per_1m")) return z.number().finite().nonnegative();
+  if (numberFields.includes(field)) return z.number().finite();
   return z.string().trim().min(1);
 }
 
 /** The zod schema for one row of a target: exactly its fields plus source_url and seen_date, no others. */
 export function rowSchemaFor(target: Target): z.ZodType<Row> {
   const fields = [...new Set([...target.fields, ...REQUIRED_FIELDS])];
-  return z.strictObject(Object.fromEntries(fields.map((field) => [field, fieldSchema(field)])));
+  const numberFields = numberFieldsOf(target);
+  return z.strictObject(Object.fromEntries(fields.map((field) => [field, fieldSchema(field, numberFields)])));
 }
 
 export type RowCheck = { ok: true; rows: Row[] } | { ok: false; issues: string[] };

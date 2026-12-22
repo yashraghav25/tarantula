@@ -91,6 +91,8 @@ export interface WorldOptions {
   hangOnBuild?: number;
   /** The shift's length; default: just long enough for `rounds` rounds. */
   hours?: number;
+  /** Targets with `refresh: daily`. */
+  daily?: readonly string[];
 }
 
 /** One Tirion build as the fake saw it: its target, session, and simulated start time. */
@@ -123,7 +125,7 @@ export async function shiftWorld(dir: string, options: WorldOptions): Promise<Ru
     if (request.command === "gh" && request.args[0] === "pr" && ["create", "merge"].includes(request.args[1] ?? "")) record(dir, "gh.jsonl", request.args.slice(0, 2).join(" "));
     return gh.exec(request);
   };
-  const targets = shiftTargets(options.targetsToBuild);
+  const targets = shiftTargets(options.targetsToBuild).map((t): Target => (options.daily?.includes(t.id) ? { ...t, refresh: "daily" } : t));
   let builds = 0;
   // Writes the extractor and test of the target the Builder names in its task ("new extractor for <id>").
   const tirionCounted: TirionBuilds = {

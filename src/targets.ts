@@ -22,15 +22,30 @@ export const FollowSchema = z.discriminatedUnion("kind", [
 ]);
 export type Follow = z.infer<typeof FollowSchema>;
 
-export const TargetSchema = z.strictObject({
-  id: z.string().regex(TARGET_ID_PATTERN, "id must be 1 to 64 lowercase letters, digits and hyphens, starting with a letter or digit"),
-  kind: z.enum(["api", "page"]),
-  url: z.url({ protocol: /^https$/ }),
-  terms_url: z.url({ protocol: /^https$/ }),
-  fields: z.array(z.string().min(1)).min(1),
-  min_delay_seconds: z.number().nonnegative().default(10),
-  follow: FollowSchema.optional(),
-});
+/**
+ * Optional per target:
+ * - `refresh`: `round` (the default) keeps the target every Keeper round; `daily` collects it in the first
+ *   round after its extractor is on main and not again that shift once a round has succeeded.
+ * - `number_fields`: names from `fields` whose values must be finite numbers (default none). `_usd_per_1m`
+ *   fields keep their own rule whether listed or not; every other field is a non-empty string.
+ */
+export const TargetSchema = z
+  .strictObject({
+    id: z.string().regex(TARGET_ID_PATTERN, "id must be 1 to 64 lowercase letters, digits and hyphens, starting with a letter or digit"),
+    kind: z.enum(["api", "page"]),
+    url: z.url({ protocol: /^https$/ }),
+    terms_url: z.url({ protocol: /^https$/ }),
+    fields: z.array(z.string().min(1)).min(1),
+    min_delay_seconds: z.number().nonnegative().default(10),
+    follow: FollowSchema.optional(),
+    refresh: z.enum(["round", "daily"]).optional(),
+    number_fields: z.array(z.string().min(1)).optional(),
+  })
+  .superRefine((target, ctx) => {
+    (target.number_fields ?? []).forEach((name, i) => {
+      if (!target.fields.includes(name)) ctx.addIssue({ code: "custom", path: ["number_fields", i], message: `number field ${name} is not in fields` });
+    });
+  });
 
 export const TargetsFileSchema = z
   .strictObject({ targets: z.array(TargetSchema).min(1) })
@@ -39,6 +54,12 @@ export const TargetsFileSchema = z
   });
 
 export type Target = z.infer<typeof TargetSchema>;
+
+/** How often the Keeper collects a target: `round` unless targets.yaml says `daily`. */
+export const refreshOf = (target: Target): "round" | "daily" => target.refresh ?? "round";
+
+/** The target's number fields, other than the `_usd_per_1m` ones, which have their own rule. */
+export const numberFieldsOf = (target: Target): string[] => (target.number_fields ?? []).filter((name) => !name.endsWith("_usd_per_1m"));
 
 export function parseTargets(yamlText: string): Target[] {
   return TargetsFileSchema.parse(parse(yamlText)).targets;

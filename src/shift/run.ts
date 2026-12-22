@@ -18,7 +18,7 @@ import type { ShipOutcome } from "../builder/ship.ts";
 import { readLastDecision } from "../gatekeeper/decisions.ts";
 import { loadExtractor } from "../keeper/keeper.ts";
 import type { RunLog } from "../runlog.ts";
-import type { Target } from "../targets.ts";
+import { refreshOf, type Target } from "../targets.ts";
 import { publishData } from "./data.ts";
 import { fetchStep, keeperRound, savedPages, type KeeperDeps, type RoundResult } from "./keeper-round.ts";
 import { roundDueAt, roundId, type ShiftPlan } from "./plan.ts";
@@ -50,7 +50,11 @@ export type ShiftSummary = {
   data: string;
 };
 
-type TargetState = { stopped: boolean; repaired: boolean };
+/** `collected`: a round succeeded for the target this shift (a `daily` target is then not kept again). */
+type TargetState = { stopped: boolean; repaired: boolean; collected: boolean };
+
+/** Round results that count as quiet in the round's log line. */
+const QUIET = new Set(["quiet", "daily_done"]);
 
 /** No build, first try or repair, starts this close to the end of the shift. */
 export const NO_NEW_BUILD_MS = 40 * 60_000;
@@ -89,7 +93,7 @@ class Shift {
   private state(id: string): TargetState {
     const existing = this.states.get(id);
     if (existing !== undefined) return existing;
-    const fresh = { stopped: false, repaired: false };
+    const fresh = { stopped: false, repaired: false, collected: false };
     this.states.set(id, fresh);
     return fresh;
   }
@@ -224,14 +228,22 @@ class Shift {
   private async round(round: string): Promise<void> {
     const results: Record<string, string> = {};
     for (const target of this.cleared()) {
-      if (this.state(target.id).stopped) continue;
-      results[target.id] = await this.keep(target, round);
+      const state = this.state(target.id);
+      if (state.stopped) continue;
+      // Data that changes once a day is collected once a shift: fetching it every round is pointless and impolite.
+      if (refreshOf(target) === "daily" && state.collected) {
+        results[target.id] = "daily_done";
+        continue;
+      }
+      const result = await this.keep(target, round);
+      if (result === "changed" || result === "quiet") state.collected = true;
+      results[target.id] = result;
     }
     await this.deps.steps<boolean>(`round:${round}:done`, async () => {
       const kinds = Object.values(results);
       let outcome = "done";
       if (kinds.length === 0) outcome = "idle";
-      else if (kinds.every((k) => k === "quiet")) outcome = "quiet";
+      else if (kinds.every((k) => QUIET.has(k))) outcome = "quiet";
       await this.log("round", null, outcome, { round, targets: results });
       return true;
     });
