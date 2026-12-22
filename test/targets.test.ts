@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 import { loadTargets, parseTargets } from "../src/targets.ts";
 
 describe("targets.yaml", () => {
-  it("loads the three demo targets", async () => {
+  it("loads the demo targets", async () => {
     const targets = await loadTargets();
-    expect(targets.map((t) => t.id)).toEqual(["azure-retail-prices", "aws-bedrock-price-list", "openai-pricing-page"]);
+    expect(targets.map((t) => t.id)).toEqual(["azure-retail-prices", "aws-bedrock-price-list", "aws-bedrock-foundation-models", "openai-pricing-page"]);
+    const [bedrock, foundation] = ["aws-bedrock-price-list", "aws-bedrock-foundation-models"].map((id) => targets.find((t) => t.id === id));
+    expect({ ...foundation, id: "x", url: "x" }).toEqual({ ...bedrock, id: "x", url: "x" });
     for (const t of targets) expect(t.terms_url).toMatch(/^https:\/\//);
   });
 
