@@ -7,7 +7,7 @@
  * links to; a page without `products` (the index) has no products.
  */
 import { z } from "zod";
-import type { FetchedPage } from "../contract.ts";
+import type { FetchedPage, Row } from "../contract.ts";
 
 export const PriceDimensionSchema = z.looseObject({
   unit: z.string(),
@@ -52,6 +52,56 @@ export function usdPerUnit(dimension: PriceDimension): number | null {
   if (raw === undefined || raw.trim() === "") return null;
   const usd = Number(raw);
   return Number.isFinite(usd) ? usd : null;
+}
+
+/** The attributes every standard offer product carries: the fields an offer-row target reads. */
+const StandardAttributesSchema = z.looseObject({
+  servicename: z.string().optional(),
+  servicecode: z.string().optional(),
+  regionCode: z.string().optional(),
+  usagetype: z.string().optional(),
+});
+
+function nonEmptyText(value: string | undefined): string | undefined {
+  const trimmed = value?.trim();
+  return trimmed === undefined || trimmed === "" ? undefined : trimmed;
+}
+
+/**
+ * One row per product and on-demand price dimension for an offer file whose rows carry the standard
+ * service, sku, region, usage_type, unit, description and price_usd fields. A product or dimension
+ * missing any of them is left out.
+ */
+export function standardOfferRows(pages: readonly FetchedPage[], seenDate: string): Row[] {
+  const rows: Row[] = [];
+  for (const product of offerProducts(pages)) {
+    const parsed = StandardAttributesSchema.safeParse(product.attributes);
+    if (!parsed.success) continue;
+    const attributes = parsed.data;
+    const service = nonEmptyText(attributes.servicename) ?? nonEmptyText(attributes.servicecode);
+    const region = nonEmptyText(attributes.regionCode);
+    const usageType = nonEmptyText(attributes.usagetype);
+    const sku = nonEmptyText(product.sku);
+    if (service === undefined || region === undefined || usageType === undefined || sku === undefined) continue;
+    for (const dimension of product.dimensions) {
+      const unit = nonEmptyText(dimension.unit);
+      const description = nonEmptyText(dimension.description);
+      const price = usdPerUnit(dimension);
+      if (unit === undefined || description === undefined || price === null) continue;
+      rows.push({
+        service,
+        sku,
+        region,
+        usage_type: usageType,
+        unit,
+        description,
+        price_usd: price,
+        source_url: product.sourceUrl,
+        seen_date: seenDate,
+      });
+    }
+  }
+  return rows;
 }
 
 /**
