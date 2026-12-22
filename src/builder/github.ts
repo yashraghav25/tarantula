@@ -203,7 +203,9 @@ async function isMerged(github: GitHub, pr: number): Promise<boolean> {
 /** Squash-merges the PR unless it is merged already, looking again before retrying a merge that dropped. */
 export async function mergePr(github: GitHub, pr: number): Promise<void> {
   if (await isMerged(github, pr)) return;
-  await changeOnce(github, "gh pr merge", ["pr", "merge", String(pr), "--squash", "--delete-branch"], async () => ((await isMerged(github, pr)) ? true : null));
+  // No --delete-branch: gh would then remove the branch's worktree itself, and Git for Windows follows its
+  // node_modules junction and deletes the checkout's packages. The branch is deleted after removeWorktree (ship.ts).
+  await changeOnce(github, "gh pr merge", ["pr", "merge", String(pr), "--squash"], async () => ((await isMerged(github, pr)) ? true : null));
 }
 
 /** Leaves the PR open for a person: the needs-human label and a comment saying why. */

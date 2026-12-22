@@ -111,14 +111,49 @@ async function isLink(path: string): Promise<boolean | null> {
 
 const errorText = (error: unknown): string => (error instanceof Error ? error.message : String(error));
 
+const comparablePath = (path: string): string => {
+  const normal = resolve(path).replaceAll("\\", "/").replace(/\/$/, "");
+  return process.platform === "win32" ? normal.toLowerCase() : normal;
+};
+
+/** Whether git still lists `worktree` as one of the repository's worktrees; true when git cannot say. */
+async function isListedWorktree(ctx: GitContext, worktree: string): Promise<boolean> {
+  const listed = await git(ctx, ctx.repoDir, ["worktree", "list", "--porcelain"]);
+  if (listed.code !== 0) return true;
+  const paths = listed.stdout.split("\n").filter((line) => line.startsWith("worktree ")).map((line) => comparablePath(line.slice("worktree ".length).trim()));
+  return paths.includes(comparablePath(worktree));
+}
+
+/** What deleting a branch did. A branch that is already gone counts as deleted. */
+export type BranchDeletion = { deleted: true } | { deleted: false; reason: string };
+
+/** Deletes the local crew branch; run only once its worktree is removed. */
+export async function deleteLocalBranch(ctx: GitContext, branch: string): Promise<BranchDeletion> {
+  if (!BRANCH_PATTERN.test(branch)) return { deleted: false, reason: `refusing branch name ${JSON.stringify(branch)}` };
+  const result = await git(ctx, ctx.repoDir, ["branch", "-D", branch]);
+  if (result.code === 0 || /branch '.*' not found/.test(result.stderr)) return { deleted: true };
+  return { deleted: false, reason: `git branch -D exited ${result.code}: ${tail(result.stderr || result.stdout, 4)}` };
+}
+
+/** Deletes the crew branch on GitHub, retrying a call that could not reach GitHub. */
+export async function deleteRemoteBranch(ctx: GitContext, branch: string): Promise<BranchDeletion> {
+  if (!BRANCH_PATTERN.test(branch)) return { deleted: false, reason: `refusing branch name ${JSON.stringify(branch)}` };
+  const request = { command: "git", args: ["push", "origin", "--delete", branch], cwd: ctx.repoDir, timeoutMs: 300_000 };
+  const result = await execRetryingConnection(ctx.exec, request, ctx.retryWaitMs);
+  if (result.code === 0 || /remote ref does not exist/.test(result.stderr)) return { deleted: true };
+  return { deleted: false, reason: `git push --delete exited ${result.code}: ${tail(result.stderr || result.stdout, 4)}` };
+}
+
 /**
  * Removes a crew worktree. Its node_modules is a junction to the checkout's (linkNodeModules), and Git for
  * Windows follows it on `git worktree remove --force` and deletes the checkout's real packages. So the link
  * alone is removed first (`unlink`, never a recursive delete) and checked gone; only then does git remove the
  * worktree. When the link cannot be removed, git is not run: the worktree stays (a leftover folder is
- * harmless) and the reason comes back for the caller to log. `unlinkLink` is for tests.
+ * harmless) and the reason comes back for the caller to log. A worktree already gone (removed just before a
+ * kill, then asked for again by the resumed shift) counts as removed. `unlinkLink` is for tests.
  */
 export async function removeWorktree(ctx: GitContext, worktree: string, unlinkLink: (path: string) => Promise<void> = unlink): Promise<WorktreeRemoval> {
+  if (!existsSync(worktree) && !(await isListedWorktree(ctx, worktree))) return { removed: true };
   const link = join(worktree, "node_modules");
   try {
     const found = await isLink(link);

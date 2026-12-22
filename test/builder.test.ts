@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { lstat, mkdir, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
 import { FileOmegaDurableTaskJournalStore } from "@future-agi/omega-core";
 import { describe, expect, it } from "vitest";
 import { buildExtractor, type BuilderDeps, type BuildRequest } from "../src/builder/builder.ts";
@@ -7,7 +8,7 @@ import { gateUrl, issuesUrl } from "../src/builder/sonar.ts";
 import type { TirionBuilds } from "../src/builder/tirion-build.ts";
 import type { PoliteGet } from "../src/fetch/polite.ts";
 import { crewBranch } from "../src/builder/worktree.ts";
-import { execCommand } from "../src/crew/exec.ts";
+import { execCommand, type Exec } from "../src/crew/exec.ts";
 import { CrewModels } from "../src/crew/models.ts";
 import { createRunLog, type RunLogLine } from "../src/runlog.ts";
 import { journaledSteps } from "../src/shift/steps.ts";
@@ -72,6 +73,31 @@ const sonarWeb = () => {
 
 const mainShows = async (repo: string, path: string) => (await execCommand({ command: "git", args: ["show", `refs/origin/main:${path}`], cwd: repo })).stdout;
 
+const BRANCH = "crew/demo-20261222-0130";
+const worktreeOf = (root: string) => join(root, "state", "worktrees", "demo-20261222-0130");
+const refExists = async (repo: string, ref: string) => (await execCommand({ command: "git", args: ["rev-parse", "--verify", "--quiet", ref], cwd: repo })).code === 0;
+
+/** Packages in the checkout's (ignored) node_modules, which each worktree links to, as in a real shift. */
+async function withPackages(repo: string): Promise<string> {
+  const pkg = join(repo, "node_modules", "zod", "package.json");
+  await mkdir(dirname(pkg), { recursive: true });
+  await writeFile(pkg, '{"name":"zod"}\n');
+  await writeFile(join(repo, ".git", "info", "exclude"), "node_modules/\n");
+  return pkg;
+}
+
+/** An exec that stops for good at the first call starting with `match`, before or after running it: the process was killed there. */
+function killedAt(exec: Exec, match: string, after: boolean) {
+  let hung = false;
+  const killed: Exec = async (req) => {
+    if (hung || !`${req.command} ${req.args.join(" ")}`.startsWith(match)) return exec(req);
+    if (after) await exec(req);
+    hung = true;
+    return new Promise<never>(() => undefined);
+  };
+  return { exec: killed, hung: () => hung };
+}
+
 const mainHas = async (repo: string, path: string) => (await execCommand({ command: "git", args: ["cat-file", "-e", `main:${path}`], cwd: repo })).code === 0;
 
 describe("Builder", () => {
@@ -123,7 +149,8 @@ describe("Builder", () => {
     const { gh, deps } = await setup();
     gh.drop("git push", 2);
     expect(await buildExtractor(deps, request)).toMatchObject({ status: "merged" });
-    expect(gh.calls["git push"]).toBe(3);
+    // Three for the branch, then one that deletes it on GitHub after the merge.
+    expect(gh.calls["git push"]).toBe(4);
   });
 
   it("stops after ten pushes that could not reach GitHub, and opens no PR", async () => {
@@ -244,7 +271,7 @@ describe("Builder", () => {
     expect(fix).toContain("- src/extractors/demo.ts:3: Remove this duplicated block. (common-ts:DuplicatedBlocks)");
     expect(sonar.asked.sort()).toEqual([gateUrl(1), issuesUrl(1)].sort());
     expect(gh.counts).toEqual({ create: 1, merge: 1 });
-    expect(gh.calls["git push"]).toBe(2);
+    expect(gh.calls["git push"]).toBe(3);
     expect(gh.prs[0]?.labels).not.toContain("needs-human");
     expect(await mainShows(repo, "src/extractors/demo.ts")).toBe(FIXED);
     expect(lines().map((l) => l.step)).toEqual(["worktree", "tirion", "test", "pr", "checks", "fix_evidence", "fix", "tirion", "test", "checks", "build"]);
@@ -315,7 +342,7 @@ describe("Builder", () => {
     expect(pushes).toBe(2);
     expect(outcome).toMatchObject({ status: "merged", fix_attempt: "checks" });
     expect(two.calls()).toHaveLength(2);
-    expect(gh.calls["git push"]).toBe(2);
+    expect(gh.calls["git push"]).toBe(3);
     expect(gh.counts).toEqual({ create: 1, merge: 1 });
   });
 
@@ -341,7 +368,7 @@ describe("Builder", () => {
 
     expect(outcome).toMatchObject({ status: "merged", fix_attempt: "tests" });
     expect(two.prompts()[1]).toContain("The tests failed in the worktree. The end of their output:");
-    expect(gh.calls["git push"]).toBe(1);
+    expect(gh.calls["git push"]).toBe(2);
   });
 
   it("makes no fix attempt once the budget is spent", async () => {
@@ -399,5 +426,102 @@ describe("Builder", () => {
     expect(calls).toEqual([]);
     expect(gh.prs).toEqual([]);
     expect(existsSync(join(root, "state", "worktrees", "demo-20261222-0130"))).toBe(true);
+  });
+});
+
+describe("Builder cleanup after a merge", () => {
+  it("merges with --squash only, then unlinks node_modules, removes the worktree, and deletes the branch here and on GitHub", async () => {
+    const { root, repo, gh, deps } = await setup();
+    const pkg = await withPackages(repo);
+    const link = join(worktreeOf(root), "node_modules");
+    const linkState = () => lstat(link).then(() => "linked", () => "unlinked");
+    const order: string[] = [];
+    const exec: Exec = async (req) => {
+      const line = `${req.command} ${req.args.join(" ")}`;
+      if (line.startsWith("gh pr merge")) order.push(`${line} (node_modules ${await linkState()})`);
+      if (line.startsWith("git worktree remove")) order.push(`git worktree remove (node_modules ${await linkState()})`);
+      if (line.startsWith("git branch -D") || line.startsWith("git push origin --delete")) order.push(line);
+      return gh.exec(req);
+    };
+
+    const outcome = await buildExtractor({ ...deps, exec, github: { ...deps.github, exec } }, request);
+
+    expect(outcome).toMatchObject({ status: "merged", pr: 1 });
+    expect(order).toEqual([
+      "gh pr merge 1 --squash (node_modules linked)",
+      "git worktree remove (node_modules unlinked)",
+      `git branch -D ${BRANCH}`,
+      `git push origin --delete ${BRANCH}`,
+    ]);
+    expect(readFileSync(pkg, "utf8")).toBe('{"name":"zod"}\n');
+    expect(existsSync(worktreeOf(root))).toBe(false);
+    expect(await refExists(repo, `refs/heads/${BRANCH}`)).toBe(false);
+    expect(await refExists(repo, `refs/origin/${BRANCH}`)).toBe(false);
+  });
+
+  it.each([
+    ["between the merge and the cleanup", "git fetch origin main", false],
+    ["between unlinking node_modules and removing the worktree", "git worktree remove", false],
+    ["after git removed the worktree, before that step was saved", "git worktree remove", true],
+    ["after the local branch was deleted, before that step was saved", "git branch -D", true],
+    ["after the branch on GitHub was deleted, before that step was saved", "git push origin --delete", true],
+  ])("resumes after a kill %s: one merge, and everything cleaned up", async (_label, match, after) => {
+    const { root, repo, gh, deps, lines } = await setup();
+    const pkg = await withPackages(repo);
+    const killed = killedAt(gh.exec, match, after);
+    void buildExtractor({ ...deps, exec: killed.exec, github: { ...deps.github, exec: killed.exec } }, request);
+    for (const started = Date.now(); !killed.hung(); ) {
+      if (Date.now() - started > 30_000) throw new Error(`the build never reached ${match}`);
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    }
+
+    const resumed = { ...deps, steps: journaledSteps(new FileOmegaDurableTaskJournalStore(join(root, "state", "journal.jsonl")), "shift-1") };
+    const outcome = await buildExtractor(resumed, request);
+
+    expect(outcome).toMatchObject({ status: "merged", pr: 1 });
+    expect(gh.counts).toEqual({ create: 1, merge: 1 });
+    expect(readFileSync(pkg, "utf8")).toBe('{"name":"zod"}\n');
+    expect(existsSync(worktreeOf(root))).toBe(false);
+    expect(await refExists(repo, `refs/heads/${BRANCH}`)).toBe(false);
+    expect(await refExists(repo, `refs/origin/${BRANCH}`)).toBe(false);
+    expect(lines().filter((l) => l.step === "worktree" || l.step === "branch").map((l) => l.outcome)).toEqual(["ready"]);
+  });
+
+  it("counts a branch on GitHub that is already gone as deleted", async () => {
+    const { repo, gh, deps, lines } = await setup();
+    const exec: Exec = async (req) => {
+      const result = await gh.exec(req);
+      if (req.args.join(" ").startsWith("pr merge")) await execCommand({ command: "git", args: ["update-ref", "-d", `refs/origin/${BRANCH}`], cwd: repo });
+      return result;
+    };
+
+    expect(await buildExtractor({ ...deps, exec, github: { ...deps.github, exec } }, request)).toMatchObject({ status: "merged" });
+    expect(await refExists(repo, `refs/heads/${BRANCH}`)).toBe(false);
+    expect(lines().filter((l) => l.step === "branch")).toEqual([]);
+  });
+
+  it("logs a branch that cannot be deleted, and the build is still merged", async () => {
+    const { repo, gh, deps, lines } = await setup();
+    const exec: Exec = async (req) =>
+      req.args.join(" ").startsWith("push origin --delete") ? { code: 1, stdout: "", stderr: "remote: Permission to yashraghav25/tarantula.git denied to crew." } : gh.exec(req);
+
+    const outcome = await buildExtractor({ ...deps, exec, github: { ...deps.github, exec } }, request);
+
+    expect(outcome).toMatchObject({ status: "merged", reason: "merged; local main is up to date" });
+    expect(await refExists(repo, `refs/heads/${BRANCH}`)).toBe(false);
+    expect(await refExists(repo, `refs/origin/${BRANCH}`)).toBe(true);
+    expect(lines().filter((l) => l.step === "branch")).toEqual([
+      expect.objectContaining({ outcome: "kept", detail: expect.objectContaining({ where: "GitHub", reason: expect.stringMatching(/Permission .* denied/) }) }),
+    ]);
+  });
+
+  it("leaves the branch here and on GitHub when the worktree was left in place", async () => {
+    const { repo, deps, lines } = await setup({ ...GOOD, "node_modules/x.txt": "a real folder, not a link\n" });
+    await writeFile(join(repo, ".git", "info", "exclude"), "node_modules/\n");
+
+    expect(await buildExtractor(deps, request)).toMatchObject({ status: "merged" });
+    expect(lines().filter((l) => l.step === "worktree").map((l) => l.outcome)).toEqual(["ready", "left"]);
+    expect(await refExists(repo, `refs/heads/${BRANCH}`)).toBe(true);
+    expect(await refExists(repo, `refs/origin/${BRANCH}`)).toBe(true);
   });
 });

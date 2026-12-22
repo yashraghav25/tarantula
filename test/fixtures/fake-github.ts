@@ -31,6 +31,13 @@ export async function tempRepo(): Promise<{ root: string; repo: string }> {
 async function originGit(repo: string, request: ExecRequest) {
   const [verb, remote, refspec] = request.args;
   if (remote !== "origin") return null;
+  if (verb === "push" && refspec === "--delete") {
+    const branch = request.args[3] ?? "";
+    if ((await git(repo, "rev-parse", "--verify", "--quiet", `refs/origin/${branch}`)).code !== 0) {
+      return { code: 1, stdout: "", stderr: `error: unable to delete '${branch}': remote ref does not exist\nerror: failed to push some refs to 'https://github.com/yashraghav25/tarantula.git'` };
+    }
+    return git(repo, "update-ref", "-d", `refs/origin/${branch}`);
+  }
   if (verb === "push") {
     const [src, dst] = (refspec ?? "").split(":");
     const sha = (await git(request.cwd, "rev-parse", src ?? "")).stdout.trim();

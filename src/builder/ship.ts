@@ -9,7 +9,7 @@ import type { Exec } from "../crew/exec.ts";
 import type { RunLog } from "../runlog.ts";
 import type { StepRunner } from "../shift/steps.ts";
 import { handToHuman, mergePr, openPr, outsideScope, prFiles, waitForChecks, type GitHub } from "./github.ts";
-import { commitAll, fastForwardMain, pushBranch, removeWorktree } from "./worktree.ts";
+import { commitAll, deleteLocalBranch, deleteRemoteBranch, fastForwardMain, pushBranch, removeWorktree, type BranchDeletion, type WorktreeRemoval } from "./worktree.ts";
 
 export type ShipStatus = "merged" | "needs_human" | "failed" | "budget_reached" | "skipped";
 
@@ -63,6 +63,34 @@ const gitOf = (deps: ShipDeps) => ({ exec: deps.exec, repoDir: deps.repoDir, ret
 async function cleanUp(deps: ShipDeps, req: ShipRequest): Promise<void> {
   const removal = await removeWorktree(gitOf(deps), req.worktree);
   if (!removal.removed) await noter(deps, req)("worktree", "left", { worktree: req.worktree, reason: removal.reason });
+}
+
+/**
+ * After a merge: removes the worktree, then deletes the branch here and then on GitHub, each a journaled step
+ * so a resumed shift carries on where it stopped. A worktree left in place keeps its local branch, and with it
+ * the branch on GitHub. Nothing here changes the build's outcome: what could not be done is logged.
+ */
+async function cleanUpAfterMerge(deps: ShipDeps, req: ShipRequest): Promise<void> {
+  const step = stepper(deps, req);
+  const note = noter(deps, req);
+  const git = gitOf(deps);
+  const removal = await step<WorktreeRemoval>("remove-worktree", async () => {
+    const removed = await removeWorktree(git, req.worktree);
+    if (!removed.removed) await note("worktree", "left", { worktree: req.worktree, reason: removed.reason });
+    return removed;
+  });
+  if (!removal.removed) return;
+  const deletions = [
+    ["local", deleteLocalBranch],
+    ["GitHub", deleteRemoteBranch],
+  ] as const;
+  for (const [where, deleteBranch] of deletions) {
+    await step<BranchDeletion>(`delete-branch-${where.toLowerCase()}`, async () => {
+      const deleted = await deleteBranch(git, req.branch);
+      if (!deleted.deleted) await note("branch", "kept", { where, reason: deleted.reason });
+      return deleted;
+    });
+  }
 }
 
 export async function shipBranch(deps: ShipDeps, req: ShipRequest): Promise<ShipOutcome> {
@@ -130,7 +158,7 @@ export async function settle(deps: ShipDeps, req: ShipRequest, review: Review, r
     return true;
   });
   const main = await step<{ ok: boolean; detail: string }>("main", () => fastForwardMain(git));
-  await cleanUp(deps, req);
+  await cleanUpAfterMerge(deps, req);
   const reason = main.ok ? "merged; local main is up to date" : `merged, but local main could not fast-forward: ${main.detail}`;
   return { status: "merged", reason, branch: req.branch, pr, main_updated: main.ok };
 }
