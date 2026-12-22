@@ -27,9 +27,12 @@ export const SHIFT_TARGETS: readonly Target[] = [target("alpha"), target("beta")
 
 const git = (cwd: string, ...args: string[]) => execCommand({ command: "git", args: ["-c", "user.name=t", "-c", "user.email=t@example.com", ...args], cwd });
 
-async function repoIn(dir: string): Promise<string> {
-  const repo = join(dir, "repo");
-  if (existsSync(join(repo, ".git"))) return repo;
+const repoPath = (dir: string): string => join(dir, "repo");
+
+/** Creates the test repository at repoPath(dir) unless it exists (the restarted half of a kill test). */
+async function ensureRepo(dir: string): Promise<void> {
+  const repo = repoPath(dir);
+  if (existsSync(join(repo, ".git"))) return;
   await mkdir(join(repo, "src", "extractors"), { recursive: true });
   await writeFile(join(repo, ".gitignore"), ".crew/\n");
   await writeFile(join(repo, "src", "extractors", "alpha.ts"), EXTRACTOR);
@@ -37,7 +40,6 @@ async function repoIn(dir: string): Promise<string> {
   await git(repo, "add", "-A");
   await git(repo, "commit", "-q", "-m", "start");
   await git(repo, "update-ref", "refs/origin/main", "main");
-  return repo;
 }
 
 const record = (dir: string, file: string, value: unknown) => appendFileSync(join(dir, file), `${JSON.stringify(value)}\n`);
@@ -58,7 +60,8 @@ export interface WorldOptions {
 }
 
 export async function shiftWorld(dir: string, options: WorldOptions): Promise<RunShiftOptions> {
-  const repo = await repoIn(dir);
+  await ensureRepo(dir);
+  const repo = repoPath(dir);
   const stateDir = join(dir, "state");
   const log = createRunLog({ dir: join(dir, "runs") });
   let requests = 0;
