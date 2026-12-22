@@ -21,7 +21,7 @@ targets:
     follow: { kind: link_map, map: regions, link: currentVersionUrl, only: [us-east-1, us-west-2, eu-central-1], max_pages: 4 }
 
   # The other official Bedrock price list: models the AmazonBedrock list leaves out (OpenAI, Cohere and others).
-  # No extractor yet: the Builder writes it during a shift once a person approves the target.
+  # No extractor yet: the Builder writes it during the shift once the Gatekeeper clears it; no person is needed.
   - id: aws-bedrock-foundation-models
     kind: api
     url: "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/region_index.json"
@@ -296,6 +296,7 @@ targets:
     terms_url: "https://openai.com/policies/terms-of-use/"
     fields: [provider, model, input_usd_per_1m, output_usd_per_1m, source_url, seen_date]
     min_delay_seconds: 10
+    refresh: daily
 
   - id: hacker-news-front-page
     kind: api

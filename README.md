@@ -61,7 +61,7 @@ The Gatekeeper judges each target against one document, its `terms_url` in `targ
 | `endoflife-nodejs`, `endoflife-python`, `endoflife-postgresql`, `endoflife-kubernetes` | daily | endoflife.date release cycles | endoflife.date LICENSE |
 | `nobel-prizes` | daily | Nobel Prize API, 50 newest prizes | Nobel Prize API terms of use |
 | `met-museum-departments` | daily | The Met collection API, departments | metmuseum.github.io |
-| `openai-pricing-page` | round | openai.com API pricing page | OpenAI Terms of Use |
+| `openai-pricing-page` | daily | openai.com API pricing page | OpenAI Terms of Use |
 | `hacker-news-front-page` | daily | Hacker News front page (Algolia API) | Y Combinator legal |
 | `openrouter-models` | daily | OpenRouter model list | OpenRouter terms |
 | `reddit-machine-learning` | daily | r/MachineLearning listing | Reddit user agreement |
