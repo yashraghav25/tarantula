@@ -9,6 +9,8 @@ import { runShift } from "../src/shift/durable.ts";
 import { recorded, shiftWorld } from "./fixtures/shift-world.ts";
 
 const CHILD = join(import.meta.dirname, "fixtures", "shift-child.ts");
+/** The real round interval. The shift runs on a simulated clock, so waiting for a round costs nothing. */
+const ROUND_INTERVAL_MS = 45 * 60_000;
 
 function logLines(dir: string): RunLogLine[] {
   const runs = join(dir, "runs");
@@ -20,7 +22,7 @@ const steps = (lines: RunLogLine[], agent: string) => lines.filter((l) => l.agen
 describe("the shift", () => {
   it("runs the Gatekeeper, builds the missing extractor, keeps every cleared target each round, and commits the data", async () => {
     const dir = await mkdtemp(join(tmpdir(), "tarantula-shift-"));
-    const result = await runShift(await shiftWorld(dir, { roundIntervalMs: 2_500, rounds: 2, heartbeatMs: 400 }));
+    const result = await runShift(await shiftWorld(dir, { roundIntervalMs: ROUND_INTERVAL_MS, rounds: 2, heartbeatMs: 50 }));
 
     expect(result).toMatchObject({ status: "succeeded", resumed: false });
     expect(result.summary).toMatchObject({ cleared: ["alpha", "beta"], rounds: 2, builds: { "beta:new": "merged" }, morning_report: [] });
@@ -43,7 +45,7 @@ describe("the shift", () => {
   it("hands a broken extractor to the Builder once, and sends a second breakage to the morning report", async () => {
     const dir = await mkdtemp(join(tmpdir(), "tarantula-shift-"));
     // Request 1 is beta's fixture, 2-3 round 0; alpha breaks from round 1 on.
-    const result = await runShift(await shiftWorld(dir, { roundIntervalMs: 2_500, rounds: 3, alphaFrom: { at: 4, kind: "broken" } }));
+    const result = await runShift(await shiftWorld(dir, { roundIntervalMs: ROUND_INTERVAL_MS, rounds: 3, alphaFrom: { at: 4, kind: "broken" } }));
 
     expect(result.summary?.builds).toEqual({ "beta:new": "merged", "alpha:repair": "merged" });
     expect(result.summary?.morning_report).toEqual([expect.stringMatching(/^alpha: broke again after tonight's repair attempt \(extractor_exception/)]);
@@ -55,7 +57,7 @@ describe("the shift", () => {
 
   it("stops a target that refuses us, without a repair or another request", async () => {
     const dir = await mkdtemp(join(tmpdir(), "tarantula-shift-"));
-    const result = await runShift(await shiftWorld(dir, { roundIntervalMs: 2_500, rounds: 3, alphaFrom: { at: 4, kind: "refused" } }));
+    const result = await runShift(await shiftWorld(dir, { roundIntervalMs: ROUND_INTERVAL_MS, rounds: 3, alphaFrom: { at: 4, kind: "refused" } }));
 
     expect(result.summary?.builds).toEqual({ "beta:new": "merged" });
     expect(result.summary?.morning_report).toEqual([expect.stringMatching(/^alpha: refused us \(.*403.*\); not fetched again this shift$/)]);
@@ -64,7 +66,7 @@ describe("the shift", () => {
 
   it("does nothing when tonight's shift already finished", async () => {
     const dir = await mkdtemp(join(tmpdir(), "tarantula-shift-"));
-    const world = await shiftWorld(dir, { roundIntervalMs: 5_000, rounds: 1 });
+    const world = await shiftWorld(dir, { roundIntervalMs: ROUND_INTERVAL_MS, rounds: 1 });
     await runShift(world);
     const before = recorded<string>(dir, "requests.jsonl").length;
     expect((await runShift(world)).status).toBe("already_finished");
@@ -73,7 +75,8 @@ describe("the shift", () => {
 
   it("resumes mid-shift after a kill without repeating a fetch, a Tirion call, a PR or a merge", async () => {
     const dir = await mkdtemp(join(tmpdir(), "tarantula-shift-"));
-    const interval = 6_000;
+    // The child and the resumed shift each start their own simulated clock at the real time.
+    const interval = ROUND_INTERVAL_MS;
     // Requests: 1 beta fixture, 2-3 round 0, 4 = alpha in round 1 (hangs).
     const child = spawn(process.execPath, [CHILD, dir, String(interval), "3", "4"], { stdio: ["ignore", "ignore", "pipe"] });
     let stderr = "";

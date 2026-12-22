@@ -46,6 +46,25 @@ const record = (dir: string, file: string, value: unknown) => appendFileSync(joi
 export const recorded = <T>(dir: string, file: string): T[] =>
   existsSync(join(dir, file)) ? readFileSync(join(dir, file), "utf8").trimEnd().split("\n").filter(Boolean).map((l) => JSON.parse(l) as T) : [];
 
+/**
+ * A simulated clock: it starts at the real time and moves forward only when `sleep(ms)` is called, by `ms`,
+ * without really waiting. Rounds then start on time however slow git is, so none is ever `missed`.
+ */
+export interface SimulatedClock {
+  now: () => Date;
+  sleep: (ms: number) => Promise<void>;
+}
+
+export function simulatedClock(start = Date.now()): SimulatedClock {
+  let at = start;
+  return {
+    now: () => new Date(at),
+    sleep: async (ms) => {
+      at += Math.max(0, ms);
+    },
+  };
+}
+
 export interface WorldOptions {
   roundIntervalMs: number;
   rounds: number;
@@ -64,6 +83,7 @@ export async function shiftWorld(dir: string, options: WorldOptions): Promise<Ru
   const repo = repoPath(dir);
   const stateDir = join(dir, "state");
   const log = createRunLog({ dir: join(dir, "runs") });
+  const clock = simulatedClock();
   let requests = 0;
   const get: PoliteGet = async (request) => {
     requests++;
@@ -90,8 +110,8 @@ export async function shiftWorld(dir: string, options: WorldOptions): Promise<Ru
   return {
     stateDir,
     log,
-    now: () => new Date(),
-    newPlan: () => newShiftPlan(new Date(), (options.rounds * options.roundIntervalMs - 1) / 3_600_000, options.roundIntervalMs),
+    now: clock.now,
+    newPlan: () => newShiftPlan(clock.now(), (options.rounds * options.roundIntervalMs - 1) / 3_600_000, options.roundIntervalMs),
     staleAfterMs: options.staleAfterMs ?? 300,
     heartbeatMs: options.heartbeatMs ?? 60_000,
     onStepRun: (key) => record(dir, "steps.jsonl", key),
@@ -102,8 +122,8 @@ export async function shiftWorld(dir: string, options: WorldOptions): Promise<Ru
         stateDir,
         extractorsDir: join(repo, "src", "extractors"),
         log,
-        now: () => new Date(),
-        sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+        now: clock.now,
+        sleep: clock.sleep,
         keeper: { get },
         builder: {
           repoDir: repo,

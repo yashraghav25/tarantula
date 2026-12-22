@@ -1,6 +1,7 @@
 /**
  * Runs a shift in a child process and hangs on one prices request, so the parent test can kill it there.
  * Usage: node test/fixtures/shift-child.ts <work dir> <round interval ms> <rounds> <request to hang on>
+ * The shift runs on its own simulated clock (see shiftWorld), started at the real time.
  */
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
