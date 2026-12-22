@@ -1,5 +1,5 @@
 .research/
-node_modules/
+node_modules
 state/
 runs-dev/
 state-dev/

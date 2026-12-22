@@ -13,7 +13,7 @@ async function repoWithWorktree() {
   const root = await mkdtemp(join(tmpdir(), "tarantula-worktree-"));
   const repo = join(root, "repo");
   await mkdir(join(repo, "node_modules", "zod"), { recursive: true });
-  await writeFile(join(repo, ".gitignore"), "node_modules/\n");
+  await writeFile(join(repo, ".gitignore"), "node_modules\n");
   await writeFile(join(repo, "README.md"), "demo\n");
   await git(repo, "init", "-q", "-b", "main");
   await git(repo, "add", "-A");

@@ -82,7 +82,7 @@ async function withPackages(repo: string): Promise<string> {
   const pkg = join(repo, "node_modules", "zod", "package.json");
   await mkdir(dirname(pkg), { recursive: true });
   await writeFile(pkg, '{"name":"zod"}\n');
-  await writeFile(join(repo, ".git", "info", "exclude"), "node_modules/\n");
+  await writeFile(join(repo, ".git", "info", "exclude"), "node_modules\n");
   return pkg;
 }
 
@@ -553,7 +553,7 @@ describe("Builder cleanup after a merge", () => {
 
   it("leaves the branch here and on GitHub when the worktree was left in place", async () => {
     const { repo, deps, lines } = await setup({ ...GOOD, "node_modules/x.txt": "a real folder, not a link\n" });
-    await writeFile(join(repo, ".git", "info", "exclude"), "node_modules/\n");
+    await writeFile(join(repo, ".git", "info", "exclude"), "node_modules\n");
 
     expect(await buildExtractor(deps, request)).toMatchObject({ status: "merged" });
     expect(lines().filter((l) => l.step === "worktree").map((l) => l.outcome)).toEqual(["ready", "left"]);
