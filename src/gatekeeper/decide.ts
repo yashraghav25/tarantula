@@ -47,10 +47,11 @@ function decision(outcome: Outcome, reason: string, verdict: Verdict | undefined
  * 2. the terms changed since approval (or could not be read): paused.
  * 3. the model says `forbidden`: blocked.
  * 4. a quote missing from the stored terms (or a verdict about another terms URL) makes the verdict `unclear`.
- * 5. `unclear` or no verdict: needs_approval.
- * 6. `allowed` without an approval record for tonight's terms hash: needs_approval.
- * 7. otherwise: cleared.
- * The model can block or escalate; it never clears a target on its own.
+ * 5. no verdict: needs_approval.
+ * 6. `unclear` or `allowed` without an approval record for tonight's exact terms hash: needs_approval.
+ * 7. otherwise (`unclear` or `allowed`, approved for tonight's terms hash): cleared.
+ * The model can block or escalate; it never clears a target on its own. A person's approval settles an
+ * `unclear` verdict, but never overrides robots.txt, changed or unreadable terms, or `forbidden`.
  */
 export function decide({ robots, terms, termsText, verdict, approval }: DecideInput): Decision {
   if (!robots.allowed) return decision("blocked", `robots.txt: ${robots.reason}`, verdict, null);
@@ -66,11 +67,13 @@ export function decide({ robots, terms, termsText, verdict, approval }: DecideIn
     return decision("blocked", `terms forbid it: "${verdict.quote}"${note}`, verdict, "forbidden", verified);
   }
   const effective = verified ? verdict.verdict : "unclear";
+  const approved = approval !== null && approval.terms_sha256 === terms.sha256;
   if (effective === "unclear") {
     const why = verified ? "the model found the terms unclear" : "the quote does not appear in the stored terms";
-    return decision("needs_approval", `${why}; a human must decide`, verdict, effective, verified);
+    if (!approved) return decision("needs_approval", `${why}; a human must decide`, verdict, effective, verified);
+    return decision("cleared", `${why}; approved by ${approval.approved_by} for these terms`, verdict, effective, verified);
   }
-  if (approval?.terms_sha256 !== terms.sha256) {
+  if (!approved) {
     return decision("needs_approval", "terms look allowed; waiting for one human approval", verdict, effective, verified);
   }
   return decision("cleared", `allowed by the terms and approved by ${approval.approved_by}`, verdict, effective, verified);

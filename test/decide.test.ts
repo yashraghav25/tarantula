@@ -42,7 +42,7 @@ describe("decide", () => {
   });
 
   it("rule 4: an allowed verdict whose quote is not in the terms becomes unclear", () => {
-    const result = decide(input({ verdict: verdict("allowed", "You may scrape everything.") }));
+    const result = decide(input({ verdict: verdict("allowed", "You may scrape everything."), approval: null }));
     expect(result).toMatchObject({ outcome: "needs_approval", effective_verdict: "unclear", quote_verified: false });
   });
 
@@ -57,8 +57,33 @@ describe("decide", () => {
     expect(quoteAppears("Automatically or programmatically extract data.", TEXT)).toBe(false);
   });
 
-  it("rule 5: an unclear verdict needs approval", () => {
-    expect(decide(input({ verdict: verdict("unclear") }))).toMatchObject({ outcome: "needs_approval", effective_verdict: "unclear", quote_verified: true });
+  it("rule 6: an unclear verdict without an approval needs approval", () => {
+    expect(decide(input({ verdict: verdict("unclear"), approval: null }))).toMatchObject({
+      outcome: "needs_approval",
+      effective_verdict: "unclear",
+      quote_verified: true,
+    });
+  });
+
+  it("rule 6: an unclear verdict with an approval for another terms hash needs approval", () => {
+    const other = { ...approval, terms_sha256: "c".repeat(64) };
+    expect(decide(input({ verdict: verdict("unclear"), approval: other })).outcome).toBe("needs_approval");
+  });
+
+  it("rule 7: an unclear verdict approved for tonight's exact terms hash is cleared, and says so", () => {
+    const result = decide(input({ verdict: verdict("unclear") }));
+    expect(result).toMatchObject({ outcome: "cleared", effective_verdict: "unclear", quote_verified: true });
+    expect(result.reason).toMatch(/the model found the terms unclear/);
+    expect(result.reason).toMatch(/approved by yash/);
+  });
+
+  it("an approval for tonight's terms never overrides forbidden, robots.txt, changed terms or a missing verdict", () => {
+    const quote = "automatically or programmatically extract data";
+    expect(decide(input({ verdict: verdict("forbidden", quote) })).outcome).toBe("blocked");
+    expect(decide(input({ verdict: verdict("unclear"), robots: { ...allowedRobots, allowed: false } })).outcome).toBe("blocked");
+    const changed: TermsState = { status: "changed", terms_url: TERMS_URL, sha256: HASH, approved_sha256: "b".repeat(64) };
+    expect(decide(input({ verdict: verdict("unclear"), terms: changed })).outcome).toBe("paused");
+    expect(decide({ robots: allowedRobots, terms: unchanged, termsText: TEXT, approval }).outcome).toBe("needs_approval");
   });
 
   it("rule 5: no verdict needs approval", () => {

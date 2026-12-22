@@ -26,7 +26,7 @@ Demo job: keep LLM token prices current (provider, model, region, input/output p
 1. `robots.txt` must allow the exact URL for our user agent. Checked by code.
 2. The target's terms URL is declared in `targets.yaml`. Code fetches it and stores its SHA-256.
 3. Tirion (`--mode ask`, read-only) reads the terms and must return JSON: `{"verdict": "allowed" | "forbidden" | "unclear", "quote": "...", "terms_url": "..."}`. A verdict without a verbatim quote that appears in the fetched terms text is treated as `unclear`.
-4. `forbidden` blocks the target and the quote goes in the report. `unclear` goes to the approval inbox. `allowed` still needs one human approval, recorded in `approvals/`, before the first fetch.
+4. `forbidden` blocks the target and the quote goes in the report. `unclear` goes to the approval inbox, and a human approval for that exact terms hash settles it. `allowed` still needs one human approval, recorded in `approvals/`, before the first fetch. An approval never overrides robots.txt, changed or unreadable terms, or `forbidden`.
 5. Every night the terms are re-fetched; a changed hash pauses the target until it is checked again.
 6. Hard limits for every fetch: no login or cookies, no personal data, one request at a time per domain with a minimum delay, an honest user agent naming the project, never retry around a 401/403/429 block.
 

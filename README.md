@@ -11,7 +11,7 @@ The Gatekeeper:
 - `src/gatekeeper/robots.ts`: robots.txt check per URL. A missing robots.txt counts as allowed; any other failure counts as not allowed.
 - `src/gatekeeper/terms.ts`: fetches the terms page, stores its text under `state/terms/<target>/<sha256>.txt`, and pauses the target when the hash differs from the one approved in `approvals/<target>.json`.
 - `src/gatekeeper/verdict.ts`: asks Tirion, read-only, whether the stored terms allow automated retrieval. Tirion runs headless as an Omega command-line subagent with the crew's own settings and key. Verdicts are cached by terms hash, so the same terms are never sent to the model twice.
-- `src/gatekeeper/decide.ts`: the pure decision: `blocked`, `needs_approval`, `paused` or `cleared`. The model's verdict can block or escalate, never clear a target on its own.
+- `src/gatekeeper/decide.ts`: the pure decision: `blocked`, `needs_approval`, `paused` or `cleared`. The model's verdict can block or escalate, never clear a target on its own: `allowed` and `unclear` both need a human approval for tonight's terms hash (`npm run approve`), and that approval clears them. No approval overrides robots.txt, changed or unreadable terms, or `forbidden`.
 - `src/night.ts`, `src/night/`: the night as an Omega durable run (see [Durability](#durability)).
 - `src/inbox.ts`, `src/approve.ts`: the approval inbox.
 - `src/runlog.ts`: one JSON line per step in `runs/<YYYY-MM-DD>.jsonl`.
