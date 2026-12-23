@@ -29,6 +29,7 @@ import {
   type ModelResponse,
 } from "@future-agi/omega-core";
 import { z } from "zod";
+import { writeMorningPage } from "../report/page.ts";
 import type { RunLog } from "../runlog.ts";
 import { DEFAULT_HEARTBEAT_MS, ShiftPlanSchema, type ShiftPlan } from "./plan.ts";
 import { driveShift, type ShiftDeps, type ShiftSummary } from "./run.ts";
@@ -198,7 +199,8 @@ export async function runShift(options: RunShiftOptions): Promise<ShiftResult> {
 async function morningReport(options: RunShiftOptions & { logDir?: string }, plan: ShiftPlan): Promise<void> {
   try {
     const path = await writeMorningReport(plan, options.logDir ?? "", options.stateDir);
-    await options.log({ agent: "shift", step: "morning_report", target: null, outcome: "written", detail: { shift: plan.id, path }, cost_usd: 0 });
+    const page = await writeMorningPage(options.logDir ?? "", plan.id);
+    await options.log({ agent: "shift", step: "morning_report", target: null, outcome: "written", detail: { shift: plan.id, path, page }, cost_usd: 0 });
   } catch (error) {
     await options.log({ agent: "shift", step: "morning_report", target: null, outcome: "failed", detail: { shift: plan.id, error: error instanceof Error ? error.message : String(error) }, cost_usd: 0 });
   }

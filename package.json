@@ -15,6 +15,7 @@
     "night:dev": "node --env-file-if-exists=.env --env-file=config/dev.env src/night.ts",
     "shift": "node --env-file-if-exists=.env src/shift.ts",
     "shift:dev": "node --env-file-if-exists=.env --env-file=config/dev.env src/shift.ts",
+    "report": "node src/report.ts",
     "inbox": "node src/inbox.ts",
     "approve": "node src/approve.ts"
   },

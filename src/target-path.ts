@@ -7,6 +7,7 @@ import { join, resolve, sep } from "node:path";
 
 /** Lowercase letters, digits and hyphens, 1 to 64 characters, starting with a letter or digit. */
 export const TARGET_ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,63}$/;
+const SHIFT_ID_PATTERN = /^\d{8}-\d{4}$/;
 const SHA256_PATTERN = /^[0-9a-f]{64}$/;
 
 export function isTargetId(value: string): boolean {
@@ -25,6 +26,11 @@ function inside(dir: string, name: string): string {
 export function targetPath(dir: string, targetId: string, suffix = ""): string {
   if (!isTargetId(targetId)) throw new Error(`invalid target id ${JSON.stringify(targetId)}`);
   return inside(dir, `${targetId}${suffix}`);
+}
+
+export function shiftPath(dir: string, shiftId: string, suffix = ""): string {
+  if (!SHIFT_ID_PATTERN.test(shiftId)) throw new Error(`invalid shift id ${JSON.stringify(shiftId)}`);
+  return inside(dir, `${shiftId}${suffix}`);
 }
 
 /** `<dir>/<sha256><suffix>`, for files named by a terms hash. Throws unless it is a lowercase hex SHA-256. */
