@@ -7,7 +7,6 @@ import { join, resolve, sep } from "node:path";
 
 /** Lowercase letters, digits and hyphens, 1 to 64 characters, starting with a letter or digit. */
 export const TARGET_ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,63}$/;
-/** A shift's start, as `YYYYMMDD-HHmm`. */
 const SHIFT_ID_PATTERN = /^\d{8}-\d{4}$/;
 const SHA256_PATTERN = /^[0-9a-f]{64}$/;
 
@@ -29,7 +28,6 @@ export function targetPath(dir: string, targetId: string, suffix = ""): string {
   return inside(dir, `${targetId}${suffix}`);
 }
 
-/** `<dir>/<shift id><suffix>`, for a shift's reports. Throws unless it is a shift id. */
 export function shiftPath(dir: string, shiftId: string, suffix = ""): string {
   if (!SHIFT_ID_PATTERN.test(shiftId)) throw new Error(`invalid shift id ${JSON.stringify(shiftId)}`);
   return inside(dir, `${shiftId}${suffix}`);

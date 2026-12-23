@@ -31,13 +31,11 @@ export function multiply(a, b) {
   return out;
 }
 
-/** Position, turn about the vertical axis, and size. */
 export function placed([x, y, z], turn, size) {
   const [s, c] = [Math.sin(turn) * size, Math.cos(turn) * size];
   return new Float32Array([c, 0, -s, 0, 0, size, 0, 0, s, 0, c, 0, x, y, z, 1]);
 }
 
-/** Lays a shape built along +z, one unit long, from one point to another. */
 export function stretched(from, to, thickness) {
   const along = subtract(to, from);
   const z = unit(along);
@@ -46,7 +44,6 @@ export function stretched(from, to, thickness) {
   return new Float32Array([...scaled(x, thickness), 0, ...scaled(y, thickness), 0, ...along, 0, ...from, 1]);
 }
 
-/** Flattens a shape onto the ground along the light. */
 export function groundShadow([lx, ly, lz]) {
   return new Float32Array([1, 0, 0, 0, -lx / ly, 0, -lz / ly, 0, 0, 0, 1, 0, 0, 0.02, 0, 1]);
 }

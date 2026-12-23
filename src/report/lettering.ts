@@ -52,7 +52,6 @@ export function lettering(text: string, className: string): string {
   return `<svg class="${className}" viewBox="0 0 ${x - GAP + EDGE} 140" aria-hidden="true">${paths.join("")}</svg>`;
 }
 
-/** The clock's digits as symbols the page's script places with <use>. */
 export function digitSymbols(): string {
   const symbols = [..."0123456789"].map((digit) => `<symbol id="digit-${digit}" viewBox="-8 0 70 108"><path d="${GLYPHS[digit]?.[1] ?? ""}"/></symbol>`);
   return `<svg class="symbols" width="0" height="0" aria-hidden="true">${symbols.join("")}</svg>`;

@@ -135,7 +135,6 @@ function section(title: string, id: string, intro: string, body: string, wanted:
 
 export type PageParts = { style: string; script: string; mark: string };
 
-/** The page of one night. Pure. */
 export function morningPage(night: Night, parts: PageParts): string {
   const said = night.sources.some((s) => s.outcome === "blocked");
   const data = JSON.stringify(night).replaceAll("<", String.raw`\u003c`);
@@ -173,7 +172,6 @@ async function pageParts(): Promise<PageParts> {
   return { style: style ?? "", mark: (mark ?? "").trim(), script: joined(scripts) };
 }
 
-/** Writes the page beside the run log it was read from; returns its path, or null when the log has no such shift. */
 export async function writeMorningPage(logDir: string, shiftId: string): Promise<string | null> {
   const path = shiftPath(logDir, shiftId, "-morning-report.html");
   const night = readNight(await readLogLines(logDir), shiftId);

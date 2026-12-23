@@ -62,7 +62,6 @@ function silkShape() {
   return silk;
 }
 
-/** The burrow: a dark mouth, a rim of sand and a mat of silk. */
 function burrowShape() {
   const burrow = shape();
   const [mouth, rim, mat] = colours("#1b1e4b", "#b79ad3", "#e8e1ff");
@@ -100,7 +99,6 @@ const blend = (night, name) => {
   return day.map((value, i) => mix(value, dark[i], night));
 };
 
-/** What one source looks like at a moment of the night. */
 function appearance(source, at) {
   const decided = at >= source.decidedAt;
   const cleared = decided && source.outcome === "cleared";
@@ -214,7 +212,6 @@ export function createWorld(canvas, night) {
     painter.paint(view, lighting(at), { mesh: meshes.plate, model: still([0, 0, 0]) }, items);
   }
 
-  /** The plot nearest to a point on the canvas (0 to 1 each way), within reach of a fingertip. */
   function plotAt([x, y], size) {
     let [best, nearest] = [null, 34];
     for (const plot of plots) {

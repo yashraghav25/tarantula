@@ -42,7 +42,6 @@ export type Night = {
 const time = (line: RunLogLine): number => Date.parse(line.timestamp);
 const number = (value: number): string => value.toLocaleString("en-US");
 
-/** A required check by the name a reader knows. */
 function checkName(reason: string): string {
   return reason.includes("SonarCloud") ? "SonarQube" : "The test suite";
 }
@@ -129,7 +128,6 @@ function events(lines: readonly RunLogLine[]): NightEvent[] {
   ];
 }
 
-/** How a build that did not pass first time went, check by check. */
 function buildStory(lines: readonly RunLogLine[], build: Build): string {
   const failed = lines.filter((l) => is(l, "builder", "checks") && l.target === build.target && l.outcome === "failed").map((l) => checkName(str(detailOf(l).reason) ?? ""));
   if (failed.length === 0) return `The build ended ${build.status}: ${build.reason}.`;
@@ -169,7 +167,6 @@ function troubles(lines: readonly RunLogLine[], allBuilds: readonly Build[]): No
   return found;
 }
 
-/** Each changed number once: its first value of the night and its last. */
 function prices(lines: readonly RunLogLine[]): PriceMove[] {
   const moves = new Map<string, PriceMove>();
   for (const line of lines.filter((l) => is(l, "keeper", "round"))) {
@@ -185,7 +182,6 @@ function prices(lines: readonly RunLogLine[]): PriceMove[] {
   return [...moves.values()].filter((m) => m.before !== m.after);
 }
 
-/** The night of one shift, or null when the log has no lines for it. */
 export function readNight(all: readonly RunLogLine[], shift: string): Night | null {
   const lines = shiftLines(all, shift);
   const [first, last] = [lines[0], lines.at(-1)];

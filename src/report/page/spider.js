@@ -115,7 +115,6 @@ export function createSpider(painter, start) {
     for (const foot of feet) moveFoot(foot, dt);
   }
 
-  /** The front right leg waves when the spider is home and has something to say. */
   function footPlace(foot, waving) {
     if (foot.leg.pair !== 0 || foot.leg.side !== -1 || waving < 0.01) return foot.at;
     const raised = toWorld([-2.15 + Math.sin(clock * 5.5) * 0.45, 2.85, 1.35]);
