@@ -18,12 +18,12 @@ import type { ShiftPlan } from "./plan.ts";
 export type JournalEntry = { key: string; status: string; createdAt: string | null; updatedAt: string | null };
 
 type Detail = Record<string, unknown>;
-const detailOf = (line: RunLogLine): Detail => (typeof line.detail === "object" && line.detail !== null && !Array.isArray(line.detail) ? (line.detail as Detail) : {});
-const str = (value: unknown): string | null => (typeof value === "string" ? value : null);
-const num = (value: unknown): number | null => (typeof value === "number" && Number.isFinite(value) ? value : null);
-const plural = (n: number, one: string, many = `${one}s`): string => `${n} ${n === 1 ? one : many}`;
+export const detailOf = (line: RunLogLine): Detail => (typeof line.detail === "object" && line.detail !== null && !Array.isArray(line.detail) ? (line.detail as Detail) : {});
+export const str = (value: unknown): string | null => (typeof value === "string" ? value : null);
+export const num = (value: unknown): number | null => (typeof value === "number" && Number.isFinite(value) ? value : null);
+export const plural = (n: number, one: string, many = `${one}s`): string => `${n} ${n === 1 ? one : many}`;
 /** The local clock time of a log timestamp (written with its own offset): "23:05". */
-const clock = (timestamp: string): string => timestamp.slice(11, 16);
+export const clock = (timestamp: string): string => timestamp.slice(11, 16);
 const dayAndClock = (timestamp: string): string => `${timestamp.slice(0, 10)} ${clock(timestamp)}`;
 
 /** A moment in any ISO form (a durable run's UTC `updatedAt`, say) as "YYYY-MM-DD HH:MM" in the local time of `like`, a log timestamp. */
@@ -36,7 +36,7 @@ function dayAndClockLike(moment: string, like: string): string {
   return dayAndClock(new Date(at + minutes * 60_000).toISOString());
 }
 const usd = (amount: number): string => `$${amount.toFixed(2)}`;
-const is = (line: RunLogLine, agent: string, step: string): boolean => line.agent === agent && line.step === step;
+export const is = (line: RunLogLine, agent: string, step: string): boolean => line.agent === agent && line.step === step;
 
 /** The lines of one shift: from its queue (or start, or resume) line to its finish line. */
 export function shiftLines(all: readonly RunLogLine[], shiftId: string): RunLogLine[] {
@@ -46,9 +46,9 @@ export function shiftLines(all: readonly RunLogLine[], shiftId: string): RunLogL
   return all.slice(begins, finish === -1 ? all.length : finish + 1);
 }
 
-type Build = { target: string; kind: string; status: string; reason: string; pr: number | null; url: string | null; fix: string | null };
+export type Build = { target: string; kind: string; status: string; reason: string; pr: number | null; url: string | null; fix: string | null };
 
-function builds(lines: readonly RunLogLine[]): Build[] {
+export function builds(lines: readonly RunLogLine[]): Build[] {
   const urls = new Map<string, string>();
   for (const l of lines.filter((line) => is(line, "builder", "pr"))) {
     const url = str(detailOf(l).url);
@@ -67,7 +67,7 @@ function builds(lines: readonly RunLogLine[]): Build[] {
  * The last Gatekeeper decision per target, in log order; a target with no decide line takes its outcome
  * from the shift's gatekeeper line, which lists every decision the shift went on.
  */
-function decisions(lines: readonly RunLogLine[]): Map<string, { outcome: string; reason: string }> {
+export function decisions(lines: readonly RunLogLine[]): Map<string, { outcome: string; reason: string }> {
   const found = new Map<string, { outcome: string; reason: string }>();
   for (const l of lines.filter((line) => is(line, "gatekeeper", "decide") && line.target !== null)) {
     found.set(l.target ?? "", { outcome: l.outcome, reason: str(detailOf(l).reason) ?? "" });

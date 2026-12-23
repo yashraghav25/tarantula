@@ -13,7 +13,7 @@ targets:
   - id: aws-bedrock-price-list
     kind: api
     url: "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrock/current/region_index.json"
-    # The page AWS publishes for downloading Price List files programmatically (see README, "Which terms we read").
+    # The page AWS publishes for downloading Price List files programmatically (see docs/DESIGN.md, "Which terms we read").
     terms_url: "https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/using-the-aws-price-list-bulk-api.html"
     fields: [provider, model, region, input_usd_per_1m, output_usd_per_1m, source_url, seen_date]
     min_delay_seconds: 10
@@ -21,7 +21,6 @@ targets:
     follow: { kind: link_map, map: regions, link: currentVersionUrl, only: [us-east-1, us-west-2, eu-central-1], max_pages: 4 }
 
   # The other official Bedrock price list: models the AmazonBedrock list leaves out (OpenAI, Cohere and others).
-  # No extractor yet: the Builder writes it during the shift once the Gatekeeper clears it; no person is needed.
   - id: aws-bedrock-foundation-models
     kind: api
     url: "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonBedrockFoundationModels/current/region_index.json"

@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Good morning: tarantula's night of 2026-12-23</title>
+<meta name="description" content="While you slept, the night crew read the terms of 40 sites, left 5 alone because they said no, and saved 36,353 rows from 31. It built 24 new crawlers, ran 6.9 hours without a restart, and spent $0.22.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20200%20184%22%20width%3D%22200%22%20height%3D%22184%22%20role%3D%22img%22%20aria-label%3D%22tarantula%20mark%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%232F4FE0%22%20stroke-width%3D%2216%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M90%2062L62%2040L70%2010M84%2072L42%2052L20%2024M84%2086L40%2092L10%20122M90%2096L48%20124L32%20172%22%2F%3E%3Cpath%20stroke-width%3D%2210%22%20d%3D%22M94%2056L88%2038%22%2F%3E%3Cg%20transform%3D%22matrix(-1%200%200%201%20200%200)%22%3E%3Cpath%20d%3D%22M90%2062L62%2040L70%2010M84%2072L42%2052L20%2024M84%2086L40%2092L10%20122M90%2096L48%20124L32%20172%22%2F%3E%3Cpath%20stroke-width%3D%2210%22%20d%3D%22M94%2056L88%2038%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3Cellipse%20cx%3D%22100%22%20cy%3D%2278%22%20rx%3D%2224%22%20ry%3D%2227%22%20fill%3D%22%230FA192%22%2F%3E%3Ccircle%20cx%3D%2294%22%20cy%3D%2262%22%20r%3D%223.4%22%20fill%3D%22%231B1E4B%22%2F%3E%3Ccircle%20cx%3D%22106%22%20cy%3D%2262%22%20r%3D%223.4%22%20fill%3D%22%231B1E4B%22%2F%3E%3Ccircle%20cx%3D%22100%22%20cy%3D%22134%22%20r%3D%2235%22%20fill%3D%22%23FF9A3D%22%2F%3E%3Ccircle%20cx%3D%22107.500%22%20cy%3D%22126.500%22%20r%3D%2224.400%22%20fill%3D%22%231B1E4B%22%2F%3E%3C%2Fsvg%3E">
+<style>
+:root {
+  --ink: #1b1e4b;
+  --soft: #4b4e80;
+  --paper: #efecff;
+  --line: #cfc8f3;
+  --cobalt: #2b45d4;
+  --rose: #c21d50;
+  --apricot: #ff9a3d;
+  --sand: #cdb2e2;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1.0625rem/1.55 "Segoe UI Variable Text", "SF Pro Text", "Segoe UI", Roboto, system-ui, sans-serif;
+}
+a { color: var(--cobalt); text-underline-offset: 0.18em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--apricot); outline-offset: 3px; border-radius: 4px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.lettering, #clock { fill: none; stroke: currentcolor; stroke-width: 15; stroke-linecap: round; stroke-linejoin: round; display: block; overflow: visible; }
+.symbols { position: absolute; }
+
+#stage { position: relative; height: 100svh; min-height: 40rem; overflow: hidden; background: var(--sand); transition: color 0.8s; }
+#stage[data-mode="night"] { color: #fff; }
+#scene { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
+.brand { position: absolute; top: 1.5rem; left: clamp(1.25rem, 5vw, 4.5rem); display: flex; align-items: center; gap: 0.6rem; }
+.brand svg { height: 2.4rem; width: auto; }
+.brand .lettering { height: 1.55rem; stroke-width: 16; }
+
+.greeting { position: absolute; top: clamp(6rem, 17vh, 10rem); left: clamp(1.25rem, 5vw, 4.5rem); width: min(27rem, calc(100% - 2.5rem)); pointer-events: none; }
+.greeting a { pointer-events: auto; }
+.greeting h1 { margin: 0; }
+.greeting h1 .lettering { height: clamp(4.4rem, 9.5vw, 7.2rem); }
+.greeting h1 .lettering + .lettering { margin-top: -0.4rem; }
+.greeting p { margin: 1.1rem 0 0; font-size: 1.1875rem; line-height: 1.5; }
+.greeting .to-needs { display: inline-block; padding: 0.6rem 1.1rem; border-radius: 0.6rem; background: var(--rose); color: #fff; font-weight: 600; text-decoration: none; }
+.greeting .to-needs:hover { background: #a01442; }
+.watch { display: none; }
+[data-mode="night"] .hello { display: none; }
+[data-mode="night"] .watch { display: block; }
+#clock { display: flex; align-items: center; gap: 0.55rem; color: #ffe3c2; }
+#clock svg { height: clamp(4.4rem, 9vw, 6.8rem); width: auto; overflow: visible; }
+[data-mode="night"] .brand svg:first-child { filter: brightness(1.5); }
+#caption { min-height: 4.5rem; font-size: 1.3125rem; }
+#caption[data-kind="trouble"] { color: #ffc3d2; }
+
+.player { position: absolute; left: clamp(1.25rem, 5vw, 4.5rem); right: clamp(1.25rem, 5vw, 4.5rem); bottom: 1.4rem; display: grid; grid-template-columns: auto 1fr; gap: 0.6rem 1.4rem; align-items: center; }
+#play { min-width: 10.5rem; padding: 0.75rem 1.2rem; border: 0; border-radius: 0.6rem; background: var(--ink); color: #fff; font-weight: 600; }
+#play:hover { background: #2c307a; }
+[data-mode="night"] #play { background: #ffe3c2; color: var(--ink); }
+.track { position: relative; height: 2.75rem; }
+.track svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.track .bar { fill: currentcolor; opacity: 0.35; }
+.track .made { fill: var(--apricot); }
+.track .trouble { fill: #ff4f7b; }
+#slider { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; background: none; appearance: none; cursor: pointer; }
+#slider::-webkit-slider-thumb { appearance: none; width: 0.9rem; height: 2.75rem; border-radius: 0.45rem; background: #fff; border: 3px solid var(--ink); }
+#slider::-moz-range-thumb { width: 0.6rem; height: 2.4rem; border-radius: 0.45rem; background: #fff; border: 3px solid var(--ink); }
+.legend { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.25rem 1.6rem; margin: 0; padding: 0; list-style: none; font-size: 0.9375rem; }
+.legend li { display: flex; align-items: center; gap: 0.45rem; }
+.legend i { width: 0.8rem; height: 0.8rem; border-radius: 50%; background: var(--swatch); border: 1.5px solid #fff; }
+
+#tip { position: absolute; top: 0; left: 0; margin: 0; padding: 0.2rem 0.6rem; border-radius: 0.4rem; background: var(--ink); color: #fff; font-size: 0.9375rem; white-space: nowrap; pointer-events: none; }
+#card { position: absolute; top: 1.5rem; right: clamp(1.25rem, 3vw, 3rem); width: min(21rem, calc(100% - 2.5rem)); max-height: calc(100% - 12rem); overflow: auto; padding: 1.2rem 1.3rem 1.3rem; border-radius: 1rem; background: #fff; color: var(--ink); }
+#card[hidden], #tip[hidden] { display: none; }
+#card p { margin: 0.35rem 0 0; }
+#card .card-name { margin: 0 2.5rem 0 0; font-size: 1.1875rem; font-weight: 650; overflow-wrap: anywhere; }
+#card button { position: absolute; top: 0.7rem; right: 0.7rem; width: 2.2rem; height: 2.2rem; border: 0; border-radius: 0.5rem; background: var(--paper); font-size: 1.2rem; line-height: 1; }
+#card a { display: inline-block; margin-top: 0.8rem; }
+blockquote { margin: 0.4rem 0 0; padding: 0; font-style: italic; color: var(--soft); overflow-wrap: anywhere; }
+blockquote::before { content: "“"; }
+blockquote::after { content: "”"; }
+
+main { max-width: 66rem; margin: 0 auto; padding: 5rem clamp(1.25rem, 5vw, 3rem) 3rem; }
+section { margin: 0 0 5.5rem; scroll-margin-top: 2rem; }
+h2 { margin: 0 0 1.4rem; }
+h2 .lettering { height: clamp(2.7rem, 6vw, 3.6rem); max-width: 100%; stroke-width: 14; }
+main p { max-width: 42rem; margin: 0 0 1.2rem; }
+.notes { margin: 0; padding: 0; list-style: none; }
+.notes li { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: 0.2rem 2rem; align-items: baseline; padding: 1.05rem 0; border-top: 1.5px solid var(--line); }
+.notes p, .notes blockquote { margin: 0; }
+.source { padding: 0; border: 0; background: none; font-weight: 650; text-align: left; text-decoration: underline; text-decoration-color: var(--line); text-decoration-thickness: 2px; text-underline-offset: 0.22em; overflow-wrap: anywhere; }
+.source:hover { text-decoration-color: var(--cobalt); }
+#needs .notes li { border-color: #f3a9be; }
+#needs { padding: 2.2rem clamp(1.2rem, 4vw, 2.6rem) 1.4rem; margin-inline: calc(clamp(1.2rem, 4vw, 2.6rem) * -1); border-radius: 1.4rem; background: #ffe1e9; }
+.wide { overflow-x: auto; }
+table { width: 100%; min-width: 42rem; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+caption { text-align: left; }
+th, td { padding: 0.6rem 1.2rem 0.6rem 0; text-align: left; vertical-align: baseline; border-top: 1.5px solid var(--line); }
+thead th { border: 0; color: var(--soft); font-weight: 500; }
+tbody th { font-weight: 400; }
+.number { text-align: right; white-space: nowrap; }
+td:last-child, th:last-child { padding-right: 0; }
+.down { color: #0b6e60; }
+.up { color: var(--rose); }
+details summary { cursor: pointer; color: var(--cobalt); font-weight: 600; padding: 0.8rem 0; }
+footer { border-top: 1.5px solid var(--line); padding-top: 1.6rem; color: var(--soft); }
+.flat #stage { height: auto; min-height: 0; padding-bottom: 2rem; }
+.flat #scene, .flat .player { display: none; }
+.flat .greeting { position: static; padding: 6rem 1.25rem 0; }
+
+@media (max-width: 46rem) {
+  .greeting { top: 5rem; }
+  .greeting h1 .lettering { height: 3.7rem; }
+  .greeting p { margin-top: 0.7rem; font-size: 1rem; }
+  #caption { font-size: 1.125rem; }
+  .player { grid-template-columns: 1fr; bottom: 0.9rem; }
+  .track { order: -1; }
+  .legend { font-size: 0.875rem; gap: 0.1rem 1rem; }
+  #card { top: auto; bottom: 0.8rem; right: 1.25rem; max-height: 60%; }
+  .notes li { grid-template-columns: 1fr; }
+  .notes p, .notes blockquote { font-size: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  #stage { transition: none; }
+}
+</style>
+</head>
+<body>
+<svg class="symbols" width="0" height="0" aria-hidden="true"><symbol id="digit-0" viewBox="-8 0 70 108"><path d="M0 39A27 27 0 0 1 54 39V73A27 27 0 0 1 0 73Z"/></symbol><symbol id="digit-1" viewBox="-8 0 70 108"><path d="M12 30L32 12V100"/></symbol><symbol id="digit-2" viewBox="-8 0 70 108"><path d="M2 36A26 26 0 1 1 46 56L2 100H54"/></symbol><symbol id="digit-3" viewBox="-8 0 70 108"><path d="M6 12H50L26 45A27.500 27.500 0 1 1 2 86"/></symbol><symbol id="digit-4" viewBox="-8 0 70 108"><path d="M40 100V12L0 74H54"/></symbol><symbol id="digit-5" viewBox="-8 0 70 108"><path d="M50 12H11L7 49A28 28 0 1 1 3 88"/></symbol><symbol id="digit-6" viewBox="-8 0 70 108"><path d="M42 12L6 55M54 73A27 27 0 1 0 0 73A27 27 0 1 0 54 73"/></symbol><symbol id="digit-7" viewBox="-8 0 70 108"><path d="M0 12H54L20 100"/></symbol><symbol id="digit-8" viewBox="-8 0 70 108"><path d="M27 53A20.500 20.500 0 1 0 27 12A20.500 20.500 0 1 0 27 53A23.500 23.500 0 1 0 27 100A23.500 23.500 0 1 0 27 53"/></symbol><symbol id="digit-9" viewBox="-8 0 70 108"><path d="M48 57L12 100M54 39A27 27 0 1 0 0 39A27 27 0 1 0 54 39"/></symbol></svg>
+<header id="stage" data-mode="morning">
+<canvas id="scene" role="img" aria-label="A desert with a tarantula at its burrow and one silk thread to each of 40 sites. The lists below say the same in words."></canvas>
+<div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 184" width="200" height="184" role="img" aria-label="tarantula mark"><g fill="none" stroke="#2F4FE0" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"><path d="M90 62L62 40L70 10M84 72L42 52L20 24M84 86L40 92L10 122M90 96L48 124L32 172"/><path stroke-width="10" d="M94 56L88 38"/><g transform="matrix(-1 0 0 1 200 0)"><path d="M90 62L62 40L70 10M84 72L42 52L20 24M84 86L40 92L10 122M90 96L48 124L32 172"/><path stroke-width="10" d="M94 56L88 38"/></g></g><ellipse cx="100" cy="78" rx="24" ry="27" fill="#0FA192"/><circle cx="94" cy="62" r="3.4" fill="#1B1E4B"/><circle cx="106" cy="62" r="3.4" fill="#1B1E4B"/><circle cx="100" cy="134" r="35" fill="#FF9A3D"/><circle cx="107.500" cy="126.500" r="24.400" fill="#1B1E4B"/></svg><svg class="lettering" viewBox="0 0 629 140" aria-hidden="true"><path transform="translate(8 0)" d="M12 14V82A18 18 0 0 0 30 100H34M0 42H32"/><path transform="translate(66 0)" d="M60 70A30 30 0 1 0 0 70A30 30 0 1 0 60 70M60 40V100"/><path transform="translate(153 0)" d="M0 40V100M0 68A28 28 0 0 1 28 40H30"/><path transform="translate(205 0)" d="M60 70A30 30 0 1 0 0 70A30 30 0 1 0 60 70M60 40V100"/><path transform="translate(292 0)" d="M0 40V100M0 68A28 28 0 0 1 56 68V100"/><path transform="translate(375 0)" d="M12 14V82A18 18 0 0 0 30 100H34M0 42H32"/><path transform="translate(433 0)" d="M0 40V72A28 28 0 0 0 56 72V40M56 72V100"/><path transform="translate(516 0)" d="M0 8V82A18 18 0 0 0 18 100"/><path transform="translate(561 0)" d="M60 70A30 30 0 1 0 0 70A30 30 0 1 0 60 70M60 40V100"/></svg></div>
+<div class="greeting">
+<div class="hello"><h1 aria-label="Good morning"><svg class="lettering" viewBox="0 0 337 140" aria-hidden="true"><path transform="translate(8 0)" d="M60 70A30 30 0 1 0 0 70A30 30 0 1 0 60 70M60 40V102A28 28 0 0 1 32 130H10"/><path transform="translate(95 0)" d="M60 70A30 30 0 1 0 0 70A30 30 0 1 0 60 70"/><path transform="translate(182 0)" d="M60 70A30 30 0 1 0 0 70A30 30 0 1 0 60 70"/><path transform="translate(269 0)" d="M60 70A30 30 0 1 0 0 70A30 30 0 1 0 60 70M60 8V100"/></svg><svg class="lettering" viewBox="0 0 527 140" aria-hidden="true"><path transform="translate(8 0)" d="M0 40V100M0 63A23 23 0 0 1 46 63V100M46 63A23 23 0 0 1 92 63V100"/><path transform="translate(127 0)" d="M60 70A30 30 0 1 0 0 70A30 30 0 1 0 60 70"/><path transform="translate(214 0)" d="M0 40V100M0 68A28 28 0 0 1 28 40H30"/><path transform="translate(266 0)" d="M0 40V100M0 68A28 28 0 0 1 56 68V100"/><path transform="translate(349 0)" d="M0 40V100M0 13V14"/><path transform="translate(376 0)" d="M0 40V100M0 68A28 28 0 0 1 56 68V100"/><path transform="translate(459 0)" d="M60 70A30 30 0 1 0 0 70A30 30 0 1 0 60 70M60 40V102A28 28 0 0 1 32 130H10"/></svg></h1><p>While you slept, the night crew read the terms of 40 sites, left 5 alone because they said no, and saved 36,353 rows from 31. It built 24 new crawlers, ran 6.9 hours without a restart, and spent $0.22.</p><p><a class="to-needs" href="#needs">5 things need you</a></p></div>
+<div class="watch"><div id="clock" aria-hidden="true"><svg viewBox="-8 0 70 108"><use href="#digit-0"/></svg><svg viewBox="-8 0 70 108"><use href="#digit-0"/></svg><svg viewBox="-10 0 20 108"><path d="M0 48V49M0 88V89"/></svg><svg viewBox="-8 0 70 108"><use href="#digit-0"/></svg><svg viewBox="-8 0 70 108"><use href="#digit-0"/></svg></div><p id="caption"></p></div>
+</div>
+<p id="tip" hidden></p>
+<aside id="card" aria-label="The chosen site" hidden><button type="button" aria-label="Close">×</button><div class="card-body"></div></aside>
+<div class="player">
+<button type="button" id="play">Replay the night</button>
+<div class="track"><svg viewBox="0 0 1000 44" preserveAspectRatio="none" aria-hidden="true"><rect class="bar" y="20" width="1000" height="4"/><rect class="trouble" x="49.4" y="4" width="3" height="36"/><rect class="made" x="57.0" y="12" width="3" height="20"/><rect class="made" x="67.5" y="12" width="3" height="20"/><rect class="made" x="77.1" y="12" width="3" height="20"/><rect class="made" x="83.5" y="12" width="3" height="20"/><rect class="made" x="95.3" y="12" width="3" height="20"/><rect class="made" x="104.0" y="12" width="3" height="20"/><rect class="made" x="116.1" y="12" width="3" height="20"/><rect class="trouble" x="125.3" y="4" width="3" height="36"/><rect class="made" x="139.6" y="12" width="3" height="20"/><rect class="trouble" x="144.3" y="4" width="3" height="36"/><rect class="trouble" x="149.7" y="4" width="3" height="36"/><rect class="made" x="161.9" y="12" width="3" height="20"/><rect class="made" x="170.6" y="12" width="3" height="20"/><rect class="made" x="175.7" y="12" width="3" height="20"/><rect class="made" x="183.7" y="12" width="3" height="20"/><rect class="made" x="191.2" y="12" width="3" height="20"/><rect class="made" x="199.0" y="12" width="3" height="20"/><rect class="made" x="205.6" y="12" width="3" height="20"/><rect class="made" x="212.3" y="12" width="3" height="20"/><rect class="made" x="219.3" y="12" width="3" height="20"/><rect class="made" x="245.1" y="12" width="3" height="20"/><rect class="made" x="252.8" y="12" width="3" height="20"/><rect class="made" x="260.7" y="12" width="3" height="20"/><rect class="made" x="268.1" y="12" width="3" height="20"/><rect class="made" x="276.2" y="12" width="3" height="20"/><rect class="trouble" x="280.3" y="4" width="3" height="36"/><rect class="made" x="288.9" y="12" width="3" height="20"/><rect class="trouble" x="293.6" y="4" width="3" height="36"/><rect class="made" x="301.9" y="12" width="3" height="20"/><rect class="trouble" x="437.9" y="4" width="3" height="36"/><rect class="trouble" x="663.5" y="4" width="3" height="36"/><rect class="trouble" x="874.5" y="4" width="3" height="36"/><rect class="trouble" x="987.0" y="4" width="3" height="36"/></svg><input type="range" id="slider" min="0" max="1000" value="1000" aria-label="Time of night"></div>
+<ul class="legend">
+<li><i style="--swatch:#ff9a3d"></i>Cocoon: data brought home, bigger means more rows</li>
+<li><i style="--swatch:#1b9a7c"></i>Cactus: the site says no</li>
+<li><i style="--swatch:#a7a1d2"></i>Stone: terms unclear, skipped</li>
+<li><i style="--swatch:#ff4f7b"></i>Flag: needs you</li>
+</ul>
+</div>
+</header>
+<main>
+<section id="needs"><h2 aria-label="needs you"><svg class="lettering" viewBox="0 0 702 140" aria-hidden="true"><path transform="translate(8 0)" d="M0 40V100M0 68A28 28 0 0 1 56 68V100"/><path transform="translate(91 0)" d="M0 70H60A30 30 0 1 0 51 91"/><path transform="translate(178 0)" d="M0 70H60A30 30 0 1 0 51 91"/><path transform="translate(265 0)" d="M60 70A30 30 0 1 0 0 70A30 30 0 1 0 60 70M60 8V100"/><path transform="translate(352 0)" d="M42 49C34 38 4 36 4 54C4 73 44 66 44 85C44 104 10 104 0 91"/><path transform="translate(472 0)" d="M0 40L27 98M52 40L18 130"/><path transform="translate(551 0)" d="M60 70A30 30 0 1 0 0 70A30 30 0 1 0 60 70"/><path transform="translate(638 0)" d="M0 40V72A28 28 0 0 0 56 72V40M56 72V100"/></svg></h2><ul class="notes"><li><button type="button" class="source" data-source="aws-transcribe">aws-transcribe</button><p>Pull request 16 is open and failing a check. Fix it or close it. <a href="https://github.com/yashraghav25/tarantula/pull/16">Open pull request 16</a></p></li><li><button type="button" class="source" data-source="azure-retail-prices">azure-retail-prices</button><p>Check that it answers again before the next shift. It turned us away in the last round it was asked.</p></li><li><button type="button" class="source" data-source="cisa-known-exploited">cisa-known-exploited</button><p>Read its terms and decide. The Gatekeeper could not tell whether they allow this.</p></li><li><button type="button" class="source" data-source="bank-of-canada-fx">bank-of-canada-fx</button><p>Read its terms and decide. The Gatekeeper could not tell whether they allow this.</p></li><li><button type="button" class="source" data-source="uk-carbon-intensity">uk-carbon-intensity</button><p>Read its terms and decide. The Gatekeeper could not tell whether they allow this.</p></li></ul></section>
+<section id="wrong"><h2 aria-label="what went wrong"><svg class="lettering" viewBox="0 0 1173 140" aria-hidden="true"><path transform="translate(8 0)" d="M0 40L20 100L40 48L60 100L80 40"/><path transform="translate(115 0)" d="M0 8V100M0 68A28 28 0 0 1 56 68V100"/><path transform="translate(198 0)" d="M60 70A30 30 0 1 0 0 70A30 30 0 1 0 60 70M60 40V100"/><path transform="translate(285 0)" d="M12 14V82A18 18 0 0 0 30 100H34M0 42H32"/><path transform="translate(392 0)" d="M0 40L20 100L40 48L60 100L80 40"/><path transform="translate(499 0)" d="M0 70H60A30 30 0 1 0 51 91"/><path transform="translate(586 0)" d="M0 40V100M0 68A28 28 0 0 1 56 68V100"/><path transform="translate(669 0)" d="M12 14V82A18 18 0 0 0 30 100H34M0 42H32"/><path transform="translate(776 0)" d="M0 40L20 100L40 48L60 100L80 40"/><path transform="translate(883 0)" d="M0 40V100M0 68A28 28 0 0 1 28 40H30"/><path transform="translate(935 0)" d="M60 70A30 30 0 1 0 0 70A30 30 0 1 0 60 70"/><path transform="translate(1022 0)" d="M0 40V100M0 68A28 28 0 0 1 56 68V100"/><path transform="translate(1105 0)" d="M60 70A30 30 0 1 0 0 70A30 30 0 1 0 60 70M60 40V102A28 28 0 0 1 32 130H10"/></svg></h2><ul class="notes"><li><button type="button" class="source" data-source="aws-transcribe">aws-transcribe</button><p>SonarQube failed the first version. Tirion reworked it, then the test suite failed. Red code is never merged, so it stopped there. <a href="https://github.com/yashraghav25/tarantula/pull/16">Open pull request 16</a></p></li><li><button type="button" class="source" data-source="endoflife-kubernetes">endoflife-kubernetes</button><p>SonarQube failed the first version. Tirion reworked it, both checks passed, and it merged. <a href="https://github.com/yashraghav25/tarantula/pull/31">Open pull request 31</a></p></li><li><button type="button" class="source" data-source="nobel-prizes">nobel-prizes</button><p>The test suite failed the first version. Tirion reworked it, both checks passed, and it merged. <a href="https://github.com/yashraghav25/tarantula/pull/32">Open pull request 32</a></p></li><li><button type="button" class="source" data-source="azure-retail-prices">azure-retail-prices</button><p>Turned us away at 05:41 with HTTP 429. The crew never argues with a refusal, so it was not fetched again.</p></li><li><button type="button" class="source" data-source="azure-retail-prices">azure-retail-prices</button><p>Could not be reached in 4 rounds. Each time, the next round tried again.</p></li><li><button type="button" class="source" data-source="aws-bedrock-foundation-models">aws-bedrock-foundation-models</button><p>SonarQube&#39;s check never appeared on pull request 8, so the crew closed and reopened it to ask again. <a href="https://github.com/yashraghav25/tarantula/pull/8">Open pull request 8</a></p></li></ul></section>
+<section id="signs"><h2 aria-label="signs that said no"><svg class="lettering" viewBox="0 0 1203 140" aria-hidden="true"><path transform="translate(8 0)" d="M42 49C34 38 4 36 4 54C4 73 44 66 44 85C44 104 10 104 0 91"/><path transform="translate(79 0)" d="M0 40V100M0 13V14"/><path transform="translate(106 0)" d="M60 70A30 30 0 1 0 0 70A30 30 0 1 0 60 70M60 40V102A28 28 0 0 1 32 130H10"/><path transform="translate(193 0)" d="M0 40V100M0 68A28 28 0 0 1 56 68V100"/><path transform="translate(276 0)" d="M42 49C34 38 4 36 4 54C4 73 44 66 44 85C44 104 10 104 0 91"/><path transform="translate(396 0)" d="M12 14V82A18 18 0 0 0 30 100H34M0 42H32"/><path transform="translate(454 0)" d="M0 8V100M0 68A28 28 0 0 1 56 68V100"/><path transform="translate(537 0)" d="M60 70A30 30 0 1 0 0 70A30 30 0 1 0 60 70M60 40V100"/><path transform="translate(624 0)" d="M12 14V82A18 18 0 0 0 30 100H34M0 42H32"/><path transform="translate(731 0)" d="M42 49C34 38 4 36 4 54C4 73 44 66 44 85C44 104 10 104 0 91"/><path transform="translate(802 0)" d="M60 70A30 30 0 1 0 0 70A30 30 0 1 0 60 70M60 40V100"/><path transform="translate(889 0)" d="M0 40V100M0 13V14"/><path transform="translate(916 0)" d="M60 70A30 30 0 1 0 0 70A30 30 0 1 0 60 70M60 8V100"/><path transform="translate(1052 0)" d="M0 40V100M0 68A28 28 0 0 1 56 68V100"/><path transform="translate(1135 0)" d="M60 70A30 30 0 1 0 0 70A30 30 0 1 0 60 70"/></svg></h2><p>The Gatekeeper reads each site&#39;s robots.txt and terms before anything else may fetch it. These were left alone.</p><ul class="notes"><li><button type="button" class="source" data-source="openai-pricing-page">openai-pricing-page</button><blockquote>Automatically or programmatically extract data or Output (defined below).</blockquote></li><li><button type="button" class="source" data-source="hacker-news-front-page">hacker-news-front-page</button><blockquote>In connection with your use of the Site you will not engage in or use any data mining, robots, scraping or similar data gathering or extraction methods.</blockquote></li><li><button type="button" class="source" data-source="openrouter-models">openrouter-models</button><blockquote>develop, support or use software, devices, scripts, robots or any other means or processes (such as crawlers, browser plugins, add-ons or any other automated technology) to scrape or copy any information on the Site or the Services;</blockquote></li><li><button type="button" class="source" data-source="reddit-machine-learning">reddit-machine-learning</button><p>Its robots.txt turns our crawler away.</p></li><li><button type="button" class="source" data-source="nws-severe-alerts">nws-severe-alerts</button><p>Its robots.txt turns our crawler away.</p></li></ul></section>
+<section><h2 aria-label="prices that moved"><svg class="lettering" viewBox="0 0 1235 140" aria-hidden="true"><path transform="translate(8 0)" d="M60 70A30 30 0 1 0 0 70A30 30 0 1 0 60 70M0 40V130"/><path transform="translate(95 0)" d="M0 40V100M0 68A28 28 0 0 1 28 40H30"/><path transform="translate(147 0)" d="M0 40V100M0 13V14"/><path transform="translate(174 0)" d="M52 50A30 30 0 1 0 52 90"/><path transform="translate(253 0)" d="M0 70H60A30 30 0 1 0 51 91"/><path transform="translate(340 0)" d="M42 49C34 38 4 36 4 54C4 73 44 66 44 85C44 104 10 104 0 91"/><path transform="translate(460 0)" d="M12 14V82A18 18 0 0 0 30 100H34M0 42H32"/><path transform="translate(518 0)" d="M0 8V100M0 68A28 28 0 0 1 56 68V100"/><path transform="translate(601 0)" d="M60 70A30 30 0 1 0 0 70A30 30 0 1 0 60 70M60 40V100"/><path transform="translate(688 0)" d="M12 14V82A18 18 0 0 0 30 100H34M0 42H32"/><path transform="translate(795 0)" d="M0 40V100M0 63A23 23 0 0 1 46 63V100M46 63A23 23 0 0 1 92 63V100"/><path transform="translate(914 0)" d="M60 70A30 30 0 1 0 0 70A30 30 0 1 0 60 70"/><path transform="translate(1001 0)" d="M0 40L26 100L52 40"/><path transform="translate(1080 0)" d="M0 70H60A30 30 0 1 0 51 91"/><path transform="translate(1167 0)" d="M60 70A30 30 0 1 0 0 70A30 30 0 1 0 60 70M60 8V100"/></svg></h2><p>52 model prices changed during the shift, in dollars per million tokens. The biggest moves come first.</p><div class="wide"><table><thead><tr><th scope="col">Provider and model</th><th scope="col">Price</th><th scope="col" class="number">Before</th><th scope="col" class="number">After</th><th scope="col" class="number">Change</th></tr></thead><tbody><tr><th scope="row">TrustedRouter / qwen/qwen3-32b</th><td>output</td><td class="number">0.300675</td><td class="number">0.520115</td><td class="number up">+73%</td></tr><tr><th scope="row">Hugging Face / nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16</th><td>output</td><td class="number">1.2</td><td class="number">2</td><td class="number up">+67%</td></tr><tr><th scope="row">Hugging Face / deepseek-ai/DeepSeek-V4.1-Flash-1214</th><td>output</td><td class="number">0.22</td><td class="number">0.08</td><td class="number down">−64%</td></tr><tr><th scope="row">NanoGPT / nvidia/nemotron-3-super-120b-a12b</th><td>output</td><td class="number">0.25</td><td class="number">0.4</td><td class="number up">+60%</td></tr><tr><th scope="row">NanoGPT / nvidia/nemotron-3-super-120b-a12b:thinking</th><td>output</td><td class="number">0.25</td><td class="number">0.4</td><td class="number up">+60%</td></tr><tr><th scope="row">NanoGPT / deepseek/deepseek-v4.1-flash-1017-abliterated:thinking</th><td>input</td><td class="number">0.375</td><td class="number">0.1875</td><td class="number down">−50%</td></tr><tr><th scope="row">NanoGPT / deepseek/deepseek-v4.1-flash-1017-abliterated:thinking</th><td>output</td><td class="number">1.5</td><td class="number">0.75</td><td class="number down">−50%</td></tr><tr><th scope="row">NanoGPT / deepseek/deepseek-v4.1-flash-1017-abliterated</th><td>input</td><td class="number">0.375</td><td class="number">0.1875</td><td class="number down">−50%</td></tr><tr><th scope="row">NanoGPT / deepseek/deepseek-v4.1-flash-1017-abliterated</th><td>output</td><td class="number">1.5</td><td class="number">0.75</td><td class="number down">−50%</td></tr><tr><th scope="row">NanoGPT / obliteratus/kimi-k3.1-pro-obliterated</th><td>input</td><td class="number">2</td><td class="number">1</td><td class="number down">−50%</td></tr><tr><th scope="row">NanoGPT / obliteratus/kimi-k3.1-pro-obliterated</th><td>output</td><td class="number">10</td><td class="number">5</td><td class="number down">−50%</td></tr><tr><th scope="row">NanoGPT / nvidia/nemotron-3-super-120b-a12b</th><td>input</td><td class="number">0.05</td><td class="number">0.075</td><td class="number up">+50%</td></tr></tbody></table></div><details><summary>Show the other 40</summary><div class="wide"><table><thead><tr><th scope="col">Provider and model</th><th scope="col">Price</th><th scope="col" class="number">Before</th><th scope="col" class="number">After</th><th scope="col" class="number">Change</th></tr></thead><tbody><tr><th scope="row">NanoGPT / nvidia/nemotron-3-super-120b-a12b:thinking</th><td>input</td><td class="number">0.05</td><td class="number">0.075</td><td class="number up">+50%</td></tr><tr><th scope="row">GreenPT / kimi-k3.1-pro</th><td>input</td><td class="number">3.762</td><td class="number">2.312064</td><td class="number down">−39%</td></tr><tr><th scope="row">GreenPT / kimi-k3.1-pro</th><td>output</td><td class="number">18.81</td><td class="number">11.56032</td><td class="number down">−39%</td></tr><tr><th scope="row">Hugging Face / nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16</th><td>input</td><td class="number">0.3</td><td class="number">0.25</td><td class="number down">−17%</td></tr><tr><th scope="row">Hugging Face / deepseek-ai/DeepSeek-V4.1-Flash-1214</th><td>input</td><td class="number">0.035</td><td class="number">0.04</td><td class="number up">+14%</td></tr><tr><th scope="row">Inceptron / zai-org/GLM-5.3</th><td>output</td><td class="number">1.98</td><td class="number">2.2</td><td class="number up">+11%</td></tr><tr><th scope="row">SayGM / gpt-5.4-nano</th><td>output</td><td class="number">1.133</td><td class="number">1.03</td><td class="number down">−9%</td></tr><tr><th scope="row">SayGM / gpt-6.2-sol</th><td>input</td><td class="number">1.8128</td><td class="number">1.648</td><td class="number down">−9%</td></tr><tr><th scope="row">SayGM / gpt-6.2-sol</th><td>output</td><td class="number">9.064</td><td class="number">8.24</td><td class="number down">−9%</td></tr><tr><th scope="row">SayGM / gpt-5.4</th><td>input</td><td class="number">2.266</td><td class="number">2.06</td><td class="number down">−9%</td></tr><tr><th scope="row">SayGM / gpt-5.4</th><td>output</td><td class="number">13.596</td><td class="number">12.36</td><td class="number down">−9%</td></tr><tr><th scope="row">SayGM / gpt-6.3-astra</th><td>input</td><td class="number">7.2512</td><td class="number">6.592</td><td class="number down">−9%</td></tr><tr><th scope="row">SayGM / gpt-6.3-astra</th><td>output</td><td class="number">36.256</td><td class="number">32.96</td><td class="number down">−9%</td></tr><tr><th scope="row">SayGM / gpt-6.1-terra</th><td>input</td><td class="number">0.9064</td><td class="number">0.824</td><td class="number down">−9%</td></tr><tr><th scope="row">SayGM / gpt-6.1-terra</th><td>output</td><td class="number">4.532</td><td class="number">4.12</td><td class="number down">−9%</td></tr><tr><th scope="row">SayGM / gpt-6.2-astra</th><td>input</td><td class="number">7.2512</td><td class="number">6.592</td><td class="number down">−9%</td></tr><tr><th scope="row">SayGM / gpt-6.2-astra</th><td>output</td><td class="number">36.256</td><td class="number">32.96</td><td class="number down">−9%</td></tr><tr><th scope="row">SayGM / gpt-5.4-nano</th><td>input</td><td class="number">0.18128</td><td class="number">0.1648</td><td class="number down">−9%</td></tr><tr><th scope="row">SayGM / gpt-5.6-luna</th><td>input</td><td class="number">0.18128</td><td class="number">0.1648</td><td class="number down">−9%</td></tr><tr><th scope="row">SayGM / gpt-5.6-luna</th><td>output</td><td class="number">1.08768</td><td class="number">0.9888</td><td class="number down">−9%</td></tr><tr><th scope="row">Hugging Face / deepseek-ai/DeepSeek-V4-Pro</th><td>input</td><td class="number">0.888188</td><td class="number">0.814586</td><td class="number down">−8%</td></tr><tr><th scope="row">TrustedRouter / qwen/qwen3-32b</th><td>input</td><td class="number">0.100225</td><td class="number">0.10761</td><td class="number up">+7%</td></tr><tr><th scope="row">Hugging Face / google/gemma-4-26B-A4B-it</th><td>input</td><td class="number">0.08</td><td class="number">0.075</td><td class="number down">−6%</td></tr><tr><th scope="row">SayGM / gpt-5.6-terra</th><td>input</td><td class="number">1.8128</td><td class="number">1.7304</td><td class="number down">−5%</td></tr><tr><th scope="row">SayGM / gpt-5.6-sol</th><td>input</td><td class="number">4.532</td><td class="number">4.326</td><td class="number down">−5%</td></tr><tr><th scope="row">SayGM / gpt-5.6-sol</th><td>output</td><td class="number">27.192</td><td class="number">25.956</td><td class="number down">−5%</td></tr><tr><th scope="row">SayGM / gpt-6-luna</th><td>output</td><td class="number">0.4532</td><td class="number">0.4326</td><td class="number down">−5%</td></tr><tr><th scope="row">SayGM / gpt-6.1-sol</th><td>input</td><td class="number">1.8128</td><td class="number">1.7304</td><td class="number down">−5%</td></tr><tr><th scope="row">SayGM / gpt-6.1-sol</th><td>output</td><td class="number">9.064</td><td class="number">8.652</td><td class="number down">−5%</td></tr><tr><th scope="row">SayGM / gpt-6-sol</th><td>input</td><td class="number">1.8128</td><td class="number">1.7304</td><td class="number down">−5%</td></tr><tr><th scope="row">SayGM / gpt-6-luna</th><td>input</td><td class="number">0.09064</td><td class="number">0.08652</td><td class="number down">−5%</td></tr><tr><th scope="row">SayGM / gpt-5.6-terra</th><td>output</td><td class="number">10.8768</td><td class="number">10.3824</td><td class="number down">−5%</td></tr><tr><th scope="row">Hugging Face / deepseek-ai/DeepSeek-V4-Pro</th><td>output</td><td class="number">1.5082</td><td class="number">1.5581</td><td class="number up">+3%</td></tr><tr><th scope="row">Hugging Face / google/gemma-4-26B-A4B-it</th><td>output</td><td class="number">0.22</td><td class="number">0.225</td><td class="number up">+2%</td></tr><tr><th scope="row">Obscurify.ai / z-ai/glm-5.3-flash</th><td>output</td><td class="number">0.3055</td><td class="number">0.312</td><td class="number up">+2%</td></tr><tr><th scope="row">Obscurify.ai / z-ai/glm-5.3-flash</th><td>input</td><td class="number">0.082875</td><td class="number">0.0845</td><td class="number up">+2%</td></tr><tr><th scope="row">Hugging Face / Amazon-FMR/Ergo</th><td>output</td><td class="number">2.668</td><td class="number">2.63</td><td class="number down">−1%</td></tr><tr><th scope="row">Respan / deepseek-v4-pro</th><td>input</td><td class="number">0.888188</td><td class="number">0.87725</td><td class="number down">−1%</td></tr><tr><th scope="row">Hugging Face / Qwen/Qwen3.6-35B-A3B</th><td>output</td><td class="number">0.89</td><td class="number">0.88</td><td class="number down">−1%</td></tr><tr><th scope="row">Hugging Face / Amazon-FMR/Ergo</th><td>input</td><td class="number">0.878</td><td class="number">0.869</td><td class="number down">−1%</td></tr></tbody></table></div></details></section>
+<section id="sites"><h2 aria-label="every site"><svg class="lettering" viewBox="0 0 665 140" aria-hidden="true"><path transform="translate(8 0)" d="M0 70H60A30 30 0 1 0 51 91"/><path transform="translate(95 0)" d="M0 40L26 100L52 40"/><path transform="translate(174 0)" d="M0 70H60A30 30 0 1 0 51 91"/><path transform="translate(261 0)" d="M0 40V100M0 68A28 28 0 0 1 28 40H30"/><path transform="translate(313 0)" d="M0 40L27 98M52 40L18 130"/><path transform="translate(441 0)" d="M42 49C34 38 4 36 4 54C4 73 44 66 44 85C44 104 10 104 0 91"/><path transform="translate(512 0)" d="M0 40V100M0 13V14"/><path transform="translate(539 0)" d="M12 14V82A18 18 0 0 0 30 100H34M0 42H32"/><path transform="translate(597 0)" d="M0 70H60A30 30 0 1 0 51 91"/></svg></h2><p>Choose a site to see it in the desert. A site's rows are saved in full on each date, so one collected before and after midnight counts twice.</p><div class="wide"><table><thead><tr><th scope="col">Site</th><th scope="col">Terms</th><th scope="col">Crawler</th><th scope="col" class="number">Rows saved</th><th scope="col" class="number">Model cost</th></tr></thead><tbody><tr><th scope="row"><button type="button" class="source" data-source="azure-retail-prices">azure-retail-prices</button></th><td>Allowed</td><td>Had one already</td><td class="number">2,682</td><td class="number">$0.0017</td></tr><tr><th scope="row"><button type="button" class="source" data-source="aws-bedrock-price-list">aws-bedrock-price-list</button></th><td>Allowed</td><td>Had one already</td><td class="number">384</td><td class="number">$0.0009</td></tr><tr><th scope="row"><button type="button" class="source" data-source="aws-bedrock-foundation-models">aws-bedrock-foundation-models</button></th><td>Allowed</td><td><a href="https://github.com/yashraghav25/tarantula/pull/8">Built, PR 8</a></td><td class="number">234</td><td class="number">$0.0149</td></tr><tr><th scope="row"><button type="button" class="source" data-source="noaa-solar-wind">noaa-solar-wind</button></th><td>Allowed</td><td><a href="https://github.com/yashraghav25/tarantula/pull/9">Built, PR 9</a></td><td class="number">9</td><td class="number">$0.0068</td></tr><tr><th scope="row"><button type="button" class="source" data-source="crossref-new-works">crossref-new-works</button></th><td>Allowed</td><td><a href="https://github.com/yashraghav25/tarantula/pull/10">Built, PR 10</a></td><td class="number">159</td><td class="number">$0.0070</td></tr><tr><th scope="row"><button type="button" class="source" data-source="models-dev-prices">models-dev-prices</button></th><td>Allowed</td><td><a href="https://github.com/yashraghav25/tarantula/pull/11">Built, PR 11</a></td><td class="number">20,624</td><td class="number">$0.0115</td></tr><tr><th scope="row"><button type="button" class="source" data-source="litellm-prices">litellm-prices</button></th><td>Allowed</td><td><a href="https://github.com/yashraghav25/tarantula/pull/12">Built, PR 12</a></td><td class="number">10,510</td><td class="number">$0.0080</td></tr><tr><th scope="row"><button type="button" class="source" data-source="noaa-kp-index">noaa-kp-index</button></th><td>Allowed</td><td>Had one already</td><td class="number">126</td><td class="number">$0.0000</td></tr><tr><th scope="row"><button type="button" class="source" data-source="noaa-space-alerts">noaa-space-alerts</button></th><td>Allowed</td><td><a href="https://github.com/yashraghav25/tarantula/pull/13">Built, PR 13</a></td><td class="number">84</td><td class="number">$0.0043</td></tr><tr><th scope="row"><button type="button" class="source" data-source="federal-register-latest">federal-register-latest</button></th><td>Allowed</td><td><a href="https://github.com/yashraghav25/tarantula/pull/14">Built, PR 14</a></td><td class="number">100</td><td class="number">$0.0058</td></tr><tr><th scope="row"><button type="button" class="source" data-source="aws-polly">aws-polly</button></th><td>Allowed</td><td><a href="https://github.com/yashraghav25/tarantula/pull/15">Built, PR 15</a></td><td class="number">5</td><td class="number">$0.0065</td></tr><tr><th scope="row"><button type="button" class="source" data-source="aws-transcribe">aws-transcribe</button></th><td>Allowed</td><td><a href="https://github.com/yashraghav25/tarantula/pull/16">Needs you, PR 16</a></td><td class="number">0</td><td class="number">$0.0161</td></tr><tr><th scope="row"><button type="button" class="source" data-source="aws-translate">aws-translate</button></th><td>Allowed</td><td><a href="https://github.com/yashraghav25/tarantula/pull/17">Built, PR 17</a></td><td class="number">5</td><td class="number">$0.0073</td></tr><tr><th scope="row"><button type="button" class="source" data-source="aws-comprehend">aws-comprehend</button></th><td>Allowed</td><td><a href="https://github.com/yashraghav25/tarantula/pull/18">Built, PR 18</a></td><td class="number">48</td><td class="number">$0.0066</td></tr><tr><th scope="row"><button type="button" class="source" data-source="aws-rekognition">aws-rekognition</button></th><td>Allowed</td><td><a href="https://github.com/yashraghav25/tarantula/pull/19">Built, PR 19</a></td><td class="number">41</td><td class="number">$0.0064</td></tr><tr><th scope="row"><button type="button" class="source" data-source="aws-textract">aws-textract</button></th><td>Allowed</td><td><a href="https://github.com/yashraghav25/tarantula/pull/20">Built, PR 20</a></td><td class="number">66</td><td class="number">$0.0068</td></tr><tr><th scope="row"><button type="button" class="source" data-source="aws-kendra">aws-kendra</button></th><td>Allowed</td><td><a href="https://github.com/yashraghav25/tarantula/pull/21">Built, PR 21</a></td><td class="number">15</td><td class="number">$0.0052</td></tr><tr><th scope="row"><button type="button" class="source" data-source="aws-lambda">aws-lambda</button></th><td>Allowed</td><td><a href="https://github.com/yashraghav25/tarantula/pull/22">Built, PR 22</a></td><td class="number">611</td><td class="number">$0.0083</td></tr><tr><th scope="row"><button type="button" class="source" data-source="frankfurter-rates">frankfurter-rates</button></th><td>Allowed</td><td><a href="https://github.com/yashraghav25/tarantula/pull/23">Built, PR 23</a></td><td class="number">29</td><td class="number">$0.0051</td></tr><tr><th scope="row"><button type="button" class="source" data-source="us-treasury-debt">us-treasury-debt</button></th><td>Allowed</td><td><a href="https://github.com/yashraghav25/tarantula/pull/24">Built, PR 24</a></td><td class="number">30</td><td class="number">$0.0072</td></tr><tr><th scope="row"><button type="button" class="source" data-source="us-treasury-rates">us-treasury-rates</button></th><td>Allowed</td><td><a href="https://github.com/yashraghav25/tarantula/pull/25">Built, PR 25</a></td><td class="number">50</td><td class="number">$0.0054</td></tr><tr><th scope="row"><button type="button" class="source" data-source="us-treasury-exchange-rates">us-treasury-exchange-rates</button></th><td>Allowed</td><td><a href="https://github.com/yashraghav25/tarantula/pull/26">Built, PR 26</a></td><td class="number">100</td><td class="number">$0.0051</td></tr><tr><th scope="row"><button type="button" class="source" data-source="openfda-food-recalls">openfda-food-recalls</button></th><td>Allowed</td><td><a href="https://github.com/yashraghav25/tarantula/pull/27">Built, PR 27</a></td><td class="number">49</td><td class="number">$0.0070</td></tr><tr><th scope="row"><button type="button" class="source" data-source="openfda-drug-recalls">openfda-drug-recalls</button></th><td>Allowed</td><td><a href="https://github.com/yashraghav25/tarantula/pull/28">Built, PR 28</a></td><td class="number">49</td><td class="number">$0.0069</td></tr><tr><th scope="row"><button type="button" class="source" data-source="openfda-device-recalls">openfda-device-recalls</button></th><td>Allowed</td><td><a href="https://github.com/yashraghav25/tarantula/pull/29">Built, PR 29</a></td><td class="number">50</td><td class="number">$0.0050</td></tr><tr><th scope="row"><button type="button" class="source" data-source="openfda-drug-shortages">openfda-drug-shortages</button></th><td>Allowed</td><td><a href="https://github.com/yashraghav25/tarantula/pull/30">Built, PR 30</a></td><td class="number">50</td><td class="number">$0.0061</td></tr><tr><th scope="row"><button type="button" class="source" data-source="endoflife-nodejs">endoflife-nodejs</button></th><td>Allowed</td><td>Had one already</td><td class="number">26</td><td class="number">$0.0009</td></tr><tr><th scope="row"><button type="button" class="source" data-source="endoflife-python">endoflife-python</button></th><td>Allowed</td><td>Had one already</td><td class="number">23</td><td class="number">$0.0000</td></tr><tr><th scope="row"><button type="button" class="source" data-source="endoflife-postgresql">endoflife-postgresql</button></th><td>Allowed</td><td>Had one already</td><td class="number">33</td><td class="number">$0.0000</td></tr><tr><th scope="row"><button type="button" class="source" data-source="endoflife-kubernetes">endoflife-kubernetes</button></th><td>Allowed</td><td><a href="https://github.com/yashraghav25/tarantula/pull/31">Built, second version, PR 31</a></td><td class="number">37</td><td class="number">$0.0142</td></tr><tr><th scope="row"><button type="button" class="source" data-source="nobel-prizes">nobel-prizes</button></th><td>Allowed</td><td><a href="https://github.com/yashraghav25/tarantula/pull/32">Built, second version, PR 32</a></td><td class="number">105</td><td class="number">$0.0123</td></tr><tr><th scope="row"><button type="button" class="source" data-source="met-museum-departments">met-museum-departments</button></th><td>Allowed</td><td>Had one already</td><td class="number">19</td><td class="number">$0.0024</td></tr><tr><th scope="row"><button type="button" class="source" data-source="openai-pricing-page">openai-pricing-page</button></th><td>Says no</td><td>None</td><td class="number">0</td><td class="number">$0.0014</td></tr><tr><th scope="row"><button type="button" class="source" data-source="hacker-news-front-page">hacker-news-front-page</button></th><td>Says no</td><td>None</td><td class="number">0</td><td class="number">$0.0033</td></tr><tr><th scope="row"><button type="button" class="source" data-source="openrouter-models">openrouter-models</button></th><td>Says no</td><td>None</td><td class="number">0</td><td class="number">$0.0030</td></tr><tr><th scope="row"><button type="button" class="source" data-source="reddit-machine-learning">reddit-machine-learning</button></th><td>Says no</td><td>None</td><td class="number">0</td><td class="number">$0.0000</td></tr><tr><th scope="row"><button type="button" class="source" data-source="nws-severe-alerts">nws-severe-alerts</button></th><td>Says no</td><td>None</td><td class="number">0</td><td class="number">$0.0000</td></tr><tr><th scope="row"><button type="button" class="source" data-source="cisa-known-exploited">cisa-known-exploited</button></th><td>Unclear</td><td>None</td><td class="number">0</td><td class="number">$0.0030</td></tr><tr><th scope="row"><button type="button" class="source" data-source="bank-of-canada-fx">bank-of-canada-fx</button></th><td>Unclear</td><td>None</td><td class="number">0</td><td class="number">$0.0020</td></tr><tr><th scope="row"><button type="button" class="source" data-source="uk-carbon-intensity">uk-carbon-intensity</button></th><td>Unclear</td><td>None</td><td class="number">0</td><td class="number">$0.0013</td></tr></tbody></table></div></section>
+<footer><p>Written by code from the run log of shift 20261222-2251. No model wrote or edited it. The same night in plain text is in 20261222-2251-morning-report.md.</p></footer>
+</main>
+<script type="application/json" id="night">{"shift":"20261222-2251","date":"2026-12-23","startedAt":1797960070460,"endedAt":1797985025178,"hours":6.931866111111111,"finished":true,"resumed":0,"rounds":10,"rows":36353,"cost":0.21554199999999998,"sources":[{"id":"azure-retail-prices","outcome":"cleared","quote":"Unless otherwise specified, the Services are for your personal and non-commercial use.","reason":"the model found the terms unclear; approved by Yash Raghav for these terms","decidedAt":1797960078265,"rows":2682,"cost":0.001693,"build":null,"collections":[{"at":1797960722778,"saved":1341},{"at":1797965747024,"saved":1341}]},{"id":"aws-bedrock-price-list","outcome":"cleared","quote":"We recommend that you use the AWS Price List Bulk API to find and download price list files programmatically.","reason":"the terms allow it: \"We recommend that you use the AWS Price List Bulk API to find and download price list files programmatically.\" (found word for word in tonight's terms)","decidedAt":1797960084291,"rows":384,"cost":0.000853,"build":null,"collections":[{"at":1797960756690,"saved":192},{"at":1797965779042,"saved":192}]},{"id":"aws-bedrock-foundation-models","outcome":"cleared","quote":"We recommend that you use the AWS Price List Bulk API to find and download price list files programmatically.","reason":"the terms allow it: \"We recommend that you use the AWS Price List Bulk API to find and download price list files programmatically.\" (found word for word in tonight's terms)","decidedAt":1797960089625,"rows":234,"cost":0.014937,"build":{"startedAt":1797960822122,"endedAt":1797961493086,"status":"merged","pr":8,"url":"https://github.com/yashraghav25/tarantula/pull/8","fixed":false},"collections":[{"at":1797963270342,"saved":117},{"at":1797965821842,"saved":117}]},{"id":"noaa-solar-wind","outcome":"cleared","quote":"The information on National Weather Service (NWS) Web pages are in the public domain, unless specifically noted otherwise, and may be used without charge for any lawful purpose so long as you do not: 1) claim it is your own (e.g., by claiming copyright for NWS information -- see below), 2) use it in a manner that implies an endorsement or affiliation with NOAA/NWS, or 3) modify its content and then present it as official government material.","reason":"the terms allow it: \"The information on National Weather Service (NWS) Web pages are in the public domain, unless specifically noted otherwise, and may be used without charge for any lawful purpose so long as you do not: 1) claim it is your own (e.g., by claiming copyright for NWS information -- see below), 2) use it in a manner that implies an endorsement or affiliation with NOAA/NWS, or 3) modify its content and then present it as official government material.\" (found word for word in tonight's terms)","decidedAt":1797960096029,"rows":9,"cost":0.006799,"build":{"startedAt":1797961494030,"endedAt":1797961754347,"status":"merged","pr":9,"url":"https://github.com/yashraghav25/tarantula/pull/9","fixed":false},"collections":[{"at":1797963270997,"saved":1},{"at":1797965822618,"saved":1},{"at":1797968450410,"saved":1},{"at":1797971072616,"saved":1},{"at":1797973943676,"saved":1},{"at":1797976701646,"saved":1},{"at":1797979373658,"saved":1},{"at":1797981967173,"saved":1},{"at":1797984775753,"saved":1}]},{"id":"crossref-new-works","outcome":"cleared","quote":"No sign-up is required to use the REST API, and almost none of the metadata is subject to copyright, and you may use it for any purpose.","reason":"the terms allow it: \"No sign-up is required to use the REST API, and almost none of the metadata is subject to copyright, and you may use it for any purpose.\" (found word for word in tonight's terms)","decidedAt":1797960104564,"rows":159,"cost":0.006975,"build":{"startedAt":1797961764733,"endedAt":1797961994079,"status":"merged","pr":10,"url":"https://github.com/yashraghav25/tarantula/pull/10","fixed":false},"collections":[{"at":1797963278691,"saved":19},{"at":1797965829183,"saved":20},{"at":1797968456959,"saved":20},{"at":1797971078152,"saved":20},{"at":1797973949577,"saved":20},{"at":1797979377761,"saved":20},{"at":1797981971146,"saved":20},{"at":1797984781571,"saved":20}]},{"id":"models-dev-prices","outcome":"cleared","quote":"Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:","reason":"the terms allow it: \"Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\" (found word for word in tonight's terms)","decidedAt":1797960122131,"rows":20624,"cost":0.011472,"build":{"startedAt":1797961998326,"endedAt":1797962154037,"status":"merged","pr":11,"url":"https://github.com/yashraghav25/tarantula/pull/11","fixed":false},"collections":[{"at":1797963280385,"saved":10302},{"at":1797965830918,"saved":10310},{"at":1797968458825,"saved":12}]},{"id":"litellm-prices","outcome":"cleared","quote":"Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:","reason":"the terms allow it: \"Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\" (found word for word in tonight's terms)","decidedAt":1797960142121,"rows":10510,"cost":0.008033,"build":{"startedAt":1797962155035,"endedAt":1797962448738,"status":"merged","pr":12,"url":"https://github.com/yashraghav25/tarantula/pull/12","fixed":false},"collections":[{"at":1797963281356,"saved":5254},{"at":1797965831393,"saved":5256}]},{"id":"noaa-kp-index","outcome":"cleared","quote":"The information on National Weather Service (NWS) Web pages are in the public domain, unless specifically noted otherwise, and may be used without charge for any lawful purpose so long as you do not: 1) claim it is your own (e.g., by claiming copyright for NWS information -- see below), 2) use it in a manner that implies an endorsement or affiliation with NOAA/NWS, or 3) modify its content and then present it as official government material.","reason":"the terms allow it: \"The information on National Weather Service (NWS) Web pages are in the public domain, unless specifically noted otherwise, and may be used without charge for any lawful purpose so long as you do not: 1) claim it is your own (e.g., by claiming copyright for NWS information -- see below), 2) use it in a manner that implies an endorsement or affiliation with NOAA/NWS, or 3) modify its content and then present it as official government material.\" (found word for word in tonight's terms)","decidedAt":1797960142315,"rows":126,"cost":0,"build":null,"collections":[{"at":1797960757356,"saved":61},{"at":1797963281954,"saved":1},{"at":1797965833043,"saved":62},{"at":1797973954629,"saved":1},{"at":1797984786741,"saved":1}]},{"id":"noaa-space-alerts","outcome":"cleared","quote":"The information on National Weather Service (NWS) Web pages are in the public domain, unless specifically noted otherwise, and may be used without charge for any lawful purpose so long as you do not: 1) claim it is your own (e.g., by claiming copyright for NWS information -- see below), 2) use it in a manner that implies an endorsement or affiliation with NOAA/NWS, or 3) modify its content and then present it as official government material.","reason":"the terms allow it: \"The information on National Weather Service (NWS) Web pages are in the public domain, unless specifically noted otherwise, and may be used without charge for any lawful purpose so long as you do not: 1) claim it is your own (e.g., by claiming copyright for NWS information -- see below), 2) use it in a manner that implies an endorsement or affiliation with NOAA/NWS, or 3) modify its content and then present it as official government material.\" (found word for word in tonight's terms)","decidedAt":1797960152446,"rows":84,"cost":0.004316,"build":{"startedAt":1797962449570,"endedAt":1797962664726,"status":"merged","pr":13,"url":"https://github.com/yashraghav25/tarantula/pull/13","fixed":false},"collections":[{"at":1797963292935,"saved":42},{"at":1797965843482,"saved":42}]},{"id":"federal-register-latest","outcome":"cleared","quote":"Due to aggressive automated scraping of FederalRegister.gov and eCFR.gov, programmatic access to these sites is limited to access to our extensive developer APIs.","reason":"the terms allow it: \"Due to aggressive automated scraping of FederalRegister.gov and eCFR.gov, programmatic access to these sites is limited to access to our extensive developer APIs.\" (found word for word in tonight's terms)","decidedAt":1797960170740,"rows":100,"cost":0.005822,"build":{"startedAt":1797962665918,"endedAt":1797962967184,"status":"merged","pr":14,"url":"https://github.com/yashraghav25/tarantula/pull/14","fixed":false},"collections":[{"at":1797963293812,"saved":50},{"at":1797965844313,"saved":50}]},{"id":"aws-polly","outcome":"cleared","quote":"We recommend that you use the AWS Price List Bulk API to find and download price list files programmatically.","reason":"the terms allow it: \"We recommend that you use the AWS Price List Bulk API to find and download price list files programmatically.\" (found word for word in tonight's terms)","decidedAt":1797960170899,"rows":5,"cost":0.006456,"build":{"startedAt":1797963304919,"endedAt":1797963554869,"status":"merged","pr":15,"url":"https://github.com/yashraghav25/tarantula/pull/15","fixed":false},"collections":[{"at":1797965855482,"saved":5}]},{"id":"aws-transcribe","outcome":"cleared","quote":"We recommend that you use the AWS Price List Bulk API to find and download price list files programmatically.","reason":"the terms allow it: \"We recommend that you use the AWS Price List Bulk API to find and download price list files programmatically.\" (found word for word in tonight's terms)","decidedAt":1797960180977,"rows":0,"cost":0.016063,"build":{"startedAt":1797963566704,"endedAt":1797963812762,"status":"needs_human","pr":16,"url":"https://github.com/yashraghav25/tarantula/pull/16","fixed":true},"collections":[]},{"id":"aws-translate","outcome":"cleared","quote":"We recommend that you use the AWS Price List Bulk API to find and download price list files programmatically.","reason":"the terms allow it: \"We recommend that you use the AWS Price List Bulk API to find and download price list files programmatically.\" (found word for word in tonight's terms)","decidedAt":1797960191114,"rows":5,"cost":0.007347,"build":{"startedAt":1797963823718,"endedAt":1797964109549,"status":"merged","pr":17,"url":"https://github.com/yashraghav25/tarantula/pull/17","fixed":false},"collections":[{"at":1797965876164,"saved":5}]},{"id":"aws-comprehend","outcome":"cleared","quote":"We recommend that you use the AWS Price List Bulk API to find and download price list files programmatically.","reason":"the terms allow it: \"We recommend that you use the AWS Price List Bulk API to find and download price list files programmatically.\" (found word for word in tonight's terms)","decidedAt":1797960201197,"rows":48,"cost":0.006585,"build":{"startedAt":1797964120988,"endedAt":1797964326880,"status":"merged","pr":18,"url":"https://github.com/yashraghav25/tarantula/pull/18","fixed":false},"collections":[{"at":1797965897021,"saved":48}]},{"id":"aws-rekognition","outcome":"cleared","quote":"We recommend that you use the AWS Price List Bulk API to find and download price list files programmatically.","reason":"the terms allow it: \"We recommend that you use the AWS Price List Bulk API to find and download price list files programmatically.\" (found word for word in tonight's terms)","decidedAt":1797960211305,"rows":41,"cost":0.006367,"build":{"startedAt":1797964337888,"endedAt":1797964454933,"status":"merged","pr":19,"url":"https://github.com/yashraghav25/tarantula/pull/19","fixed":false},"collections":[{"at":1797965918253,"saved":41}]},{"id":"aws-textract","outcome":"cleared","quote":"We recommend that you use the AWS Price List Bulk API to find and download price list files programmatically.","reason":"the terms allow it: \"We recommend that you use the AWS Price List Bulk API to find and download price list files programmatically.\" (found word for word in tonight's terms)","decidedAt":1797960221375,"rows":66,"cost":0.006785,"build":{"startedAt":1797964466155,"endedAt":1797964655023,"status":"merged","pr":20,"url":"https://github.com/yashraghav25/tarantula/pull/20","fixed":false},"collections":[{"at":1797965939318,"saved":66}]},{"id":"aws-kendra","outcome":"cleared","quote":"We recommend that you use the AWS Price List Bulk API to find and download price list files programmatically.","reason":"the terms allow it: \"We recommend that you use the AWS Price List Bulk API to find and download price list files programmatically.\" (found word for word in tonight's terms)","decidedAt":1797960231448,"rows":15,"cost":0.005207,"build":{"startedAt":1797964666034,"endedAt":1797964843023,"status":"merged","pr":21,"url":"https://github.com/yashraghav25/tarantula/pull/21","fixed":false},"collections":[{"at":1797965960017,"saved":15}]},{"id":"aws-lambda","outcome":"cleared","quote":"We recommend that you use the AWS Price List Bulk API to find and download price list files programmatically.","reason":"the terms allow it: \"We recommend that you use the AWS Price List Bulk API to find and download price list files programmatically.\" (found word for word in tonight's terms)","decidedAt":1797960241511,"rows":611,"cost":0.008292,"build":{"startedAt":1797964854976,"endedAt":1797965035220,"status":"merged","pr":22,"url":"https://github.com/yashraghav25/tarantula/pull/22","fixed":false},"collections":[{"at":1797965980700,"saved":611}]},{"id":"frankfurter-rates","outcome":"cleared","quote":"Requests are rate-limited to prevent abuse, but there are no monthly or daily caps.","reason":"the terms allow it: \"Requests are rate-limited to prevent abuse, but there are no monthly or daily caps.\" (found word for word in tonight's terms)","decidedAt":1797960247522,"rows":29,"cost":0.005098,"build":{"startedAt":1797965035775,"endedAt":1797965200956,"status":"merged","pr":23,"url":"https://github.com/yashraghav25/tarantula/pull/23","fixed":false},"collections":[{"at":1797965980996,"saved":29}]},{"id":"us-treasury-debt","outcome":"cleared","quote":"Our API is open, meaning that it does not require a user account or registration for a token.","reason":"the terms allow it: \"Our API is open, meaning that it does not require a user account or registration for a token.\" (found word for word in tonight's terms)","decidedAt":1797960254472,"rows":30,"cost":0.007179,"build":{"startedAt":1797965202210,"endedAt":1797965367791,"status":"merged","pr":24,"url":"https://github.com/yashraghav25/tarantula/pull/24","fixed":false},"collections":[{"at":1797965981883,"saved":30}]},{"id":"us-treasury-rates","outcome":"cleared","quote":"Our API is open, meaning that it does not require a user account or registration for a token.","reason":"the terms allow it: \"Our API is open, meaning that it does not require a user account or registration for a token.\" (found word for word in tonight's terms)","decidedAt":1797960260543,"rows":50,"cost":0.00542,"build":{"startedAt":1797965368807,"endedAt":1797965543486,"status":"merged","pr":25,"url":"https://github.com/yashraghav25/tarantula/pull/25","fixed":false},"collections":[{"at":1797965993018,"saved":50}]},{"id":"us-treasury-exchange-rates","outcome":"cleared","quote":"Our API is open, meaning that it does not require a user account or registration for a token.","reason":"the terms allow it: \"Our API is open, meaning that it does not require a user account or registration for a token.\" (found word for word in tonight's terms)","decidedAt":1797960270720,"rows":100,"cost":0.005087,"build":{"startedAt":1797966004037,"endedAt":1797966185855,"status":"merged","pr":26,"url":"https://github.com/yashraghav25/tarantula/pull/26","fixed":false},"collections":[{"at":1797968473325,"saved":100}]},{"id":"openfda-food-recalls","outcome":"cleared","quote":"Use of the data made available via openFDA is generally unrestricted (see “Data Rights and Usage”).","reason":"the terms allow it: \"Use of the data made available via openFDA is generally unrestricted (see “Data Rights and Usage”).\" (found word for word in tonight's terms)","decidedAt":1797960279416,"rows":49,"cost":0.0070209999999999995,"build":{"startedAt":1797966187901,"endedAt":1797966379889,"status":"merged","pr":27,"url":"https://github.com/yashraghav25/tarantula/pull/27","fixed":false},"collections":[{"at":1797968474817,"saved":49}]},{"id":"openfda-drug-recalls","outcome":"cleared","quote":"Use of the data made available via openFDA is generally unrestricted (see “Data Rights and Usage”).","reason":"the terms allow it: \"Use of the data made available via openFDA is generally unrestricted (see “Data Rights and Usage”).\" (found word for word in tonight's terms)","decidedAt":1797960283755,"rows":49,"cost":0.006898,"build":{"startedAt":1797966381823,"endedAt":1797966575297,"status":"merged","pr":28,"url":"https://github.com/yashraghav25/tarantula/pull/28","fixed":false},"collections":[{"at":1797968486200,"saved":49}]},{"id":"openfda-device-recalls","outcome":"cleared","quote":"Use of the data made available via openFDA is generally unrestricted (see “Data Rights and Usage”).","reason":"the terms allow it: \"Use of the data made available via openFDA is generally unrestricted (see “Data Rights and Usage”).\" (found word for word in tonight's terms)","decidedAt":1797960294525,"rows":50,"cost":0.004968,"build":{"startedAt":1797966577649,"endedAt":1797966760815,"status":"merged","pr":29,"url":"https://github.com/yashraghav25/tarantula/pull/29","fixed":false},"collections":[{"at":1797968497894,"saved":50}]},{"id":"openfda-drug-shortages","outcome":"cleared","quote":"Use of the data made available via openFDA is generally unrestricted (see “Data Rights and Usage”).","reason":"the terms allow it: \"Use of the data made available via openFDA is generally unrestricted (see “Data Rights and Usage”).\" (found word for word in tonight's terms)","decidedAt":1797960305280,"rows":50,"cost":0.006081,"build":{"startedAt":1797966762783,"endedAt":1797966962871,"status":"merged","pr":30,"url":"https://github.com/yashraghav25/tarantula/pull/30","fixed":false},"collections":[{"at":1797968509259,"saved":50}]},{"id":"endoflife-nodejs","outcome":"cleared","quote":"Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:","reason":"the terms allow it: \"Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\" (found word for word in tonight's terms)","decidedAt":1797960311384,"rows":26,"cost":0.000866,"build":null,"collections":[{"at":1797960757987,"saved":26}]},{"id":"endoflife-python","outcome":"cleared","quote":"Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:","reason":"the terms allow it: \"Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\" (found word for word in tonight's terms)","decidedAt":1797960316425,"rows":23,"cost":0,"build":null,"collections":[{"at":1797960768265,"saved":23}]},{"id":"endoflife-postgresql","outcome":"cleared","quote":"Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:","reason":"the terms allow it: \"Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\" (found word for word in tonight's terms)","decidedAt":1797960326498,"rows":33,"cost":0,"build":null,"collections":[{"at":1797960778542,"saved":33}]},{"id":"endoflife-kubernetes","outcome":"cleared","quote":"Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:","reason":"the terms allow it: \"Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\" (found word for word in tonight's terms)","decidedAt":1797960336562,"rows":37,"cost":0.014197999999999999,"build":{"startedAt":1797966964015,"endedAt":1797967278952,"status":"merged","pr":31,"url":"https://github.com/yashraghav25/tarantula/pull/31","fixed":true},"collections":[{"at":1797968510011,"saved":37}]},{"id":"nobel-prizes","outcome":"cleared","quote":"The Services are free to use according to the Creative Commons Zero (CC0) license.","reason":"the terms allow it: \"The Services are free to use according to the Creative Commons Zero (CC0) license.\" (found word for word in tonight's terms)","decidedAt":1797960342077,"rows":105,"cost":0.012305,"build":{"startedAt":1797967279694,"endedAt":1797967603657,"status":"merged","pr":32,"url":"https://github.com/yashraghav25/tarantula/pull/32","fixed":true},"collections":[{"at":1797968510334,"saved":105}]},{"id":"met-museum-departments","outcome":"cleared","quote":"At this time, we do not require API users to register or obtain an API key to use the service.","reason":"the terms allow it: \"At this time, we do not require API users to register or obtain an API key to use the service.\" (found word for word in tonight's terms)","decidedAt":1797960346785,"rows":19,"cost":0.002367,"build":null,"collections":[{"at":1797960790242,"saved":19}]},{"id":"openai-pricing-page","outcome":"blocked","quote":"Automatically or programmatically extract data or Output (defined below).","reason":"terms forbid it: \"Automatically or programmatically extract data or Output (defined below).\"","decidedAt":1797960361806,"rows":0,"cost":0.001448,"build":null,"collections":[]},{"id":"hacker-news-front-page","outcome":"blocked","quote":"In connection with your use of the Site you will not engage in or use any data mining, robots, scraping or similar data gathering or extraction methods.","reason":"terms forbid it: \"In connection with your use of the Site you will not engage in or use any data mining, robots, scraping or similar data gathering or extraction methods.\"","decidedAt":1797960388812,"rows":0,"cost":0.003291,"build":null,"collections":[]},{"id":"openrouter-models","outcome":"blocked","quote":"develop, support or use software, devices, scripts, robots or any other means or processes (such as crawlers, browser plugins, add-ons or any other automated technology) to scrape or copy any information on the Site or the Services;","reason":"terms forbid it: \"develop, support or use software, devices, scripts, robots or any other means or processes (such as crawlers, browser plugins, add-ons or any other automated technology) to scrape or copy any information on the Site or the Services;\"","decidedAt":1797960403862,"rows":0,"cost":0.003048,"build":null,"collections":[]},{"id":"reddit-machine-learning","outcome":"blocked","quote":null,"reason":"robots.txt: robots.txt disallows this URL for our user agent","decidedAt":1797960404206,"rows":0,"cost":0,"build":null,"collections":[]},{"id":"nws-severe-alerts","outcome":"blocked","quote":null,"reason":"robots.txt: robots.txt disallows this URL for our user agent","decidedAt":1797960405484,"rows":0,"cost":0,"build":null,"collections":[]},{"id":"cisa-known-exploited","outcome":"needs_approval","quote":"For the benefit of the cybersecurity community and network defenders—and to help every organization better manage vulnerabilities and keep pace with threat activity—CISA maintains the authoritative source of vulnerabilities that have been exploited in the wild.","reason":"the model found the terms unclear; skipped tonight unless a person approves these terms","decidedAt":1797960421844,"rows":0,"cost":0.002974,"build":null,"collections":[]},{"id":"bank-of-canada-fx","outcome":"needs_approval","quote":"Circumvent such limit or limits imposed by the Bank with respect to the number or frequency of requests made to a Bank Site, including the retrieval of financial data and information using Bank of Canada services (e.g., the Bank of Canada Valet API).","reason":"the quote does not appear in the stored terms; skipped tonight unless a person approves these terms","decidedAt":1797960439693,"rows":0,"cost":0.001991,"build":null,"collections":[]},{"id":"uk-carbon-intensity","outcome":"needs_approval","quote":"This is the Official Carbon Intensity API for Great Britain developed by National Energy System Operator .","reason":"the model found the terms unclear; skipped tonight unless a person approves these terms","decidedAt":1797960456765,"rows":0,"cost":0.0013,"build":null,"collections":[]}],"events":[{"at":1797960070460,"clock":"22:51","kind":"start","source":null,"text":"The shift starts. Terms first, crawling later."},{"at":1797960078265,"clock":"22:51","kind":"decision","source":"azure-retail-prices","text":"azure-retail-prices allows it. Cleared."},{"at":1797960084291,"clock":"22:51","kind":"decision","source":"aws-bedrock-price-list","text":"aws-bedrock-price-list allows it. Cleared."},{"at":1797960089625,"clock":"22:51","kind":"decision","source":"aws-bedrock-foundation-models","text":"aws-bedrock-foundation-models allows it. Cleared."},{"at":1797960096029,"clock":"22:51","kind":"decision","source":"noaa-solar-wind","text":"noaa-solar-wind allows it. Cleared."},{"at":1797960104564,"clock":"22:51","kind":"decision","source":"crossref-new-works","text":"crossref-new-works allows it. Cleared."},{"at":1797960122131,"clock":"22:52","kind":"decision","source":"models-dev-prices","text":"models-dev-prices allows it. Cleared."},{"at":1797960142121,"clock":"22:52","kind":"decision","source":"litellm-prices","text":"litellm-prices allows it. Cleared."},{"at":1797960142315,"clock":"22:52","kind":"decision","source":"noaa-kp-index","text":"noaa-kp-index allows it. Cleared."},{"at":1797960152446,"clock":"22:52","kind":"decision","source":"noaa-space-alerts","text":"noaa-space-alerts allows it. Cleared."},{"at":1797960170740,"clock":"22:52","kind":"decision","source":"federal-register-latest","text":"federal-register-latest allows it. Cleared."},{"at":1797960170899,"clock":"22:52","kind":"decision","source":"aws-polly","text":"aws-polly allows it. Cleared."},{"at":1797960180977,"clock":"22:53","kind":"decision","source":"aws-transcribe","text":"aws-transcribe allows it. Cleared."},{"at":1797960191114,"clock":"22:53","kind":"decision","source":"aws-translate","text":"aws-translate allows it. Cleared."},{"at":1797960201197,"clock":"22:53","kind":"decision","source":"aws-comprehend","text":"aws-comprehend allows it. Cleared."},{"at":1797960211305,"clock":"22:53","kind":"decision","source":"aws-rekognition","text":"aws-rekognition allows it. Cleared."},{"at":1797960221375,"clock":"22:53","kind":"decision","source":"aws-textract","text":"aws-textract allows it. Cleared."},{"at":1797960231448,"clock":"22:53","kind":"decision","source":"aws-kendra","text":"aws-kendra allows it. Cleared."},{"at":1797960241511,"clock":"22:54","kind":"decision","source":"aws-lambda","text":"aws-lambda allows it. Cleared."},{"at":1797960247522,"clock":"22:54","kind":"decision","source":"frankfurter-rates","text":"frankfurter-rates allows it. Cleared."},{"at":1797960254472,"clock":"22:54","kind":"decision","source":"us-treasury-debt","text":"us-treasury-debt allows it. Cleared."},{"at":1797960260543,"clock":"22:54","kind":"decision","source":"us-treasury-rates","text":"us-treasury-rates allows it. Cleared."},{"at":1797960270720,"clock":"22:54","kind":"decision","source":"us-treasury-exchange-rates","text":"us-treasury-exchange-rates allows it. Cleared."},{"at":1797960279416,"clock":"22:54","kind":"decision","source":"openfda-food-recalls","text":"openfda-food-recalls allows it. Cleared."},{"at":1797960283755,"clock":"22:54","kind":"decision","source":"openfda-drug-recalls","text":"openfda-drug-recalls allows it. Cleared."},{"at":1797960294525,"clock":"22:54","kind":"decision","source":"openfda-device-recalls","text":"openfda-device-recalls allows it. Cleared."},{"at":1797960305280,"clock":"22:55","kind":"decision","source":"openfda-drug-shortages","text":"openfda-drug-shortages allows it. Cleared."},{"at":1797960311384,"clock":"22:55","kind":"decision","source":"endoflife-nodejs","text":"endoflife-nodejs allows it. Cleared."},{"at":1797960316425,"clock":"22:55","kind":"decision","source":"endoflife-python","text":"endoflife-python allows it. Cleared."},{"at":1797960326498,"clock":"22:55","kind":"decision","source":"endoflife-postgresql","text":"endoflife-postgresql allows it. Cleared."},{"at":1797960336562,"clock":"22:55","kind":"decision","source":"endoflife-kubernetes","text":"endoflife-kubernetes allows it. Cleared."},{"at":1797960342077,"clock":"22:55","kind":"decision","source":"nobel-prizes","text":"nobel-prizes allows it. Cleared."},{"at":1797960346785,"clock":"22:55","kind":"decision","source":"met-museum-departments","text":"met-museum-departments allows it. Cleared."},{"at":1797960361806,"clock":"22:56","kind":"decision","source":"openai-pricing-page","text":"openai-pricing-page says no in its terms. Left alone."},{"at":1797960388812,"clock":"22:56","kind":"decision","source":"hacker-news-front-page","text":"hacker-news-front-page says no in its terms. Left alone."},{"at":1797960403862,"clock":"22:56","kind":"decision","source":"openrouter-models","text":"openrouter-models says no in its terms. Left alone."},{"at":1797960404206,"clock":"22:56","kind":"decision","source":"reddit-machine-learning","text":"reddit-machine-learning says no in robots.txt. Left alone."},{"at":1797960405484,"clock":"22:56","kind":"decision","source":"nws-severe-alerts","text":"nws-severe-alerts says no in robots.txt. Left alone."},{"at":1797960421844,"clock":"22:57","kind":"decision","source":"cisa-known-exploited","text":"cisa-known-exploited is unclear. Skipped until a person decides."},{"at":1797960439693,"clock":"22:57","kind":"decision","source":"bank-of-canada-fx","text":"bank-of-canada-fx is unclear. Skipped until a person decides."},{"at":1797960456765,"clock":"22:57","kind":"decision","source":"uk-carbon-intensity","text":"uk-carbon-intensity is unclear. Skipped until a person decides."},{"at":1797960790254,"clock":"23:03","kind":"round","source":null,"text":"A collection round saves 1,695 rows."},{"at":1797960822122,"clock":"23:03","kind":"build","source":"aws-bedrock-foundation-models","text":"Tirion starts on a crawler for aws-bedrock-foundation-models."},{"at":1797961304051,"clock":"23:11","kind":"trouble","source":"aws-bedrock-foundation-models","text":"SonarQube never answered on PR 8. Closed and reopened to ask again."},{"at":1797961493086,"clock":"23:14","kind":"build","source":"aws-bedrock-foundation-models","text":"Both checks passed, so aws-bedrock-foundation-models is merged (PR 8)."},{"at":1797961494030,"clock":"23:14","kind":"build","source":"noaa-solar-wind","text":"Tirion starts on a crawler for noaa-solar-wind."},{"at":1797961754347,"clock":"23:19","kind":"build","source":"noaa-solar-wind","text":"Both checks passed, so noaa-solar-wind is merged (PR 9)."},{"at":1797961764733,"clock":"23:19","kind":"build","source":"crossref-new-works","text":"Tirion starts on a crawler for crossref-new-works."},{"at":1797961994079,"clock":"23:23","kind":"build","source":"crossref-new-works","text":"Both checks passed, so crossref-new-works is merged (PR 10)."},{"at":1797961998326,"clock":"23:23","kind":"build","source":"models-dev-prices","text":"Tirion starts on a crawler for models-dev-prices."},{"at":1797962154037,"clock":"23:25","kind":"build","source":"models-dev-prices","text":"Both checks passed, so models-dev-prices is merged (PR 11)."},{"at":1797962155035,"clock":"23:25","kind":"build","source":"litellm-prices","text":"Tirion starts on a crawler for litellm-prices."},{"at":1797962448738,"clock":"23:30","kind":"build","source":"litellm-prices","text":"Both checks passed, so litellm-prices is merged (PR 12)."},{"at":1797962449570,"clock":"23:30","kind":"build","source":"noaa-space-alerts","text":"Tirion starts on a crawler for noaa-space-alerts."},{"at":1797962664726,"clock":"23:34","kind":"build","source":"noaa-space-alerts","text":"Both checks passed, so noaa-space-alerts is merged (PR 13)."},{"at":1797962665918,"clock":"23:34","kind":"build","source":"federal-register-latest","text":"Tirion starts on a crawler for federal-register-latest."},{"at":1797962967184,"clock":"23:39","kind":"build","source":"federal-register-latest","text":"Both checks passed, so federal-register-latest is merged (PR 14)."},{"at":1797963197012,"clock":"23:43","kind":"trouble","source":"azure-retail-prices","text":"azure-retail-prices could not be reached. Trying again next round."},{"at":1797963293998,"clock":"23:44","kind":"round","source":null,"text":"A collection round saves 15,786 rows."},{"at":1797963304919,"clock":"23:45","kind":"build","source":"aws-polly","text":"Tirion starts on a crawler for aws-polly."},{"at":1797963554869,"clock":"23:49","kind":"build","source":"aws-polly","text":"Both checks passed, so aws-polly is merged (PR 15)."},{"at":1797963566704,"clock":"23:49","kind":"build","source":"aws-transcribe","text":"Tirion starts on a crawler for aws-transcribe."},{"at":1797963671496,"clock":"23:51","kind":"trouble","source":"aws-transcribe","text":"SonarQube fails aws-transcribe."},{"at":1797963806243,"clock":"23:53","kind":"trouble","source":"aws-transcribe","text":"The test suite fails aws-transcribe."},{"at":1797963812762,"clock":"23:53","kind":"build","source":"aws-transcribe","text":"aws-transcribe did not make it: check \"tests\" did not pass (fail)."},{"at":1797963823718,"clock":"23:53","kind":"build","source":"aws-translate","text":"Tirion starts on a crawler for aws-translate."},{"at":1797964109549,"clock":"23:58","kind":"build","source":"aws-translate","text":"Both checks passed, so aws-translate is merged (PR 17)."},{"at":1797964120988,"clock":"23:58","kind":"build","source":"aws-comprehend","text":"Tirion starts on a crawler for aws-comprehend."},{"at":1797964326880,"clock":"00:02","kind":"build","source":"aws-comprehend","text":"Both checks passed, so aws-comprehend is merged (PR 18)."},{"at":1797964337888,"clock":"00:02","kind":"build","source":"aws-rekognition","text":"Tirion starts on a crawler for aws-rekognition."},{"at":1797964454933,"clock":"00:04","kind":"build","source":"aws-rekognition","text":"Both checks passed, so aws-rekognition is merged (PR 19)."},{"at":1797964466155,"clock":"00:04","kind":"build","source":"aws-textract","text":"Tirion starts on a crawler for aws-textract."},{"at":1797964655023,"clock":"00:07","kind":"build","source":"aws-textract","text":"Both checks passed, so aws-textract is merged (PR 20)."},{"at":1797964666034,"clock":"00:07","kind":"build","source":"aws-kendra","text":"Tirion starts on a crawler for aws-kendra."},{"at":1797964843023,"clock":"00:10","kind":"build","source":"aws-kendra","text":"Both checks passed, so aws-kendra is merged (PR 21)."},{"at":1797964854976,"clock":"00:10","kind":"build","source":"aws-lambda","text":"Tirion starts on a crawler for aws-lambda."},{"at":1797965035220,"clock":"00:13","kind":"build","source":"aws-lambda","text":"Both checks passed, so aws-lambda is merged (PR 22)."},{"at":1797965035775,"clock":"00:13","kind":"build","source":"frankfurter-rates","text":"Tirion starts on a crawler for frankfurter-rates."},{"at":1797965200956,"clock":"00:16","kind":"build","source":"frankfurter-rates","text":"Both checks passed, so frankfurter-rates is merged (PR 23)."},{"at":1797965202210,"clock":"00:16","kind":"build","source":"us-treasury-debt","text":"Tirion starts on a crawler for us-treasury-debt."},{"at":1797965367791,"clock":"00:19","kind":"build","source":"us-treasury-debt","text":"Both checks passed, so us-treasury-debt is merged (PR 24)."},{"at":1797965368807,"clock":"00:19","kind":"build","source":"us-treasury-rates","text":"Tirion starts on a crawler for us-treasury-rates."},{"at":1797965543486,"clock":"00:22","kind":"build","source":"us-treasury-rates","text":"Both checks passed, so us-treasury-rates is merged (PR 25)."},{"at":1797965993147,"clock":"00:29","kind":"round","source":null,"text":"A collection round saves 18,291 rows."},{"at":1797966004037,"clock":"00:30","kind":"build","source":"us-treasury-exchange-rates","text":"Tirion starts on a crawler for us-treasury-exchange-rates."},{"at":1797966185855,"clock":"00:33","kind":"build","source":"us-treasury-exchange-rates","text":"Both checks passed, so us-treasury-exchange-rates is merged (PR 26)."},{"at":1797966187901,"clock":"00:33","kind":"build","source":"openfda-food-recalls","text":"Tirion starts on a crawler for openfda-food-recalls."},{"at":1797966379889,"clock":"00:36","kind":"build","source":"openfda-food-recalls","text":"Both checks passed, so openfda-food-recalls is merged (PR 27)."},{"at":1797966381823,"clock":"00:36","kind":"build","source":"openfda-drug-recalls","text":"Tirion starts on a crawler for openfda-drug-recalls."},{"at":1797966575297,"clock":"00:39","kind":"build","source":"openfda-drug-recalls","text":"Both checks passed, so openfda-drug-recalls is merged (PR 28)."},{"at":1797966577649,"clock":"00:39","kind":"build","source":"openfda-device-recalls","text":"Tirion starts on a crawler for openfda-device-recalls."},{"at":1797966760815,"clock":"00:42","kind":"build","source":"openfda-device-recalls","text":"Both checks passed, so openfda-device-recalls is merged (PR 29)."},{"at":1797966762783,"clock":"00:42","kind":"build","source":"openfda-drug-shortages","text":"Tirion starts on a crawler for openfda-drug-shortages."},{"at":1797966962871,"clock":"00:46","kind":"build","source":"openfda-drug-shortages","text":"Both checks passed, so openfda-drug-shortages is merged (PR 30)."},{"at":1797966964015,"clock":"00:46","kind":"build","source":"endoflife-kubernetes","text":"Tirion starts on a crawler for endoflife-kubernetes."},{"at":1797967066108,"clock":"00:47","kind":"trouble","source":"endoflife-kubernetes","text":"SonarQube fails endoflife-kubernetes."},{"at":1797967278952,"clock":"00:51","kind":"build","source":"endoflife-kubernetes","text":"The second version passed both checks, so endoflife-kubernetes is merged (PR 31)."},{"at":1797967279694,"clock":"00:51","kind":"build","source":"nobel-prizes","text":"Tirion starts on a crawler for nobel-prizes."},{"at":1797967397542,"clock":"00:53","kind":"trouble","source":"nobel-prizes","text":"The test suite fails nobel-prizes."},{"at":1797967603657,"clock":"00:56","kind":"build","source":"nobel-prizes","text":"The second version passed both checks, so nobel-prizes is merged (PR 32)."},{"at":1797968510349,"clock":"01:11","kind":"round","source":null,"text":"A collection round saves 473 rows."},{"at":1797970997324,"clock":"01:53","kind":"trouble","source":"azure-retail-prices","text":"azure-retail-prices could not be reached. Trying again next round."},{"at":1797971095090,"clock":"01:54","kind":"round","source":null,"text":"A collection round saves 21 rows."},{"at":1797973965921,"clock":"02:42","kind":"round","source":null,"text":"A collection round saves 22 rows."},{"at":1797976626897,"clock":"03:27","kind":"trouble","source":"azure-retail-prices","text":"azure-retail-prices could not be reached. Trying again next round."},{"at":1797976724097,"clock":"03:28","kind":"round","source":null,"text":"A collection round saves 1 row."},{"at":1797979395897,"clock":"04:13","kind":"round","source":null,"text":"A collection round saves 21 rows."},{"at":1797981892464,"clock":"04:54","kind":"trouble","source":"azure-retail-prices","text":"azure-retail-prices could not be reached. Trying again next round."},{"at":1797981989101,"clock":"04:56","kind":"round","source":null,"text":"A collection round saves 21 rows."},{"at":1797984701715,"clock":"05:41","kind":"trouble","source":"azure-retail-prices","text":"azure-retail-prices turns us away. Not asked again this shift."},{"at":1797984798247,"clock":"05:43","kind":"round","source":null,"text":"A collection round saves 22 rows."},{"at":1797985025178,"clock":"05:47","kind":"end","source":null,"text":"The shift ends. Everything it collected is on main."}],"needs":[{"source":"aws-transcribe","text":"Pull request 16 is open and failing a check. Fix it or close it.","url":"https://github.com/yashraghav25/tarantula/pull/16"},{"source":"azure-retail-prices","text":"Check that it answers again before the next shift. It turned us away in the last round it was asked.","url":null},{"source":"cisa-known-exploited","text":"Read its terms and decide. The Gatekeeper could not tell whether they allow this.","url":null},{"source":"bank-of-canada-fx","text":"Read its terms and decide. The Gatekeeper could not tell whether they allow this.","url":null},{"source":"uk-carbon-intensity","text":"Read its terms and decide. The Gatekeeper could not tell whether they allow this.","url":null}],"troubles":[{"source":"aws-transcribe","text":"SonarQube failed the first version. Tirion reworked it, then the test suite failed. Red code is never merged, so it stopped there.","url":"https://github.com/yashraghav25/tarantula/pull/16"},{"source":"endoflife-kubernetes","text":"SonarQube failed the first version. Tirion reworked it, both checks passed, and it merged.","url":"https://github.com/yashraghav25/tarantula/pull/31"},{"source":"nobel-prizes","text":"The test suite failed the first version. Tirion reworked it, both checks passed, and it merged.","url":"https://github.com/yashraghav25/tarantula/pull/32"},{"source":"azure-retail-prices","text":"Turned us away at 05:41 with HTTP 429. The crew never argues with a refusal, so it was not fetched again.","url":null},{"source":"azure-retail-prices","text":"Could not be reached in 4 rounds. Each time, the next round tried again.","url":null},{"source":"aws-bedrock-foundation-models","text":"SonarQube's check never appeared on pull request 8, so the crew closed and reopened it to ask again.","url":"https://github.com/yashraghav25/tarantula/pull/8"}],"prices":[{"model":"Respan / deepseek-v4-pro","field":"input_usd_per_1m","before":0.888188,"after":0.87725},{"model":"Hugging Face / nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16","field":"input_usd_per_1m","before":0.3,"after":0.25},{"model":"Hugging Face / nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16","field":"output_usd_per_1m","before":1.2,"after":2},{"model":"Hugging Face / google/gemma-4-26B-A4B-it","field":"input_usd_per_1m","before":0.08,"after":0.075},{"model":"Hugging Face / google/gemma-4-26B-A4B-it","field":"output_usd_per_1m","before":0.22,"after":0.225},{"model":"Hugging Face / Qwen/Qwen3.6-35B-A3B","field":"output_usd_per_1m","before":0.89,"after":0.88},{"model":"Hugging Face / Amazon-FMR/Ergo","field":"input_usd_per_1m","before":0.878,"after":0.869},{"model":"Hugging Face / Amazon-FMR/Ergo","field":"output_usd_per_1m","before":2.668,"after":2.63},{"model":"Hugging Face / deepseek-ai/DeepSeek-V4.1-Flash-1214","field":"input_usd_per_1m","before":0.035,"after":0.04},{"model":"Hugging Face / deepseek-ai/DeepSeek-V4.1-Flash-1214","field":"output_usd_per_1m","before":0.22,"after":0.08},{"model":"Hugging Face / deepseek-ai/DeepSeek-V4-Pro","field":"input_usd_per_1m","before":0.888188,"after":0.814586},{"model":"Hugging Face / deepseek-ai/DeepSeek-V4-Pro","field":"output_usd_per_1m","before":1.5082,"after":1.5581},{"model":"NanoGPT / nvidia/nemotron-3-super-120b-a12b","field":"input_usd_per_1m","before":0.05,"after":0.075},{"model":"NanoGPT / nvidia/nemotron-3-super-120b-a12b","field":"output_usd_per_1m","before":0.25,"after":0.4},{"model":"NanoGPT / nvidia/nemotron-3-super-120b-a12b:thinking","field":"input_usd_per_1m","before":0.05,"after":0.075},{"model":"NanoGPT / nvidia/nemotron-3-super-120b-a12b:thinking","field":"output_usd_per_1m","before":0.25,"after":0.4},{"model":"NanoGPT / deepseek/deepseek-v4.1-flash-1017-abliterated:thinking","field":"input_usd_per_1m","before":0.375,"after":0.1875},{"model":"NanoGPT / deepseek/deepseek-v4.1-flash-1017-abliterated:thinking","field":"output_usd_per_1m","before":1.5,"after":0.75},{"model":"NanoGPT / deepseek/deepseek-v4.1-flash-1017-abliterated","field":"input_usd_per_1m","before":0.375,"after":0.1875},{"model":"NanoGPT / deepseek/deepseek-v4.1-flash-1017-abliterated","field":"output_usd_per_1m","before":1.5,"after":0.75},{"model":"NanoGPT / obliteratus/kimi-k3.1-pro-obliterated","field":"input_usd_per_1m","before":2,"after":1},{"model":"NanoGPT / obliteratus/kimi-k3.1-pro-obliterated","field":"output_usd_per_1m","before":10,"after":5},{"model":"Obscurify.ai / z-ai/glm-5.3-flash","field":"input_usd_per_1m","before":0.082875,"after":0.0845},{"model":"Obscurify.ai / z-ai/glm-5.3-flash","field":"output_usd_per_1m","before":0.3055,"after":0.312},{"model":"TrustedRouter / qwen/qwen3-32b","field":"input_usd_per_1m","before":0.100225,"after":0.10761},{"model":"TrustedRouter / qwen/qwen3-32b","field":"output_usd_per_1m","before":0.300675,"after":0.520115},{"model":"Inceptron / zai-org/GLM-5.3","field":"output_usd_per_1m","before":1.98,"after":2.2},{"model":"SayGM / gpt-5.4-nano","field":"input_usd_per_1m","before":0.18128,"after":0.1648},{"model":"SayGM / gpt-5.4-nano","field":"output_usd_per_1m","before":1.133,"after":1.03},{"model":"SayGM / gpt-6.2-sol","field":"input_usd_per_1m","before":1.8128,"after":1.648},{"model":"SayGM / gpt-6.2-sol","field":"output_usd_per_1m","before":9.064,"after":8.24},{"model":"SayGM / gpt-5.4","field":"input_usd_per_1m","before":2.266,"after":2.06},{"model":"SayGM / gpt-5.4","field":"output_usd_per_1m","before":13.596,"after":12.36},{"model":"SayGM / gpt-6.3-astra","field":"input_usd_per_1m","before":7.2512,"after":6.592},{"model":"SayGM / gpt-6.3-astra","field":"output_usd_per_1m","before":36.256,"after":32.96},{"model":"SayGM / gpt-5.6-luna","field":"input_usd_per_1m","before":0.18128,"after":0.1648},{"model":"SayGM / gpt-5.6-luna","field":"output_usd_per_1m","before":1.08768,"after":0.9888},{"model":"SayGM / gpt-5.6-terra","field":"input_usd_per_1m","before":1.8128,"after":1.7304},{"model":"SayGM / gpt-5.6-terra","field":"output_usd_per_1m","before":10.8768,"after":10.3824},{"model":"SayGM / gpt-5.6-sol","field":"input_usd_per_1m","before":4.532,"after":4.326},{"model":"SayGM / gpt-5.6-sol","field":"output_usd_per_1m","before":27.192,"after":25.956},{"model":"SayGM / gpt-6-luna","field":"input_usd_per_1m","before":0.09064,"after":0.08652},{"model":"SayGM / gpt-6-luna","field":"output_usd_per_1m","before":0.4532,"after":0.4326},{"model":"SayGM / gpt-6.1-sol","field":"input_usd_per_1m","before":1.8128,"after":1.7304},{"model":"SayGM / gpt-6.1-sol","field":"output_usd_per_1m","before":9.064,"after":8.652},{"model":"SayGM / gpt-6.1-terra","field":"input_usd_per_1m","before":0.9064,"after":0.824},{"model":"SayGM / gpt-6.1-terra","field":"output_usd_per_1m","before":4.532,"after":4.12},{"model":"SayGM / gpt-6.2-astra","field":"input_usd_per_1m","before":7.2512,"after":6.592},{"model":"SayGM / gpt-6.2-astra","field":"output_usd_per_1m","before":36.256,"after":32.96},{"model":"SayGM / gpt-6-sol","field":"input_usd_per_1m","before":1.8128,"after":1.7304},{"model":"GreenPT / kimi-k3.1-pro","field":"input_usd_per_1m","before":3.762,"after":2.312064},{"model":"GreenPT / kimi-k3.1-pro","field":"output_usd_per_1m","before":18.81,"after":11.56032}]}</script>
+<script type="module">
+const TAU = Math.PI * 2;
+
+const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const subtract = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const scaled = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const unit = (a) => scaled(a, 1 / (Math.hypot(...a) || 1));
+const mix = (a, b, k) => a + (b - a) * k;
+const clamp = (x, low, high) => Math.min(high, Math.max(low, x));
+/** Moves a value towards a goal at a rate that does not depend on the frame time. */
+const ease = (value, goal, rate, dt) => mix(goal, value, Math.exp(-rate * dt));
+
+function colour(hex) {
+  const n = Number.parseInt(hex.slice(1), 16);
+  return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+}
+
+/** Matrices are column-major, as WebGL reads them. */
+function multiply(a, b) {
+  const out = new Float32Array(16);
+  for (let column = 0; column < 4; column++) {
+    for (let row = 0; row < 4; row++) {
+      let sum = 0;
+      for (let k = 0; k < 4; k++) sum += a[k * 4 + row] * b[column * 4 + k];
+      out[column * 4 + row] = sum;
+    }
+  }
+  return out;
+}
+
+/** Position, turn about the vertical axis, and size. */
+function placed([x, y, z], turn, size) {
+  const [s, c] = [Math.sin(turn) * size, Math.cos(turn) * size];
+  return new Float32Array([c, 0, -s, 0, 0, size, 0, 0, s, 0, c, 0, x, y, z, 1]);
+}
+
+/** Lays a shape built along +z, one unit long, from one point to another. */
+function stretched(from, to, thickness) {
+  const along = subtract(to, from);
+  const z = unit(along);
+  const x = unit(cross(Math.abs(z[1]) > 0.95 ? [1, 0, 0] : [0, 1, 0], z));
+  const y = cross(z, x);
+  return new Float32Array([...scaled(x, thickness), 0, ...scaled(y, thickness), 0, ...along, 0, ...from, 1]);
+}
+
+/** Flattens a shape onto the ground along the light. */
+function groundShadow([lx, ly, lz]) {
+  return new Float32Array([1, 0, 0, 0, -lx / ly, 0, -lz / ly, 0, 0, 0, 1, 0, 0, 0.02, 0, 1]);
+}
+
+function viewFrom(eye, target) {
+  const z = unit(subtract(eye, target));
+  const x = unit(cross([0, 1, 0], z));
+  const y = cross(z, x);
+  return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, eye), -dot(y, eye), -dot(z, eye), 1]);
+}
+
+/** A perspective whose centre is shifted on screen, so the scene can sit beside the text. */
+function lens(halfAngle, aspect, [shiftX, shiftY]) {
+  const f = 1 / Math.tan(halfAngle);
+  const [near, far] = [0.5, 140];
+  return new Float32Array([f / aspect, 0, 0, 0, 0, f, 0, 0, -shiftX, -shiftY, (far + near) / (near - far), -1, 0, 0, (2 * far * near) / (near - far), 0]);
+}
+
+/** A list of coloured triangles: nine numbers of place and nine of colour each. */
+function shape() {
+  const vertices = [];
+  const triangle = (a, b, c, rgb) => {
+    for (const p of [a, b, c]) vertices.push(...p, ...rgb);
+  };
+  const quad = (a, b, c, d, rgb) => {
+    triangle(a, b, c, rgb);
+    triangle(a, c, d, rgb);
+  };
+  return { vertices, triangle, quad };
+}
+
+/** An ellipsoid with flat faces. `paint` gives the colour of each ring, from the top down. */
+function ball(into, centre, radii, paint, rings = 7, sides = 10) {
+  const point = (ring, side) => {
+    const [polar, around] = [(ring / rings) * Math.PI, ((side + (ring % 2) / 2) / sides) * TAU];
+    return add(centre, [Math.sin(polar) * Math.cos(around) * radii[0], Math.cos(polar) * radii[1], Math.sin(polar) * Math.sin(around) * radii[2]]);
+  };
+  for (let ring = 0; ring < rings; ring++) {
+    for (let side = 0; side < sides; side++) into.quad(point(ring, side), point(ring, side + 1), point(ring + 1, side + 1), point(ring + 1, side), paint(ring));
+  }
+}
+
+/** A tapered tube between two points; an end radius of 0 makes a spike. */
+function tube(into, from, to, startRadius, endRadius, rgb, sides = 6) {
+  const z = unit(subtract(to, from));
+  const x = unit(cross(Math.abs(z[1]) > 0.95 ? [1, 0, 0] : [0, 1, 0], z));
+  const y = cross(z, x);
+  const point = (centre, radius, side) => {
+    const angle = (side / sides) * TAU;
+    return add(centre, add(scaled(x, Math.cos(angle) * radius), scaled(y, Math.sin(angle) * radius)));
+  };
+  for (let side = 0; side < sides; side++) {
+    into.quad(point(from, startRadius, side), point(from, startRadius, side + 1), point(to, endRadius, side + 1), point(to, endRadius, side), rgb);
+    into.triangle(to, point(to, endRadius, side), point(to, endRadius, side + 1), rgb);
+  }
+}
+
+/** Evenly spread directions, always the same ones. */
+function directions(count) {
+  return Array.from({ length: count }, (_, i) => {
+    const y = 1 - (2 * i + 1) / count;
+    const around = i * 2.399963;
+    const r = Math.sqrt(1 - y * y);
+    return [Math.cos(around) * r, y, Math.sin(around) * r];
+  });
+}
+
+
+const VERTEX = `#version 300 es
+layout(location=0) in vec3 place;
+layout(location=1) in vec3 paint;
+uniform mat4 model, camera;
+out vec3 world;
+out vec3 base;
+void main() {
+  vec4 p = model * vec4(place, 1.0);
+  world = p.xyz;
+  base = paint;
+  gl_Position = camera * p;
+}`;
+
+const FRAGMENT = `#version 300 es
+precision highp float;
+in vec3 world;
+in vec3 base;
+uniform vec3 light, sun, ambient, haze, tint;
+uniform float plain, glow;
+out vec4 pixel;
+void main() {
+  vec3 n = normalize(cross(dFdx(world), dFdy(world)));
+  vec3 lit = base * (ambient + sun * max(dot(n, light), 0.0));
+  float ripple = sin(world.z * 2.1 + sin(world.x * 0.55) * 1.7) * 0.012 * smoothstep(40.0, 8.0, length(world.xz));
+  vec3 c = mix(mix(lit, base, glow), tint * (1.0 + ripple), plain);
+  pixel = vec4(mix(c, haze, smoothstep(24.0, 66.0, length(world.xz))), 1.0);
+}`;
+
+const SKY_VERTEX = `#version 300 es
+layout(location=0) in vec3 place;
+out vec2 screen;
+void main() {
+  screen = place.xy;
+  gl_Position = vec4(place.xy, 0.9999, 1.0);
+}`;
+
+const SKY_FRAGMENT = `#version 300 es
+precision highp float;
+in vec2 screen;
+uniform vec3 right, up, forward, top, haze, moon, moonPaint;
+uniform vec2 spread, shift;
+uniform float stars;
+out vec4 pixel;
+float speck(vec3 cell) {
+  return fract(sin(dot(cell, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+}
+void main() {
+  vec2 s = (screen - shift) * spread;
+  vec3 ray = normalize(forward + right * s.x + up * s.y);
+  vec3 c = mix(haze, top, smoothstep(-0.07, 0.1, ray.y));
+  vec3 grid = ray * 130.0;
+  float star = step(0.994, speck(floor(grid))) * smoothstep(0.45, 0.1, length(fract(grid) - 0.5));
+  c += star * stars * smoothstep(-0.05, 0.02, ray.y);
+  float disc = smoothstep(0.99935, 0.99943, dot(ray, moon));
+  c += moonPaint * 0.22 * smoothstep(0.985, 1.0, dot(ray, moon)) * smoothstep(-0.065, 0.03, ray.y) * stars;
+  pixel = vec4(mix(c, moonPaint, disc * stars), 1.0);
+}`;
+
+function program(gl, vertex, fragment) {
+  const made = gl.createProgram();
+  for (const [kind, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
+    const shader = gl.createShader(kind);
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    gl.attachShader(made, shader);
+  }
+  gl.linkProgram(made);
+  if (!gl.getProgramParameter(made, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(made) ?? "the shaders did not link");
+  const places = new Map();
+  const at = (name) => {
+    if (!places.has(name)) places.set(name, gl.getUniformLocation(made, name));
+    return places.get(name);
+  };
+  return { made, at };
+}
+
+/** Draws flat-shaded shapes, their shadows and the sky. Returns null where WebGL 2 is missing. */
+function createPainter(canvas) {
+  const gl = canvas.getContext("webgl2", { antialias: true, alpha: false });
+  if (gl === null) return null;
+  const solid = program(gl, VERTEX, FRAGMENT);
+  const sky = program(gl, SKY_VERTEX, SKY_FRAGMENT);
+  gl.enable(gl.DEPTH_TEST);
+
+  function mesh({ vertices }) {
+    const array = gl.createVertexArray();
+    gl.bindVertexArray(array);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vertices), gl.STATIC_DRAW);
+    for (const slot of [0, 1]) {
+      gl.enableVertexAttribArray(slot);
+      gl.vertexAttribPointer(slot, 3, gl.FLOAT, false, 24, slot * 12);
+    }
+    return { array, count: vertices.length / 6 };
+  }
+
+  const cover = mesh({ vertices: [-1, -1, 0, 0, 0, 0, 3, -1, 0, 0, 0, 0, -1, 3, 0, 0, 0, 0] });
+
+  function draw(item, model) {
+    gl.uniformMatrix4fv(solid.at("model"), false, model);
+    gl.uniform1f(solid.at("glow"), item.glow ?? 0);
+    gl.bindVertexArray(item.mesh.array);
+    gl.drawArrays(gl.TRIANGLES, 0, item.mesh.count);
+  }
+
+  function drawSky(view, light) {
+    gl.useProgram(sky.made);
+    for (const name of ["right", "up", "forward"]) gl.uniform3fv(sky.at(name), view[name]);
+    for (const name of ["top", "haze", "moon", "moonPaint"]) gl.uniform3fv(sky.at(name), light[name]);
+    gl.uniform2fv(sky.at("spread"), view.spread);
+    gl.uniform2fv(sky.at("shift"), view.shift);
+    gl.uniform1f(sky.at("stars"), light.stars);
+    gl.bindVertexArray(cover.array);
+    gl.depthMask(false);
+    gl.drawArrays(gl.TRIANGLES, 0, cover.count);
+    gl.depthMask(true);
+  }
+
+  function paint(view, light, ground, items) {
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    drawSky(view, light);
+    gl.useProgram(solid.made);
+    gl.uniformMatrix4fv(solid.at("camera"), false, view.camera);
+    for (const name of ["light", "sun", "ambient", "haze"]) gl.uniform3fv(solid.at(name), light[name]);
+    gl.uniform1f(solid.at("plain"), 1);
+    gl.uniform3fv(solid.at("tint"), light.ground);
+    draw(ground, ground.model);
+    gl.uniform3fv(solid.at("tint"), light.shadow);
+    const flatten = groundShadow(light.light);
+    for (const item of items) if (item.shadow !== false) draw(item, multiply(flatten, item.model));
+    gl.uniform1f(solid.at("plain"), 0);
+    for (const item of items) draw(item, item.model);
+  }
+
+  return { mesh, paint };
+}
+
+/** Where a point of the scene falls on the canvas, from 0 to 1 each way; null when it is behind the camera. */
+function onScreen(camera, point) {
+  const row = (r) => dot([camera[r], camera[r + 4], camera[r + 8]], point) + camera[r + 12];
+  const w = row(3);
+  return w <= 0 ? null : [(row(0) / w + 1) / 2, (1 - row(1) / w) / 2];
+}
+
+
+const SIZE = 1.35;
+const THIGH = 1.45;
+const SHIN = 1.75;
+const STEP_SECONDS = 0.13;
+const [COBALT, DEEP, TEAL, APRICOT, PALE, INK, WHITE] = ["#3557ee", "#2238b8", "#12a594", "#ff9a3d", "#ffc07a", "#15183f", "#ffffff"].map(colour);
+
+function bodyShape() {
+  const body = shape();
+  const belly = [0, 1.08, -1.12];
+  const reach = [0.82, 0.74, 1.02];
+  ball(body, [0, 0.9, 0.18], [0.56, 0.4, 0.66], (ring) => (ring < 2 ? colour("#2cc4b2") : TEAL));
+  ball(body, belly, reach, (ring) => (ring % 3 === 1 ? PALE : APRICOT), 9, 12);
+  for (const d of directions(150)) {
+    const root = add(belly, [d[0] * reach[0], d[1] * reach[1], d[2] * reach[2]]);
+    tube(body, root, add(root, add(scaled(d, 0.24), [0, -0.02, -0.1])), 0.03, 0, d[1] > 0.3 ? PALE : APRICOT, 3);
+  }
+  for (const side of [-1, 1]) {
+    ball(body, [side * 0.17, 1.2, 0.62], [0.15, 0.16, 0.13], () => INK, 6, 9);
+    ball(body, [side * 0.13, 1.26, 0.73], [0.045, 0.045, 0.04], () => WHITE, 4, 6);
+    ball(body, [side * 0.38, 1.12, 0.5], [0.075, 0.08, 0.07], () => INK, 5, 7);
+    tube(body, [side * 0.2, 0.86, 0.72], [side * 0.34, 0.86, 1.12], 0.11, 0.1, COBALT);
+    tube(body, [side * 0.34, 0.86, 1.12], [side * 0.26, 0.34, 1.42], 0.1, 0.06, DEEP);
+    tube(body, [side * 0.12, 0.78, 0.74], [side * 0.1, 0.42, 0.92], 0.12, 0.05, DEEP);
+  }
+  return body;
+}
+
+function limbShape(startRadius, endRadius, rgb, tip) {
+  const limb = shape();
+  tube(limb, [0, 0, 0], [0, 0, 1], startRadius, endRadius, rgb, 7);
+  ball(limb, [0, 0, 0], [startRadius * 1.12, startRadius * 1.12, 0.09], () => rgb, 5, 7);
+  for (const [i, d] of directions(26).entries()) {
+    const [x, y] = unit([d[0], d[2], 0]);
+    const z = (i + 0.5) / 26;
+    const radius = mix(startRadius, endRadius, z);
+    tube(limb, [x * radius, y * radius, z], [x * (radius + 0.09), y * (radius + 0.09), z + 0.07], 0.018, 0, tip, 3);
+  }
+  return limb;
+}
+
+/** Eight legs: where each joins the body and where its foot rests, seen from the body. */
+const LEGS = [0, 1, 2, 3].flatMap((pair) =>
+  [-1, 1].map((side) => {
+    const angle = [0.5, 1.15, 1.85, 2.55][pair];
+    const reach = [2.15, 2, 2, 2.3][pair];
+    return {
+      side,
+      pair,
+      group: (pair + (side + 1) / 2) % 2,
+      hip: [side * Math.sin(angle) * 0.46, 0.82, 0.2 + Math.cos(angle) * 0.46],
+      rest: [side * Math.sin(angle) * reach, 0, 0.1 + Math.cos(angle) * reach],
+    };
+  }),
+);
+
+/** The knee that keeps both leg parts at their length, bent upwards. */
+function knee(hip, foot) {
+  const span = subtract(foot, hip);
+  const far = clamp(Math.hypot(...span), 0.4, (THIGH + SHIN) * SIZE * 0.995);
+  const along = unit(span);
+  const [thigh, shin] = [THIGH * SIZE, SHIN * SIZE];
+  const reach = (thigh * thigh - shin * shin + far * far) / (2 * far);
+  const height = Math.sqrt(Math.max(0, thigh * thigh - reach * reach));
+  const side = unit(cross(along, [0, 1, 0]));
+  return add(hip, add(scaled(along, reach), scaled(cross(side, along), height)));
+}
+
+const turnBetween = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
+
+/** The tarantula: it walks to a goal on its own feet, two sets of four at a time. */
+function createSpider(painter, start) {
+  const meshes = { body: painter.mesh(bodyShape()), thigh: painter.mesh(limbShape(0.17, 0.12, COBALT, DEEP)), shin: painter.mesh(limbShape(0.12, 0.05, DEEP, COBALT)) };
+  let [x, z, heading, speed, clock] = [start.x, start.z, start.heading, 0, 0];
+
+  const toWorld = (p) => {
+    const [s, c] = [Math.sin(heading) * SIZE, Math.cos(heading) * SIZE];
+    return [x + p[0] * c + p[2] * s, p[1] * SIZE, z - p[0] * s + p[2] * c];
+  };
+  const feet = LEGS.map((leg) => ({ leg, at: toWorld(leg.rest), from: null, progress: 1 }));
+
+  function moveBody(goal, dt) {
+    const away = [goal.x - x, goal.z - z];
+    const distance = Math.hypot(...away);
+    speed = ease(speed, distance < 0.05 ? 0 : clamp(distance * 3.2, 0, 11), 9, dt);
+    const travel = Math.min(distance, speed * dt);
+    if (distance > 0.001) {
+      x += (away[0] / distance) * travel;
+      z += (away[1] / distance) * travel;
+    }
+    const wanted = distance > 0.6 ? Math.atan2(away[0], away[1]) : goal.heading;
+    heading += turnBetween(heading, wanted) * (1 - Math.exp(-7 * dt));
+  }
+
+  function moveFoot(foot, dt) {
+    const lead = scaled([Math.sin(heading), 0, Math.cos(heading)], speed * STEP_SECONDS * 0.9);
+    const home = add(toWorld(foot.leg.rest), lead);
+    if (foot.progress < 1) {
+      foot.progress = Math.min(1, foot.progress + dt / STEP_SECONDS);
+      foot.at = [mix(foot.from[0], home[0], foot.progress), Math.sin(foot.progress * Math.PI) * 0.5, mix(foot.from[2], home[2], foot.progress)];
+      return;
+    }
+    const drift = Math.hypot(foot.at[0] - home[0], foot.at[2] - home[2]);
+    const othersDown = feet.every((other) => other.leg.group === foot.leg.group || other.progress === 1);
+    if ((drift > 0.34 && othersDown) || drift > 2.4) {
+      foot.from = foot.at;
+      foot.progress = 0;
+    }
+  }
+
+  function update(goal, dt) {
+    clock += dt;
+    moveBody(goal, dt);
+    for (const foot of feet) moveFoot(foot, dt);
+  }
+
+  /** The front right leg waves when the spider is home and has something to say. */
+  function footPlace(foot, waving) {
+    if (foot.leg.pair !== 0 || foot.leg.side !== -1 || waving < 0.01) return foot.at;
+    const raised = toWorld([-2.15 + Math.sin(clock * 5.5) * 0.45, 2.85, 1.35]);
+    return foot.at.map((value, axis) => mix(value, raised[axis], waving));
+  }
+
+  function items(waving) {
+    const bob = Math.sin(clock * 2.2) * 0.03 + Math.min(speed, 6) * 0.012 * Math.sin(clock * 22);
+    const drawn = [{ mesh: meshes.body, model: placed([x, bob, z], heading, SIZE) }];
+    for (const foot of feet) {
+      const hip = add(toWorld(foot.leg.hip), [0, bob, 0]);
+      const end = footPlace(foot, waving);
+      const joint = knee(hip, end);
+      drawn.push({ mesh: meshes.thigh, model: stretched(hip, joint, SIZE) }, { mesh: meshes.shin, model: stretched(joint, end, SIZE) });
+    }
+    return drawn;
+  }
+
+  return { update, items, isNear: (goal) => dot([goal.x - x, 0, goal.z - z], [goal.x - x, 0, goal.z - z]) < 0.5 };
+}
+
+
+const HALF_ANGLE = 0.35;
+const DAY = { top: "#7fa4ff", haze: "#ffd9bd", ground: "#cdb2e2", shadow: "#a189c9", sun: [0.62, 0.5, 0.42], ambient: [0.62, 0.62, 0.72] };
+const NIGHT = { top: "#0c0e36", haze: "#3a3f93", ground: "#3f3d82", shadow: "#2a2963", sun: [0.5, 0.52, 0.66], ambient: [0.42, 0.44, 0.66] };
+const HOME = { x: 0, z: 0.4, heading: 0.32 };
+
+/** Cocoons grow with the logarithm of their rows: 5 rows and 20,000 rows both have to be visible. */
+const cocoonSize = (rows) => (rows === 0 ? 0 : 0.3 + 0.2 * Math.log10(rows + 1));
+
+const still = (base) => placed(base, 0, 1);
+
+function cocoonShape() {
+  const cocoon = shape();
+  const [silk, band] = ["#ffa44d", "#ffe3c2"].map(colour);
+  ball(cocoon, [0, 1, 0], [0.78, 1, 0.78], (ring) => (ring % 2 === 0 ? silk : band), 9, 11);
+  return cocoon;
+}
+
+function cactusShape() {
+  const cactus = shape();
+  const [green, dark, spine] = ["#1b9a7c", "#137a66", "#f7ecff"].map(colour);
+  const trunk = (from, to, radius) => {
+    tube(cactus, from, to, radius, radius * 0.94, green, 8);
+    ball(cactus, to, [radius * 0.94, radius * 0.94, radius * 0.94], () => green, 5, 8);
+  };
+  trunk([0, 0, 0], [0, 1.7, 0], 0.3);
+  tube(cactus, [0.2, 0.75, 0], [0.62, 0.85, 0], 0.15, 0.15, dark, 7);
+  trunk([0.62, 0.8, 0], [0.62, 1.4, 0], 0.17);
+  tube(cactus, [-0.2, 0.55, 0], [-0.58, 0.62, 0], 0.14, 0.14, dark, 7);
+  trunk([-0.58, 0.58, 0], [-0.58, 1.05, 0], 0.16);
+  for (const [i, d] of directions(46).entries()) {
+    const out = unit([d[0], 0.12, d[2]]);
+    const root = add([0, 0.12 + (i / 46) * 1.65, 0], scaled(out, 0.27));
+    tube(cactus, root, add(root, scaled(out, 0.17)), 0.02, 0, spine, 3);
+  }
+  return cactus;
+}
+
+function stoneShape() {
+  const stone = shape();
+  const greys = ["#b9b4dd", "#a7a1d2", "#958fc6"].map(colour);
+  ball(stone, [0, 0.3, 0], [0.62, 0.46, 0.5], (ring) => greys[ring % 3], 5, 7);
+  ball(stone, [0.5, 0.14, 0.24], [0.26, 0.2, 0.24], (ring) => greys[(ring + 1) % 3], 4, 6);
+  return stone;
+}
+
+function flagShape() {
+  const flag = shape();
+  const [pole, cloth] = ["#f1eeff", "#ff4f7b"].map(colour);
+  tube(flag, [0, 0, 0], [0, 2.3, 0], 0.045, 0.035, pole, 5);
+  flag.triangle([0.03, 2.25, 0], [0.03, 1.55, 0], [1.02, 1.9, 0.1], cloth);
+  flag.triangle([0.03, 2.25, 0.02], [1.02, 1.9, 0.12], [0.03, 1.55, 0.02], cloth);
+  return flag;
+}
+
+function silkShape() {
+  const silk = shape();
+  tube(silk, [0, 0, 0], [0, 0, 1], 0.035, 0.035, colour("#f3efff"), 4);
+  return silk;
+}
+
+/** The burrow: a dark mouth, a rim of sand and a mat of silk. */
+function burrowShape() {
+  const burrow = shape();
+  const [mouth, rim, mat] = ["#1b1e4b", "#b79ad3", "#e8e1ff"].map(colour);
+  const at = (radius, side, height) => [Math.cos((side / 28) * TAU) * radius, height, Math.sin((side / 28) * TAU) * radius];
+  for (let side = 0; side < 28; side++) {
+    burrow.triangle([0, 0.06, 0], at(0.95, side, 0.06), at(0.95, side + 1, 0.06), mouth);
+    burrow.quad(at(0.95, side, 0.05), at(0.95, side + 1, 0.05), at(1.25, side + 1, 0.24), at(1.25, side, 0.24), rim);
+    burrow.quad(at(1.25, side, 0.24), at(1.25, side + 1, 0.24), at(1.75, side + 1, 0.03), at(1.75, side, 0.03), side % 2 === 0 ? mat : rim);
+  }
+  return burrow;
+}
+
+function duneShape() {
+  const dunes = shape();
+  const tones = ["#b79fe0", "#ab93d8", "#a089d2"].map(colour);
+  for (let i = 0; i < 26; i++) {
+    const angle = (i / 26) * TAU;
+    const far = 50 + (i % 5) * 4;
+    ball(dunes, [Math.cos(angle) * far, -0.6, Math.sin(angle) * far], [10 + (i % 4) * 2, 1.7 + (i % 3) * 0.7, 8], () => tones[i % 3], 6, 9);
+  }
+  return dunes;
+}
+
+function plateShape() {
+  const plate = shape();
+  for (let side = 0; side < 40; side++) {
+    const at = (s) => [Math.cos((s / 40) * TAU) * 130, 0, Math.sin((s / 40) * TAU) * 130];
+    plate.triangle([0, 0, 0], at(side), at(side + 1), [1, 1, 1]);
+  }
+  return plate;
+}
+
+const blend = (night, name) => {
+  const [day, dark] = [DAY[name], NIGHT[name]].map((value) => (typeof value === "string" ? colour(value) : value));
+  return day.map((value, i) => mix(value, dark[i], night));
+};
+
+/** What one source looks like at a moment of the night. */
+function appearance(source, at) {
+  const decided = at >= source.decidedAt;
+  const cleared = decided && source.outcome === "cleared";
+  const rows = source.collections.reduce((total, c) => (c.at <= at ? total + c.saved : total), 0);
+  const failed = source.build !== null && source.build.status !== "merged" && at >= source.build.endedAt;
+  return {
+    thread: cleared ? 1 : 0,
+    cocoon: cocoonSize(rows),
+    cactus: decided && source.outcome === "blocked" ? 1 : 0,
+    stone: decided && !cleared && source.outcome !== "blocked" ? 1 : 0,
+    flag: failed ? 1 : 0,
+  };
+}
+
+/** The desert, with one plot per source around the burrow in the order the Gatekeeper read them. */
+function createWorld(canvas, night) {
+  const painter = createPainter(canvas);
+  if (painter === null) return null;
+  const meshes = Object.fromEntries(
+    Object.entries({ cocoon: cocoonShape(), cactus: cactusShape(), stone: stoneShape(), flag: flagShape(), silk: silkShape(), burrow: burrowShape(), dunes: duneShape(), plate: plateShape() }).map(([name, made]) => [name, painter.mesh(made)]),
+  );
+  const pearl = shape();
+  ball(pearl, [0, 0, 0], [0.17, 0.17, 0.17], () => colour("#fff3d6"), 5, 8);
+  meshes.pearl = painter.mesh(pearl);
+
+  const plots = night.sources.map((source, i) => {
+    const angle = ((i + 0.5) / night.sources.length) * TAU;
+    const radius = i % 2 === 0 ? 6.9 : 9.1;
+    const outward = [Math.sin(angle), 0, Math.cos(angle)];
+    return { source, angle, outward, at: scaled(outward, radius), radius, shown: { thread: 0, cocoon: 0, cactus: 0, stone: 0, flag: 0 } };
+  });
+  const spider = createSpider(painter, HOME);
+  const look = { yaw: 0, pitch: 0.33, distance: 25, darkness: 0, wave: 0, span: 1 };
+  let camera = still([0, 0, 0]);
+
+  const builtAt = (at) => plots.find(({ source }) => source.build !== null && at >= source.build.startedAt && at < source.build.endedAt);
+
+  function goalOf(plot) {
+    if (plot === undefined) return HOME;
+    const stop = scaled(plot.outward, plot.radius - 2.9);
+    return { x: stop[0], z: stop[2], heading: plot.angle };
+  }
+
+  function plotItems(plot, at, selected) {
+    const { shown, source } = plot;
+    const size = source.id === selected ? 1.25 : 1;
+    const facing = plot.angle;
+    const items = [];
+    if (shown.thread > 0.02) {
+      const start = scaled(plot.outward, 1.7);
+      items.push({ mesh: meshes.silk, model: stretched(add(start, [0, 0.06, 0]), add(start, add(scaled(plot.outward, (plot.radius - 1.7) * shown.thread), [0, 0.06, 0])), 1), glow: 0.5 });
+    }
+    for (const kind of ["cocoon", "cactus", "stone", "flag"]) if (shown[kind] > 0.02) items.push({ mesh: meshes[kind], model: placed(plot.at, facing, shown[kind] * size), glow: source.id === selected ? 0.35 : 0 });
+    return items;
+  }
+
+  /** A pearl runs down the thread for each delivery. `trip` is how long that takes on the night's clock. */
+  function deliveries(plot, at, trip) {
+    return plot.source.collections
+      .map((c) => (at - c.at) / trip)
+      .filter((progress) => progress > 0 && progress < 1)
+      .map((progress) => ({ mesh: meshes.pearl, model: placed(add(scaled(plot.outward, mix(plot.radius - 0.8, 1.6, progress)), [0, 0.3 + Math.sin(progress * Math.PI) * 0.5, 0]), 0, 1), glow: 1 }));
+  }
+
+  function aim(size) {
+    const aspect = size.width / size.height;
+    const wide = clamp((aspect - 0.8) / 0.6, 0, 1);
+    const shift = [mix(0, 0.3, wide), mix(-0.12, -0.2, wide)];
+    look.span = mix(0.4, 1, wide);
+    const distance = look.distance * mix(1.25, 1.06, wide);
+    const target = [0, 0.6, 0];
+    const flat = Math.cos(look.pitch) * distance;
+    const eye = add(target, [Math.sin(look.yaw) * flat, Math.sin(look.pitch) * distance, Math.cos(look.yaw) * flat]);
+    camera = multiply(lens(HALF_ANGLE, aspect, shift), viewFrom(eye, target));
+    const forward = unit(subtract(target, eye));
+    const right = unit(cross(forward, [0, 1, 0]));
+    const tan = Math.tan(HALF_ANGLE);
+    return { camera, right, up: cross(right, forward), forward, spread: [tan * aspect, tan], shift };
+  }
+
+  /** The moon crosses the sky in front of the viewer during the shift; the sun comes up when it ends. */
+  function lighting(at) {
+    const through = clamp((at - night.startedAt) / (night.endedAt - night.startedAt), 0, 1);
+    const dark = look.darkness;
+    const swing = look.yaw + mix(0.2, -0.36, through) * look.span;
+    const moon = unit([-Math.sin(swing), Math.sin(through * Math.PI) * 0.03, -Math.cos(swing)]);
+    const light = unit([mix(-0.9, 0.5, dark) + mix(0.5, -0.5, through) * dark, mix(0.75, 1.15, dark), mix(0.55, 0.35, dark)]);
+    return { light, moon, moonPaint: colour("#ffe9c9"), stars: dark, ...Object.fromEntries(["top", "haze", "ground", "shadow", "sun", "ambient"].map((name) => [name, blend(dark, name)])) };
+  }
+
+  function update({ at, dt, playing, selected, still: calm }) {
+    const over = at >= night.endedAt;
+    const working = builtAt(at);
+    const rate = calm ? 1000 : 7;
+    for (const plot of plots) {
+      const goal = appearance(plot.source, at);
+      for (const kind of Object.keys(goal)) plot.shown[kind] = ease(plot.shown[kind], goal[kind], rate, dt);
+    }
+    look.darkness = ease(look.darkness, over ? 0 : 1, calm ? 1000 : 2.4, dt);
+    const goal = goalOf(working);
+    spider.update(goal, dt);
+    look.wave = ease(look.wave, over && spider.isNear(HOME) && !calm ? 1 : 0, 4, dt);
+    if (playing && working !== undefined) look.yaw += Math.atan2(Math.sin(working.angle - look.yaw), Math.cos(working.angle - look.yaw)) * (1 - Math.exp(-1.6 * dt));
+    if (playing && working === undefined) look.yaw += dt * 0.12;
+  }
+
+  function render({ at, size, selected, trip }) {
+    const view = aim(size);
+    const items = [{ mesh: meshes.dunes, model: still([0, 0, 0]), shadow: false }, { mesh: meshes.burrow, model: still([0, 0, 0]), shadow: false }, ...spider.items(look.wave)];
+    for (const plot of plots) items.push(...plotItems(plot, at, selected), ...deliveries(plot, at, trip));
+    painter.paint(view, lighting(at), { mesh: meshes.plate, model: still([0, 0, 0]) }, items);
+  }
+
+  /** The plot nearest to a point on the canvas (0 to 1 each way), within reach of a fingertip. */
+  function plotAt([x, y], size) {
+    let [best, nearest] = [null, 34];
+    for (const plot of plots) {
+      const spot = onScreen(camera, add(plot.at, [0, 0.8, 0]));
+      if (spot === null) continue;
+      const distance = Math.hypot((spot[0] - x) * size.width, (spot[1] - y) * size.height);
+      if (distance < nearest) [best, nearest] = [plot.source.id, distance];
+    }
+    return best;
+  }
+
+  const above = (id) => {
+    const plot = plots.find((p) => p.source.id === id);
+    return plot === undefined ? null : onScreen(camera, add(plot.at, [0, 2.6, 0]));
+  };
+  const face = (id) => {
+    look.yaw = plots.find((p) => p.source.id === id)?.angle ?? look.yaw;
+  };
+  const turn = (yaw, pitch) => {
+    look.yaw += yaw;
+    look.pitch = clamp(look.pitch + pitch, 0.12, 0.95);
+  };
+  return { update, render, plotAt, above, face, turn, lookHome: () => { look.yaw = 0; } };
+}
+
+
+const night = JSON.parse(document.getElementById("night").textContent);
+const find = (id) => document.getElementById(id);
+const [stage, canvas, slider, playButton, clock, caption, card, tip] = ["stage", "scene", "slider", "play", "clock", "caption", "card", "tip"].map(find);
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const world = createWorld(canvas, night);
+
+const lastBuild = Math.max(night.startedAt, ...night.sources.map((s) => s.build?.endedAt ?? 0));
+/** Night seconds per real second: the building is worth watching, the waiting is not. */
+const rateAt = (at) => (at < lastBuild ? 190 : 1100);
+const TRIP_SECONDS = 1.3;
+const state = { at: night.endedAt, playing: false, selected: null, visible: true, last: 0 };
+
+const sentence = {
+  cleared: (s) => (s.rows > 0 ? `${s.rows.toLocaleString("en-US")} rows brought home.` : "Its terms allow it, but nothing was collected."),
+  blocked: () => "It says no, so nothing was fetched.",
+};
+
+function facts(source) {
+  const lines = [(sentence[source.outcome] ?? (() => "Its terms were unclear, so it was skipped."))(source)];
+  if (source.build?.status === "merged") lines.push(source.build.fixed ? "New crawler, merged on the second version." : "New crawler, merged on the first version.");
+  if (source.build !== null && source.build.status !== "merged") lines.push("Its new crawler failed a check and needs you.");
+  if (source.cost > 0) lines.push(`Model cost $${source.cost.toFixed(4)}.`);
+  return lines;
+}
+
+function paragraph(text, className) {
+  const p = document.createElement("p");
+  p.textContent = text;
+  if (className !== undefined) p.className = className;
+  return p;
+}
+
+function select(id) {
+  state.selected = id;
+  const source = night.sources.find((s) => s.id === id);
+  card.hidden = source === undefined;
+  if (source === undefined) return;
+  const body = card.querySelector(".card-body");
+  body.replaceChildren(paragraph(source.id, "card-name"), ...facts(source).map((text) => paragraph(text)));
+  if (source.quote !== null) {
+    const quote = document.createElement("blockquote");
+    quote.textContent = source.quote;
+    body.append(paragraph(source.outcome === "cleared" ? "What the Gatekeeper read:" : "What gave it pause:"), quote);
+  }
+  if (source.build?.url) {
+    const link = document.createElement("a");
+    link.href = source.build.url;
+    link.textContent = `Open pull request ${source.build.pr}`;
+    body.append(link);
+  }
+}
+
+function clockText(at) {
+  const event = night.events[0];
+  const [hours, minutes] = event.clock.split(":").map(Number);
+  const total = hours * 60 + minutes + Math.floor((at - event.at) / 60_000 + 0.0001);
+  return `${String(Math.floor(total / 60) % 24).padStart(2, "0")}${String(total % 60).padStart(2, "0")}`;
+}
+
+function showTime() {
+  const digits = clockText(state.at);
+  if (clock.dataset.shown !== digits) {
+    clock.dataset.shown = digits;
+    for (const [i, use] of clock.querySelectorAll("use").entries()) use.setAttribute("href", `#digit-${digits[i]}`);
+    slider.setAttribute("aria-valuetext", `${digits.slice(0, 2)}:${digits.slice(2)}`);
+  }
+  const event = night.events.findLast((e) => e.at <= state.at) ?? night.events[0];
+  if (caption.textContent !== event.text) {
+    caption.textContent = event.text;
+    caption.dataset.kind = event.kind;
+  }
+  slider.value = String(Math.round(((state.at - night.startedAt) / (night.endedAt - night.startedAt)) * 1000));
+}
+
+function setMode() {
+  const over = state.at >= night.endedAt;
+  stage.dataset.mode = over ? "morning" : "night";
+  let label = over ? "Replay the night" : "Play";
+  if (state.playing) label = "Pause";
+  playButton.textContent = label;
+}
+
+function seek(at) {
+  state.at = clamp(at, night.startedAt, night.endedAt);
+  showTime();
+  setMode();
+}
+
+function play() {
+  if (state.at >= night.endedAt) seek(night.startedAt);
+  select(null);
+  state.playing = true;
+  setMode();
+}
+
+function pause() {
+  state.playing = false;
+  setMode();
+}
+
+function sizeCanvas() {
+  const { width, height } = canvas.getBoundingClientRect();
+  const sharp = Math.min(devicePixelRatio, 2);
+  const [w, h] = [Math.round(width * sharp), Math.round(height * sharp)];
+  if (canvas.width !== w || canvas.height !== h) Object.assign(canvas, { width: w, height: h });
+  return { width, height };
+}
+
+function placeTip(size) {
+  const spot = state.selected === null ? null : world.above(state.selected);
+  tip.hidden = spot === null;
+  if (spot === null) return;
+  tip.textContent = state.selected;
+  tip.style.transform = `translate(${Math.round(spot[0] * size.width)}px, ${Math.round(spot[1] * size.height)}px) translate(-50%, -100%)`;
+}
+
+function frame(now) {
+  const dt = Math.min(0.05, (now - state.last) / 1000);
+  state.last = now;
+  if (state.playing) {
+    seek(state.at + dt * 1000 * rateAt(state.at));
+    if (state.at >= night.endedAt) {
+      pause();
+      world.lookHome();
+    }
+  }
+  const size = sizeCanvas();
+  const moment = { at: state.at, dt, playing: state.playing, selected: state.selected, still: calm.matches, size, trip: rateAt(state.at) * TRIP_SECONDS * 1000 };
+  world.update(moment);
+  world.render(moment);
+  placeTip(size);
+  if (state.visible) requestAnimationFrame(frame);
+}
+
+const pointOn = (event) => {
+  const box = canvas.getBoundingClientRect();
+  return [(event.clientX - box.left) / box.width, (event.clientY - box.top) / box.height];
+};
+
+function listenToCanvas() {
+  let drag = null;
+  canvas.addEventListener("pointerdown", (event) => {
+    drag = { x: event.clientX, y: event.clientY, moved: 0 };
+    canvas.setPointerCapture(event.pointerId);
+  });
+  canvas.addEventListener("pointermove", (event) => {
+    if (drag === null) {
+      canvas.style.cursor = world.plotAt(pointOn(event), canvas.getBoundingClientRect()) === null ? "grab" : "pointer";
+      return;
+    }
+    const [dx, dy] = [event.clientX - drag.x, event.clientY - drag.y];
+    world.turn(-dx * 0.006, event.pointerType === "mouse" ? dy * 0.004 : 0);
+    drag = { x: event.clientX, y: event.clientY, moved: drag.moved + Math.abs(dx) + Math.abs(dy) };
+  });
+  canvas.addEventListener("pointerup", (event) => {
+    if (drag !== null && drag.moved < 6) select(world.plotAt(pointOn(event), canvas.getBoundingClientRect()));
+    drag = null;
+  });
+  canvas.addEventListener("pointercancel", () => {
+    drag = null;
+  });
+}
+
+function listen() {
+  playButton.addEventListener("click", () => (state.playing ? pause() : play()));
+  slider.addEventListener("input", () => {
+    state.playing = false;
+    seek(night.startedAt + (Number(slider.value) / 1000) * (night.endedAt - night.startedAt));
+  });
+  card.querySelector("button").addEventListener("click", () => select(null));
+  for (const button of document.querySelectorAll("[data-source]")) {
+    button.addEventListener("click", () => {
+      pause();
+      seek(night.endedAt);
+      select(button.dataset.source);
+      world.face(button.dataset.source);
+      stage.scrollIntoView({ behavior: calm.matches ? "auto" : "smooth" });
+    });
+  }
+  new IntersectionObserver(([entry]) => {
+    const wasVisible = state.visible;
+    state.visible = entry.isIntersecting;
+    if (state.visible && !wasVisible) requestAnimationFrame(frame);
+  }).observe(stage);
+  listenToCanvas();
+}
+
+if (world === null) {
+  document.body.classList.add("flat");
+} else {
+  listen();
+  seek(night.endedAt);
+  requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
