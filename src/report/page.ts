@@ -1,13 +1,14 @@
 /**
  * The morning report as one self-contained web page: the night of src/report/night.ts, replayed in 3D and
  * then told in plain lists. No library, no network, no model: the styles and scripts in src/report/page/ are
- * copied into the file, so it opens from disk and from any static host.
+ * packed into the file, so it opens from disk and from any static host.
  */
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { digitSymbols, lettering } from "./lettering.ts";
 import { readNight, type Night, type Note, type PriceMove, type Source } from "./night.ts";
 import { plural, readLogLines } from "../shift/morning-report.ts";
+import { shiftPath } from "../target-path.ts";
 
 const PAGE_DIR = join(import.meta.dirname, "page");
 const ASSETS_DIR = join(import.meta.dirname, "..", "..", "assets");
@@ -20,6 +21,9 @@ const text = (value: string): string => value.replaceAll(/[&<>"']/g, (character)
 const number = (value: number): string => value.toLocaleString("en-US");
 const heading = (words: string): string => `<h2 aria-label="${text(words)}">${lettering(words, "lettering")}</h2>`;
 const sourceButton = (id: string): string => `<button type="button" class="source" data-source="${text(id)}">${text(id)}</button>`;
+
+/** A file carried inside the page, so that the page stays a single file. */
+const packed = (type: string, content: string): string => `data:${type};base64,${Buffer.from(content, "utf8").toString("base64")}`;
 
 /** The modules as one script: a page opened from disk may not import files. */
 function joined(modules: readonly string[]): string {
@@ -55,7 +59,7 @@ function clockFace(): string {
 function stage(night: Night, mark: string): string {
   const needed = night.needs.length === 0 ? "" : `<p><a class="to-needs" href="#needs">${plural(night.needs.length, "thing needs", "things need")} you</a></p>`;
   return `<header id="stage" data-mode="morning">
-<canvas id="scene" role="img" aria-label="A desert with a tarantula at its burrow and one silk thread to each of ${night.sources.length} sites. The lists below say the same in words."></canvas>
+<canvas id="scene" aria-hidden="true"></canvas>
 <div class="brand">${mark}${lettering("tarantula", "lettering")}</div>
 <div class="greeting">
 <div class="hello"><h1 aria-label="Good morning">${lettering("good", "lettering")}${lettering("morning", "lettering")}</h1><p>${text(lede(night))}</p>${needed}</div>
@@ -143,8 +147,7 @@ export function morningPage(night: Night, parts: PageParts): string {
 <title>Good morning: tarantula's night of ${night.date}</title>
 <meta name="description" content="${text(lede(night))}">
 <link rel="icon" href="data:image/svg+xml,${encodeURIComponent(parts.mark)}">
-<style>
-${parts.style}</style>
+<link rel="stylesheet" href="${packed("text/css", parts.style)}">
 </head>
 <body>
 ${digitSymbols()}
@@ -158,8 +161,7 @@ ${priceSection(night.prices)}
 <footer><p>Written by code from the run log of shift ${text(night.shift)}. No model wrote or edited it. The same night in plain text is in ${text(night.shift)}-morning-report.md.</p></footer>
 </main>
 <script type="application/json" id="night">${data}</script>
-<script type="module">
-${parts.script}</script>
+<script type="module" src="${packed("text/javascript", parts.script)}"></script>
 </body>
 </html>
 `;
@@ -171,13 +173,11 @@ async function pageParts(): Promise<PageParts> {
   return { style: style ?? "", mark: (mark ?? "").trim(), script: joined(scripts) };
 }
 
-export const morningPagePath = (logDir: string, shiftId: string): string => join(logDir, `${shiftId}-morning-report.html`);
-
 /** Writes the page beside the run log it was read from; returns its path, or null when the log has no such shift. */
 export async function writeMorningPage(logDir: string, shiftId: string): Promise<string | null> {
+  const path = shiftPath(logDir, shiftId, "-morning-report.html");
   const night = readNight(await readLogLines(logDir), shiftId);
   if (night === null) return null;
-  const path = morningPagePath(logDir, shiftId);
   await writeFile(path, morningPage(night, await pageParts()), "utf8");
   return path;
 }

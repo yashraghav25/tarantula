@@ -1,10 +1,10 @@
-import { add, ball, clamp, colour, cross, directions, dot, ease, mix, placed, scaled, shape, stretched, subtract, tube, unit } from "./geometry.js";
+import { add, ball, clamp, colour, colours, cross, directions, dot, ease, mix, placed, scaled, shape, stretched, subtract, tube, unit } from "./geometry.js";
 
 const SIZE = 1.35;
 const THIGH = 1.45;
 const SHIN = 1.75;
 const STEP_SECONDS = 0.13;
-const [COBALT, DEEP, TEAL, APRICOT, PALE, INK, WHITE] = ["#3557ee", "#2238b8", "#12a594", "#ff9a3d", "#ffc07a", "#15183f", "#ffffff"].map(colour);
+const [COBALT, DEEP, TEAL, APRICOT, PALE, INK, WHITE] = colours("#3557ee", "#2238b8", "#12a594", "#ff9a3d", "#ffc07a", "#15183f", "#ffffff");
 
 function bodyShape() {
   const body = shape();

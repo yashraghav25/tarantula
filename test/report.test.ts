@@ -80,6 +80,10 @@ describe("the report page", () => {
     expect(page).not.toMatch(/<(script|link|img)[^>]+(src|href)="(https?:|\.|\/)/);
   });
 
+  it("is never written outside the log directory", async () => {
+    await expect(writeMorningPage(LOG_DIR, "../../20261222-2300")).rejects.toThrow("invalid shift id");
+  });
+
   it("refuses to letter a character it cannot draw", () => {
     expect(() => lettering("naïve", "x")).toThrow('no lettering for "ï"');
   });

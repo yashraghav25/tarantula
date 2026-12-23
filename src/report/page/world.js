@@ -1,4 +1,4 @@
-import { ball, clamp, colour, directions, ease, lens, mix, multiply, placed, scaled, shape, stretched, subtract, TAU, tube, unit, viewFrom, add, cross } from "./geometry.js";
+import { ball, clamp, colour, colours, directions, ease, lens, mix, multiply, placed, scaled, shape, stretched, subtract, TAU, tube, unit, viewFrom, add, cross } from "./geometry.js";
 import { createPainter, onScreen } from "./painter.js";
 import { createSpider } from "./spider.js";
 
@@ -14,14 +14,14 @@ const still = (base) => placed(base, 0, 1);
 
 function cocoonShape() {
   const cocoon = shape();
-  const [silk, band] = ["#ffa44d", "#ffe3c2"].map(colour);
+  const [silk, band] = colours("#ffa44d", "#ffe3c2");
   ball(cocoon, [0, 1, 0], [0.78, 1, 0.78], (ring) => (ring % 2 === 0 ? silk : band), 9, 11);
   return cocoon;
 }
 
 function cactusShape() {
   const cactus = shape();
-  const [green, dark, spine] = ["#1b9a7c", "#137a66", "#f7ecff"].map(colour);
+  const [green, dark, spine] = colours("#1b9a7c", "#137a66", "#f7ecff");
   const trunk = (from, to, radius) => {
     tube(cactus, from, to, radius, radius * 0.94, green, 8);
     ball(cactus, to, [radius * 0.94, radius * 0.94, radius * 0.94], () => green, 5, 8);
@@ -41,7 +41,7 @@ function cactusShape() {
 
 function stoneShape() {
   const stone = shape();
-  const greys = ["#b9b4dd", "#a7a1d2", "#958fc6"].map(colour);
+  const greys = colours("#b9b4dd", "#a7a1d2", "#958fc6");
   ball(stone, [0, 0.3, 0], [0.62, 0.46, 0.5], (ring) => greys[ring % 3], 5, 7);
   ball(stone, [0.5, 0.14, 0.24], [0.26, 0.2, 0.24], (ring) => greys[(ring + 1) % 3], 4, 6);
   return stone;
@@ -49,7 +49,7 @@ function stoneShape() {
 
 function flagShape() {
   const flag = shape();
-  const [pole, cloth] = ["#f1eeff", "#ff4f7b"].map(colour);
+  const [pole, cloth] = colours("#f1eeff", "#ff4f7b");
   tube(flag, [0, 0, 0], [0, 2.3, 0], 0.045, 0.035, pole, 5);
   flag.triangle([0.03, 2.25, 0], [0.03, 1.55, 0], [1.02, 1.9, 0.1], cloth);
   flag.triangle([0.03, 2.25, 0.02], [1.02, 1.9, 0.12], [0.03, 1.55, 0.02], cloth);
@@ -65,7 +65,7 @@ function silkShape() {
 /** The burrow: a dark mouth, a rim of sand and a mat of silk. */
 function burrowShape() {
   const burrow = shape();
-  const [mouth, rim, mat] = ["#1b1e4b", "#b79ad3", "#e8e1ff"].map(colour);
+  const [mouth, rim, mat] = colours("#1b1e4b", "#b79ad3", "#e8e1ff");
   const at = (radius, side, height) => [Math.cos((side / 28) * TAU) * radius, height, Math.sin((side / 28) * TAU) * radius];
   for (let side = 0; side < 28; side++) {
     burrow.triangle([0, 0.06, 0], at(0.95, side, 0.06), at(0.95, side + 1, 0.06), mouth);
@@ -77,7 +77,7 @@ function burrowShape() {
 
 function duneShape() {
   const dunes = shape();
-  const tones = ["#b79fe0", "#ab93d8", "#a089d2"].map(colour);
+  const tones = colours("#b79fe0", "#ab93d8", "#a089d2");
   for (let i = 0; i < 26; i++) {
     const angle = (i / 26) * TAU;
     const far = 50 + (i % 5) * 4;

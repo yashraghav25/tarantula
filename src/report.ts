@@ -8,6 +8,6 @@ if (shiftId === undefined) {
   process.exitCode = 2;
 } else {
   const path = await writeMorningPage(runLogDir(), shiftId);
-  console.log(path ?? `No lines for shift ${shiftId} in ${runLogDir()}/`);
+  console.log(path ?? `No lines for shift ${shiftId} in ${runLogDir()}`);
   if (path === null) process.exitCode = 1;
 }

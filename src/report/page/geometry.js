@@ -16,6 +16,8 @@ export function colour(hex) {
   return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
 }
 
+export const colours = (...hexes) => hexes.map((hex) => colour(hex));
+
 /** Matrices are column-major, as WebGL reads them. */
 export function multiply(a, b) {
   const out = new Float32Array(16);
