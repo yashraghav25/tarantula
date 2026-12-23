@@ -55,16 +55,14 @@ It was not a perfect night. [#16](https://github.com/yashraghav25/tarantula/pull
 ## How it works
 
 ```mermaid
-flowchart TB
-  T[targets.yaml] --> G{Gatekeeper reads the terms}
-  G -- "says no, or unclear" --> S[Left alone]
-  G -- "allowed, no crawler yet" --> B[Builder has Tirion write one]
-  G -- "allowed, has a crawler" --> K[Keeper collects every 45 minutes]
-  B --> C{SonarQube and tests}
-  C -- "fail: back to Tirion, once" --> B
-  C -- "pass: merged" --> K
-  K -- "a crawler breaks" --> B
-  K --> R[Morning report]
+flowchart LR
+  G[Gatekeeper] -- allowed --> B["Builder<br>and Tirion"]
+  G -- no --> S[Left alone]
+  B --> C["SonarQube<br>and tests"]
+  C -- fail --> B
+  C -- pass --> K[Keeper]
+  K -- breaks --> B
+  K --> R["Morning<br>report"]
 ```
 
 | Agent | What it does |
