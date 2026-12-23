@@ -23,7 +23,8 @@
 </p>
 
 <p align="center">
-  <b><a href="https://yashraghav25.github.io/tarantula/runs/20261222-2251-morning-report.html">Open the morning report</a></b> and replay the real night in 3D
+  <b><a href="https://yashraghav25.github.io/tarantula/runs/20261222-2251-morning-report.html">Open the morning report</a></b> and replay the real night in 3D<br>
+  <b><a href="https://youtu.be/Dzxj04lqdq4">Watch the demo video</a></b> (2:14), with the pull-the-plug test
 </p>
 
 Crawlers are dull to write, they break quietly, and it is easy to scrape a site that forbids it. With tarantula you list the sites you want in [`targets.yaml`](targets.yaml) and go to bed. The crew reads each site's terms, has Tirion write the missing crawlers, merges only what passes SonarQube and the tests, and keeps the data fresh until morning.
@@ -154,6 +155,7 @@ npm run shift           # 7 hours and at most $2 unless SHIFT_HOURS and SHIFT_BU
 - [Omega](https://github.com/future-agi/omega) runs the agents.
 - [SonarQube Cloud](https://sonarcloud.io/project/overview?id=yashraghav25_tarantula) checks every pull request.
 - [Claude Code](https://claude.com/claude-code) was used to plan, write the prompts and review, and made the 3D report page, the logo and this README.
+- [FFmpeg](https://ffmpeg.org) and [Qwen3-TTS](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice) were used for the demo video and its voice-over.
 
 ## License
 
