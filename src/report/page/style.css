@@ -65,7 +65,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .legend i { width: 0.8rem; height: 0.8rem; border-radius: 50%; background: var(--swatch); border: 1.5px solid #fff; }
 
 #tip { position: absolute; top: 0; left: 0; margin: 0; padding: 0.2rem 0.6rem; border-radius: 0.4rem; background: var(--ink); color: #fff; font-size: 0.9375rem; white-space: nowrap; pointer-events: none; }
-#card { position: absolute; top: 1.5rem; right: clamp(1.25rem, 3vw, 3rem); width: min(21rem, calc(100% - 2.5rem)); max-height: calc(100% - 12rem); overflow: auto; padding: 1.2rem 1.3rem 1.3rem; border-radius: 1rem; background: #fff; color: var(--ink); }
+#card { position: absolute; z-index: 1; top: 1.5rem; right: clamp(1.25rem, 3vw, 3rem); width: min(21rem, calc(100% - 2.5rem)); max-height: calc(100% - 12rem); overflow: auto; padding: 1.2rem 1.3rem 1.3rem; border-radius: 1rem; background: #fff; color: var(--ink); }
 #card[hidden], #tip[hidden] { display: none; }
 #card p { margin: 0.35rem 0 0; }
 #card .card-name { margin: 0 2.5rem 0 0; font-size: 1.1875rem; font-weight: 650; overflow-wrap: anywhere; }

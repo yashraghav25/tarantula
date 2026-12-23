@@ -133,7 +133,7 @@ export function createWorld(canvas, night) {
     return { source, angle, outward, at: scaled(outward, radius), radius, shown: { thread: 0, cocoon: 0, cactus: 0, stone: 0, flag: 0 } };
   });
   const spider = createSpider(painter, HOME);
-  const look = { yaw: 0, pitch: 0.33, distance: 25, darkness: 0, wave: 0, span: 1 };
+  const look = { yaw: 0, pitch: 0.33, distance: 25, darkness: 0, wave: 0, narrow: 0 };
   let camera = still([0, 0, 0]);
 
   const builtAt = (at) => plots.find(({ source }) => source.build !== null && at >= source.build.startedAt && at < source.build.endedAt);
@@ -168,9 +168,9 @@ export function createWorld(canvas, night) {
   function aim(size) {
     const aspect = size.width / size.height;
     const wide = clamp((aspect - 0.8) / 0.6, 0, 1);
-    const shift = [mix(0, 0.3, wide), mix(-0.12, -0.2, wide)];
-    look.span = mix(0.4, 1, wide);
-    const distance = look.distance * mix(1.25, 1.06, wide);
+    const shift = [mix(0, 0.3, wide), mix(-0.27, -0.2, wide)];
+    look.narrow = 1 - wide;
+    const distance = look.distance * mix(1.4, 1.06, wide);
     const target = [0, 0.6, 0];
     const flat = Math.cos(look.pitch) * distance;
     const eye = add(target, [Math.sin(look.yaw) * flat, Math.sin(look.pitch) * distance, Math.cos(look.yaw) * flat]);
@@ -181,12 +181,12 @@ export function createWorld(canvas, night) {
     return { camera, right, up: cross(right, forward), forward, spread: [tan * aspect, tan], shift };
   }
 
-  /** The moon crosses the sky in front of the viewer during the shift; the sun comes up when it ends. */
+  /** The moon crosses the sky in front of the viewer during the shift, or on a phone stays clear of the clock; the sun comes up when it ends. */
   function lighting(at) {
     const through = clamp((at - night.startedAt) / (night.endedAt - night.startedAt), 0, 1);
     const dark = look.darkness;
-    const swing = look.yaw + mix(0.2, -0.36, through) * look.span;
-    const moon = unit([-Math.sin(swing), Math.sin(through * Math.PI) * 0.03, -Math.cos(swing)]);
+    const swing = look.yaw + mix(mix(0.2, -0.36, through), -0.125, look.narrow);
+    const moon = unit([-Math.sin(swing), Math.sin(through * Math.PI) * 0.03 + look.narrow * 0.04, -Math.cos(swing)]);
     const light = unit([mix(-0.9, 0.5, dark) + mix(0.5, -0.5, through) * dark, mix(0.75, 1.15, dark), mix(0.55, 0.35, dark)]);
     return { light, moon, moonPaint: colour("#ffe9c9"), stars: dark, ...Object.fromEntries(["top", "haze", "ground", "shadow", "sun", "ambient"].map((name) => [name, blend(dark, name)])) };
   }

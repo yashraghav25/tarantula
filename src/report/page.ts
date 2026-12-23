@@ -59,7 +59,7 @@ function clockFace(): string {
 function stage(night: Night, mark: string): string {
   const needed = night.needs.length === 0 ? "" : `<p><a class="to-needs" href="#needs">${plural(night.needs.length, "thing needs", "things need")} you</a></p>`;
   return `<header id="stage" data-mode="morning">
-<canvas id="scene" aria-hidden="true"></canvas>
+<canvas id="scene">A desert at night with a tarantula and one silk thread to each site. The lists below say the same in words.</canvas>
 <div class="brand">${mark}${lettering("tarantula", "lettering")}</div>
 <div class="greeting">
 <div class="hello"><h1 aria-label="Good morning">${lettering("good", "lettering")}${lettering("morning", "lettering")}</h1><p>${text(lede(night))}</p>${needed}</div>
