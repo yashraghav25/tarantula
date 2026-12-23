@@ -98,7 +98,6 @@ td:last-child, th:last-child { padding-right: 0; }
 .down { color: #0b6e60; }
 .up { color: var(--rose); }
 details summary { cursor: pointer; color: var(--cobalt); font-weight: 600; padding: 0.8rem 0; }
-footer { border-top: 1.5px solid var(--line); padding-top: 1.6rem; color: var(--soft); }
 .flat #stage { height: auto; min-height: 0; padding-bottom: 2rem; }
 .flat #scene, .flat .player { display: none; }
 .flat .greeting { position: static; padding: 6rem 1.25rem 0; }

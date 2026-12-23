@@ -157,7 +157,6 @@ ${section("what went wrong", "wrong", "", notes(night.troubles), night.troubles.
 ${section("signs that said no", "signs", "The Gatekeeper reads each site's robots.txt and terms before anything else may fetch it. These were left alone.", refused(night.sources), said)}
 ${priceSection(night.prices)}
 <section id="sites">${heading("every site")}<p>Choose a site to see it in the desert. A site's rows are saved in full on each date, so one collected before and after midnight counts twice.</p>${sourceTable(night.sources)}</section>
-<footer><p>Written by code from the run log of shift ${text(night.shift)}. No model wrote or edited it. The same night in plain text is in ${text(night.shift)}-morning-report.md.</p></footer>
 </main>
 <script type="application/json" id="night">${data}</script>
 <script type="module" src="${packed("text/javascript", parts.script)}"></script>
